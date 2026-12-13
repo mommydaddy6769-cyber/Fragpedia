@@ -1,0 +1,8 @@
+{
+  "name": "Fragpedia",
+  "description": "A website to help you figure out what fragrance suits you best",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

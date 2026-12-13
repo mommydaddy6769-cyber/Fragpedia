@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "FragranceEntry": {
+      "title": "FragranceEntry",
+      "description": "A perfume record in a user's personal Scent Journal, containing factual reference data, Indian retail pricing metadata, and the user's personal fragrance journal review.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "concentration": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bottleSize": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "releaseInfo": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "collectionStatus": {
+          "type": "string",
+          "enum": ["owned", "tested", "sampled", "wishlist"]
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "object"
+        },
+        "seasons": {
+          "type": "object"
+        },
+        "bestTimeOfDay": {
+          "type": "array"
+        },
+        "occasions": {
+          "type": "array"
+        },
+        "weatherSuitability": {
+          "type": "object"
+        },
+        "pricing": {
+          "type": "object"
+        },
+        "sources": {
+          "type": "object"
+        },
+        "review": {
+          "type": "object"
+        },
+        "addedOrder": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "brand",
+        "concentration",
+        "bottleSize",
+        "category",
+        "collectionStatus",
+        "isFavorite",
+        "notes",
+        "seasons",
+        "bestTimeOfDay",
+        "occasions",
+        "weatherSuitability",
+        "pricing",
+        "sources",
+        "review",
+        "addedOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/fragrances/{fragranceId}": {
+      "schema": {
+        "$ref": "#/entities/FragranceEntry"
+      },
+      "description": "Owner-isolated personal fragrance database and journal entries."
+    }
+  }
+}
