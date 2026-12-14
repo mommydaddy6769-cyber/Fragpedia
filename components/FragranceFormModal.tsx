@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from 'lucide-react';
 import {
@@ -33,7 +32,7 @@ interface FragranceFormModalProps {
   autoResearch?: boolean;
   nextOrder: number;
   onClose: () => void;
-  onSave: (entry: FragranceEntry, isNew: boolean) => void;
+  onSave: (entry: FragranceEntry, isNew: boolean, heroImageUrl?: string) => void;
 }
 
 const parseList = (str: string) =>
@@ -73,6 +72,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
   const [category, setCategory] = useState(initial?.category || '');
   const [releaseInfo, setReleaseInfo] = useState(initial?.releaseInfo || '');
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl || '');
+  const [researchedHeroImageUrl, setResearchedHeroImageUrl] = useState('');
   const [collectionStatus, setCollectionStatus] = useState<CollectionStatus>(
     initial?.collectionStatus || 'wishlist'
   );
@@ -136,6 +136,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
     setCategory(data.category || (isPartial ? '' : 'Unclassified'));
     setReleaseInfo(data.releaseInfo || '');
     setImageUrl(data.imageUrl || '');
+    setResearchedHeroImageUrl(data.heroImageUrl || '');
 
     setTopNotes(Array.isArray(data.notes?.top) ? data.notes.top.join(', ') : '');
     setHeartNotes(Array.isArray(data.notes?.heart) ? data.notes.heart.join(', ') : '');
@@ -263,6 +264,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
     setName('');
     setBrand('');
     setImageUrl('');
+    setResearchedHeroImageUrl('');
     setCategory('');
     setReleaseInfo('');
     setTopNotes('');
@@ -389,7 +391,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
       addedOrder: initial?.addedOrder ?? nextOrder,
     };
 
-    onSave(entry, isNew);
+    onSave(entry, isNew, researchedHeroImageUrl || undefined);
   };
 
   const previewTop = parseList(topNotes);
@@ -408,15 +410,15 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label={isNew ? 'Add New Fragrance' : `Edit ${initial?.name}`}
-      className="fixed inset-0 z-50 bg-[#0A111D]/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#0C0B0A]/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
     >
-      <div className="animate-atelier-card bg-[#F9F6F0] border border-[#D6CCBA] rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
-        <div className="sticky top-0 bg-[#F9F6F0]/95 backdrop-blur-xs border-b border-[#E5DDD0] px-6 py-4 flex items-center justify-between z-10">
+      <div className="animate-atelier-card bg-[#FAF7F2] border border-[#D4C3AD] rounded-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="sticky top-0 bg-[#FAF7F2]/95 backdrop-blur-xs border-b border-[#E4D8C7] px-6 py-4 flex items-center justify-between z-10">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.16em] font-medium text-[#235A56]">
+            <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#B45309]">
               {isNew ? 'Automated Source Discovery' : 'Update Dossier'}
             </p>
-            <h2 className="font-serif text-2xl font-semibold text-[#0E1726]">
+            <h2 className="font-serif text-2xl font-semibold text-[#141210]">
               {isNew ? 'Add Fragrance' : `Edit ${initial?.name}`}
             </h2>
           </div>
@@ -427,7 +429,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
               onClose();
             }}
             aria-label="Close modal"
-            className="tactile-press p-2 rounded-lg text-[#4F5A6B] hover:text-[#0E1726] hover:bg-[#F3EEE4]"
+            className="tactile-press p-2 rounded-lg text-[#5A5046] hover:text-[#141210] hover:bg-[#F3ECE1]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -435,7 +437,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
 
         <div className="p-6 space-y-6 text-sm">
           {errorMsg && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-[#FDF2F2] border border-[#E6C0C0] text-xs text-[#8A2B2B]">
+            <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-[#FDF2F5] border border-[#E7BDC8] text-xs text-[#9F1239]">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -444,16 +446,16 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
           {/* Quick Lookup Stage (shown for new entries until researched or switched to manual) */}
           {isNew && !hasResearched && !showFullFields && (
             <form onSubmit={handleResearchFragrance} className="space-y-5 animate-atelier-reveal">
-              <div className="bg-[#F3EEE4] border border-[#DFD5C5] rounded-xl p-5 space-y-4">
+              <div className="bg-[#F3ECE1] border border-[#E4D8C7] rounded-xl p-5 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#0E1726] text-[#DFC484] flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4" />
+                  <div className="w-9 h-9 rounded-lg bg-[#0C0B0A] text-[#E5A93C] flex items-center justify-center shrink-0">
+                    <Search className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg font-semibold text-[#0E1726]">
+                    <h3 className="font-serif text-lg font-semibold text-[#141210]">
                       Search by Fragrance Name
                     </h3>
-                    <p className="text-xs text-[#4F5A6B] mt-0.5 leading-relaxed">
+                    <p className="text-xs text-[#5A5046] mt-0.5 leading-relaxed">
                       Enter only the perfume name. Fragpedia will automatically gather verified notes,
                       seasonal profile, bottle photo, and live Indian prices from Second Theory,
                       Fragdiction, Perfume Network, and Whiff Culture.
@@ -465,12 +467,12 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                   <div>
                     <label
                       htmlFor="quick-fragrance-name"
-                      className="block text-xs font-medium text-[#0E1726] mb-1.5"
+                      className="block text-xs font-medium text-[#141210] mb-1.5"
                     >
                       Fragrance Name *
                     </label>
                     <div className="relative">
-                      <Search className="w-4 h-4 text-[#737D8C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Search className="w-4 h-4 text-[#8D8174] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="quick-fragrance-name"
                         type="text"
@@ -480,7 +482,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="e.g. Sauvage Elixir, Rasasi Hawas, Creed Aventus"
-                        className="w-full pl-10 pr-4 py-2.5 bg-[#F9F6F0] border border-[#D6CCBA] rounded-lg text-sm text-[#0E1726] placeholder:text-[#8A94A3] focus:outline-none focus:border-[#235A56] disabled:opacity-60"
+                        className="w-full pl-10 pr-4 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder:text-[#8D8174] focus:outline-none focus:border-[#B45309] disabled:opacity-60"
                       />
                     </div>
                   </div>
@@ -488,7 +490,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                   <div>
                     <label
                       htmlFor="quick-collection-status"
-                      className="block text-xs font-medium text-[#0E1726] mb-1.5"
+                      className="block text-xs font-medium text-[#141210] mb-1.5"
                     >
                       Collection Status
                     </label>
@@ -497,7 +499,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                       disabled={isResearching}
                       value={collectionStatus}
                       onChange={(e) => setCollectionStatus(e.target.value as CollectionStatus)}
-                      className="w-full px-3.5 py-2.5 bg-[#F9F6F0] border border-[#D6CCBA] rounded-lg text-sm text-[#0E1726] focus:outline-none focus:border-[#235A56] disabled:opacity-60"
+                      className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] focus:outline-none focus:border-[#B45309] disabled:opacity-60"
                     >
                       <option value="wishlist">Wishlist</option>
                       <option value="owned">Owned</option>
@@ -508,7 +510,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                 </div>
 
                 {isResearching && (
-                  <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-[#EDF2EE] border border-[#C6D5CB] text-xs text-[#235A56]">
+                  <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-[#EEF8F6] border border-[#B8DCD5] text-xs text-[#0F766E]">
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     <span>
                       Searching Fragrantica notes &amp; checking live Indian retail stock across 4 stores...
@@ -525,7 +527,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                       setShowFullFields(true);
                       setErrorMsg('');
                     }}
-                    className="tactile-press text-xs text-[#4F5A6B] hover:text-[#0E1726] underline underline-offset-4 disabled:opacity-50"
+                    className="tactile-press text-xs text-[#5A5046] hover:text-[#141210] underline underline-offset-4 disabled:opacity-50"
                   >
                     Enter details manually instead
                   </button>
@@ -537,23 +539,23 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         triggerHaptic('subtle');
                         onClose();
                       }}
-                      className="tactile-press px-4 py-2 bg-[#F9F6F0] border border-[#D6CCBA] text-[#0E1726] text-xs font-medium rounded-lg hover:bg-[#EDE6DA]"
+                      className="tactile-press px-4 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#EAE0D0]"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isResearching || !searchQuery.trim()}
-                      className="tactile-press inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E1726] text-[#F9F6F0] text-xs font-medium rounded-lg hover:bg-[#17243A] disabled:opacity-50 shadow-xs"
+                      className="tactile-press inline-flex items-center gap-2 px-5 py-2.5 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] disabled:opacity-50 shadow-xs"
                     >
                       {isResearching ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E5A93C]" />
                           <span>Searching Sources...</span>
                         </>
                       ) : (
                         <>
-                          <Search className="w-3.5 h-3.5" />
+                          <Search className="w-3.5 h-3.5 text-[#E5A93C]" />
                           <span>Search Sources</span>
                         </>
                       )}
@@ -569,10 +571,10 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-6">
               {isNew && hasResearched && (
                 <div className="animate-atelier-reveal space-y-4">
-                  <div className="bg-[#F3EEE4] border border-[#D6CCBA] rounded-xl p-5 space-y-5">
+                  <div className="bg-[#F3ECE1] border border-[#D4C3AD] rounded-xl p-5 space-y-5">
                     <div className="flex flex-col sm:flex-row gap-5">
                       {/* Bottle preview */}
-                      <div className="studio-bottle-stage w-32 h-32 rounded-xl border border-[#DFD5C5] flex items-center justify-center p-2.5 shrink-0 mx-auto sm:mx-0">
+                      <div className="studio-bottle-stage w-32 h-32 rounded-xl border border-[#E4D8C7] flex items-center justify-center p-2.5 shrink-0 mx-auto sm:mx-0">
                         {imageUrl ? (
                           <img
                             src={imageUrl}
@@ -581,10 +583,10 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           />
                         ) : (
                           <div className="text-center px-2">
-                            <p className="text-[10px] uppercase tracking-[0.16em] text-[#235A56] font-medium">
+                            <p className="text-[10px] uppercase tracking-[0.16em] text-[#B45309] font-medium">
                               {brand}
                             </p>
-                            <p className="font-serif text-sm font-semibold text-[#0E1726] mt-0.5 line-clamp-2">
+                            <p className="font-serif text-sm font-semibold text-[#141210] mt-0.5 line-clamp-2">
                               {name}
                             </p>
                           </div>
@@ -595,18 +597,18 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <p className="text-[11px] uppercase tracking-[0.16em] font-medium text-[#235A56]">
+                            <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#B45309]">
                               {brand}
                             </p>
-                            <h3 className="font-serif text-2xl font-semibold text-[#0E1726] leading-tight">
+                            <h3 className="font-serif text-2xl font-semibold text-[#141210] leading-tight">
                               {name}
                             </h3>
                           </div>
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
                               researchedFragranticaVerified
-                                ? 'bg-[#EDF2EE] border-[#C6D5CB] text-[#235A56]'
-                                : 'bg-[#F9F6F0] border-[#D6CCBA] text-[#4F5A6B]'
+                                ? 'bg-[#EEF8F6] border-[#B8DCD5] text-[#0F766E]'
+                                : 'bg-[#FAF7F2] border-[#D4C3AD] text-[#5A5046]'
                             }`}
                           >
                             <CheckCircle2 className="w-3 h-3" />
@@ -616,18 +618,18 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           </span>
                         </div>
 
-                        <p className="text-xs text-[#4F5A6B]">
+                        <p className="text-xs text-[#5A5046]">
                           {[concentration, bottleSize, category].filter(Boolean).join(' · ')}
                         </p>
                         {releaseInfo && (
-                          <p className="text-xs text-[#6B7686]">{releaseInfo}</p>
+                          <p className="text-xs text-[#6B5F52]">{releaseInfo}</p>
                         )}
 
                         <div className="pt-1 flex flex-wrap items-center gap-3">
                           <div className="flex items-center gap-2">
                             <label
                               htmlFor="preview-collection-status"
-                              className="text-[11px] uppercase tracking-wider text-[#6B7686]"
+                              className="text-[11px] uppercase tracking-wider text-[#6B5F52]"
                             >
                               Status:
                             </label>
@@ -638,7 +640,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                                 triggerHaptic('select');
                                 setCollectionStatus(e.target.value as CollectionStatus);
                               }}
-                              className="px-2.5 py-1 bg-[#F9F6F0] border border-[#D6CCBA] rounded-md text-xs font-medium text-[#0E1726] focus:outline-none focus:border-[#235A56]"
+                              className="px-2.5 py-1 bg-[#FAF7F2] border border-[#D4C3AD] rounded-md text-xs font-medium text-[#141210] focus:outline-none focus:border-[#B45309]"
                             >
                               <option value="wishlist">Wishlist</option>
                               <option value="owned">Owned</option>
@@ -648,7 +650,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           </div>
 
                           {previewSeasons.length > 0 && (
-                            <p className="text-xs text-[#235A56]">
+                            <p className="text-xs text-[#0F766E] font-medium">
                               Best for: {previewSeasons.map((s) => s.label).join(', ')}
                             </p>
                           )}
@@ -656,45 +658,45 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                       </div>
                     </div>
 
-                    {/* Notes Summary */}
-                    <div className="pt-4 border-t border-[#DFD5C5] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                      <div className="bg-[#F9F6F0] border border-[#E5DDD0] rounded-lg p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#235A56] font-semibold mb-1.5">
+                    {/* Notes Summary (color-coded tiers) */}
+                    <div className="pt-4 border-t border-[#E4D8C7] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                      <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-3">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#B45309] font-semibold mb-1.5">
                           Top Notes ({previewTop.length})
                         </p>
-                        <p className="text-[#0E1726] leading-relaxed">
+                        <p className="text-[#141210] leading-relaxed">
                           {previewTop.length > 0 ? previewTop.join(', ') : 'Unavailable'}
                         </p>
                       </div>
-                      <div className="bg-[#F9F6F0] border border-[#E5DDD0] rounded-lg p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#235A56] font-semibold mb-1.5">
+                      <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-3">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#9F1239] font-semibold mb-1.5">
                           Middle / Heart ({previewHeart.length})
                         </p>
-                        <p className="text-[#0E1726] leading-relaxed">
+                        <p className="text-[#141210] leading-relaxed">
                           {previewHeart.length > 0 ? previewHeart.join(', ') : 'Unavailable'}
                         </p>
                       </div>
-                      <div className="bg-[#F9F6F0] border border-[#E5DDD0] rounded-lg p-3">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#235A56] font-semibold mb-1.5">
+                      <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-3">
+                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#854D0E] font-semibold mb-1.5">
                           Base Notes ({previewBase.length})
                         </p>
-                        <p className="text-[#0E1726] leading-relaxed">
+                        <p className="text-[#141210] leading-relaxed">
                           {previewBase.length > 0 ? previewBase.join(', ') : 'Unavailable'}
                         </p>
                       </div>
                     </div>
 
                     {/* Indian Retail Price Matrix */}
-                    <div className="pt-4 border-t border-[#DFD5C5] space-y-2.5">
+                    <div className="pt-4 border-t border-[#E4D8C7] space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[11px] uppercase tracking-[0.14em] text-[#6B7686] font-medium">
+                        <p className="text-[11px] uppercase tracking-[0.14em] text-[#6B5F52] font-medium">
                           Indian Retail Price Comparison
                         </p>
-                        <p className="text-xs font-medium text-[#0E1726] tabular-nums">
+                        <p className="text-xs font-medium text-[#141210] tabular-nums">
                           {researchedPricing && researchedPricing.sellingPriceInr !== null ? (
                             <>
                               Best · {researchedPricing.retailerName} ·{' '}
-                              <span className="font-mono font-semibold text-[#235A56]">
+                              <span className="font-mono font-semibold text-[#0F766E]">
                                 {formatInr(researchedPricing.sellingPriceInr)}
                               </span>
                             </>
@@ -709,21 +711,21 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           {previewQuotes.map((q) => (
                             <div
                               key={q.retailerId}
-                              className="bg-[#F9F6F0] border border-[#E5DDD0] rounded-lg px-3 py-2 text-xs"
+                              className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg px-3 py-2 text-xs"
                             >
-                              <p className="text-[11px] text-[#4F5A6B] truncate">
+                              <p className="text-[11px] text-[#5A5046] truncate">
                                 {q.retailerName.replace(' India', '')}
                               </p>
-                              <p className="font-mono font-semibold text-[#0E1726] mt-0.5 tabular-nums">
+                              <p className="font-mono font-semibold text-[#141210] mt-0.5 tabular-nums">
                                 {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
                               </p>
                               <p
                                 className={`text-[10px] mt-0.5 font-medium ${
                                   q.stockStatus === 'in_stock'
-                                    ? 'text-[#235A56]'
+                                    ? 'text-[#0F766E]'
                                     : q.stockStatus === 'sold_out'
-                                      ? 'text-[#9A3434]'
-                                      : 'text-[#737D8C]'
+                                      ? 'text-[#9F1239]'
+                                      : 'text-[#8D8174]'
                                 }`}
                               >
                                 {getStockLabel(q.stockStatus)}
@@ -739,7 +741,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                     <button
                       type="button"
                       onClick={handleResetLookup}
-                      className="tactile-press inline-flex items-center gap-1.5 text-xs text-[#4F5A6B] hover:text-[#0E1726]"
+                      className="tactile-press inline-flex items-center gap-1.5 text-xs text-[#5A5046] hover:text-[#141210]"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Search Another Fragrance</span>
@@ -751,9 +753,9 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         triggerHaptic('tap');
                         setShowFullFields((prev) => !prev);
                       }}
-                      className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D6CCBA] bg-[#F3EEE4] text-xs font-medium text-[#0E1726] hover:bg-[#EAE2D3]"
+                      className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D4C3AD] bg-[#F3ECE1] text-xs font-medium text-[#141210] hover:bg-[#EAE0D0]"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#235A56]" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#B45309]" />
                       <span>{showFullFields ? 'Hide Detailed Fields' : 'Customize All Fields'}</span>
                       {showFullFields ? (
                         <ChevronUp className="w-3.5 h-3.5" />
@@ -769,8 +771,8 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
               {showFullFields && (
                 <div className="space-y-6 animate-atelier-reveal">
                   {isNew && !hasResearched && (
-                    <div className="flex items-center justify-between pb-3 border-b border-[#E5DDD0]">
-                      <p className="text-xs text-[#4F5A6B]">
+                    <div className="flex items-center justify-between pb-3 border-b border-[#E4D8C7]">
+                      <p className="text-xs text-[#5A5046]">
                         Manual entry mode — or let Fragpedia search sources for you.
                       </p>
                       <button
@@ -779,7 +781,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           triggerHaptic('subtle');
                           setShowFullFields(false);
                         }}
-                        className="tactile-press inline-flex items-center gap-1.5 text-xs font-medium text-[#235A56] hover:underline"
+                        className="tactile-press inline-flex items-center gap-1.5 text-xs font-medium text-[#B45309] hover:underline"
                       >
                         <Search className="w-3.5 h-3.5" />
                         <span>Use Name-Only Search</span>
@@ -790,7 +792,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                   {/* Basic Information */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Fragrance Name *
                       </label>
                       <input
@@ -799,12 +801,12 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="e.g. Tuxedo"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Brand *
                       </label>
                       <input
@@ -813,12 +815,12 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={brand}
                         onChange={(e) => setBrand(e.target.value)}
                         placeholder="e.g. Yves Saint Laurent"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Concentration
                       </label>
                       <input
@@ -826,12 +828,12 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={concentration}
                         onChange={(e) => setConcentration(e.target.value)}
                         placeholder="Eau de Parfum (EDP)"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Bottle Size
                       </label>
                       <input
@@ -839,12 +841,12 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={bottleSize}
                         onChange={(e) => setBottleSize(e.target.value)}
                         placeholder="100 ml"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Fragrance Category / Family
                       </label>
                       <input
@@ -852,18 +854,18 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
                         placeholder="e.g. Chypre Fruity, Amber Gourmand"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Collection Status
                       </label>
                       <select
                         value={collectionStatus}
                         onChange={(e) => setCollectionStatus(e.target.value as CollectionStatus)}
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       >
                         <option value="owned">Owned</option>
                         <option value="tested">Tested</option>
@@ -873,7 +875,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Official Release Info
                       </label>
                       <input
@@ -881,12 +883,12 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={releaseInfo}
                         onChange={(e) => setReleaseInfo(e.target.value)}
                         placeholder="e.g. 2024 · Perfumer / Collection details"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                      <label className="block text-xs font-medium text-[#141210] mb-1">
                         Bottle Image URL (optional)
                       </label>
                       <input
@@ -894,19 +896,19 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         value={imageUrl}
                         onChange={(e) => setImageUrl(e.target.value)}
                         placeholder="Leave blank to use clean typographic bottle frame"
-                        className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                        className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                       />
                     </div>
                   </div>
 
                   {/* Notes */}
-                  <div className="space-y-3 pt-4 border-t border-[#E5DDD0]">
-                    <h3 className="font-serif text-xl font-semibold text-[#0E1726]">
+                  <div className="space-y-3 pt-4 border-t border-[#E4D8C7]">
+                    <h3 className="font-serif text-xl font-semibold text-[#141210]">
                       Fragrance Notes (comma-separated)
                     </h3>
                     <div className="grid grid-cols-1 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#B45309] mb-1">
                           Top Notes
                         </label>
                         <input
@@ -914,11 +916,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={topNotes}
                           onChange={(e) => setTopNotes(e.target.value)}
                           placeholder="Bergamot, Cardamom, Lemon"
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#B45309]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#9F1239] mb-1">
                           Middle / Heart Notes
                         </label>
                         <input
@@ -926,11 +928,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={heartNotes}
                           onChange={(e) => setHeartNotes(e.target.value)}
                           placeholder="Orange Blossom, Black Tea, Cinnamon"
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#9F1239]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#854D0E] mb-1">
                           Base Notes
                         </label>
                         <input
@@ -938,15 +940,15 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={baseNotes}
                           onChange={(e) => setBaseNotes(e.target.value)}
                           placeholder="Vanilla, Ambroxan, Guaiac Wood"
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg focus:outline-none focus:border-[#235A56]"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210] focus:outline-none focus:border-[#854D0E]"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Seasons & Occasions */}
-                  <div className="space-y-3 pt-4 border-t border-[#E5DDD0]">
-                    <h3 className="font-serif text-xl font-semibold text-[#0E1726]">
+                  <div className="space-y-3 pt-4 border-t border-[#E4D8C7]">
+                    <h3 className="font-serif text-xl font-semibold text-[#141210]">
                       Seasonal &amp; Occasion Profile
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -959,13 +961,13 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                         ] as const
                       ).map((s) => (
                         <div key={s.label}>
-                          <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                          <label className="block text-xs font-medium text-[#141210] mb-1">
                             {s.label}
                           </label>
                           <select
                             value={s.val}
                             onChange={(e) => s.set(e.target.value as SeasonRating)}
-                            className="w-full px-3 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                            className="w-full px-3 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                           >
                             <option value="ideal">Ideal</option>
                             <option value="suitable">Suitable</option>
@@ -978,7 +980,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Best Time of Day (comma-separated)
                         </label>
                         <input
@@ -986,11 +988,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={bestTime}
                           onChange={(e) => setBestTime(e.target.value)}
                           placeholder="Daytime, Evening"
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Suitable Occasions (comma-separated)
                         </label>
                         <input
@@ -998,75 +1000,75 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={occasions}
                           onChange={(e) => setOccasions(e.target.value)}
                           placeholder="Dates, Office, Formal Events"
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Hot-Weather Suitability
                         </label>
                         <input
                           type="text"
                           value={hotWeather}
                           onChange={(e) => setHotWeather(e.target.value)}
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Cold-Weather Suitability
                         </label>
                         <input
                           type="text"
                           value={coldWeather}
                           onChange={(e) => setColdWeather(e.target.value)}
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Community Consensus
                         </label>
                         <input
                           type="text"
                           value={communityNote}
                           onChange={(e) => setCommunityNote(e.target.value)}
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Editorial Recommendation
                         </label>
                         <input
                           type="text"
                           value={editorialNote}
                           onChange={(e) => setEditorialNote(e.target.value)}
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-[#141210]"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Pricing & Sources */}
-                  <div className="space-y-3 pt-4 border-t border-[#E5DDD0]">
-                    <h3 className="font-serif text-xl font-semibold text-[#0E1726]">
+                  <div className="space-y-3 pt-4 border-t border-[#E4D8C7]">
+                    <h3 className="font-serif text-xl font-semibold text-[#141210]">
                       Indian Pricing &amp; External Sources
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Retailer
                         </label>
                         <input
                           type="text"
                           value={retailerName}
                           onChange={(e) => setRetailerName(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Selling Price (₹)
                         </label>
                         <input
@@ -1075,11 +1077,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={sellingPriceInr}
                           onChange={(e) => setSellingPriceInr(e.target.value)}
                           placeholder="Leave blank if unavailable"
-                          className="w-full px-3 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg font-mono text-xs"
+                          className="w-full px-3 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg font-mono text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Original MRP (₹)
                         </label>
                         <input
@@ -1087,17 +1089,17 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           min={0}
                           value={originalPriceInr}
                           onChange={(e) => setOriginalPriceInr(e.target.value)}
-                          className="w-full px-3 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg font-mono text-xs"
+                          className="w-full px-3 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg font-mono text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Availability
                         </label>
                         <select
                           value={stockStatus}
                           onChange={(e) => setStockStatus(e.target.value as StockStatus)}
-                          className="w-full px-3 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         >
                           <option value="in_stock">In Stock</option>
                           <option value="sold_out">Sold Out</option>
@@ -1108,7 +1110,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Fragrantica URL
                         </label>
                         <input
@@ -1116,22 +1118,22 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={fragranticaUrl}
                           onChange={(e) => setFragranticaUrl(e.target.value)}
                           placeholder="https://www.fragrantica.com/perfume/..."
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Note Attribution Label
                         </label>
                         <input
                           type="text"
                           value={noteSourceLabel}
                           onChange={(e) => setNoteSourceLabel(e.target.value)}
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Perfume Network Product URL
                         </label>
                         <input
@@ -1139,11 +1141,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={perfumeNetworkUrl}
                           onChange={(e) => setPerfumeNetworkUrl(e.target.value)}
                           placeholder="https://www.perfumenetwork.in/products/..."
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Whiff Culture Product URL
                         </label>
                         <input
@@ -1151,11 +1153,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={whiffCultureUrl}
                           onChange={(e) => setWhiffCultureUrl(e.target.value)}
                           placeholder="https://www.whiffculture.com/products/..."
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Second Theory Product URL
                         </label>
                         <input
@@ -1163,11 +1165,11 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={secondTheoryUrl}
                           onChange={(e) => setSecondTheoryUrl(e.target.value)}
                           placeholder="https://second-theory.com/products/..."
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-[#0E1726] mb-1">
+                        <label className="block text-xs font-medium text-[#141210] mb-1">
                           Fragdiction Product URL
                         </label>
                         <input
@@ -1175,7 +1177,7 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                           value={fragdictionUrl}
                           onChange={(e) => setFragdictionUrl(e.target.value)}
                           placeholder="https://www.fragdiction.com/products/..."
-                          className="w-full px-3.5 py-2 bg-[#F3EEE4] border border-[#D6CCBA] rounded-lg text-xs"
+                          className="w-full px-3.5 py-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg text-xs text-[#141210]"
                         />
                       </div>
                     </div>
@@ -1183,20 +1185,20 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5DDD0]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E4D8C7]">
                 <button
                   type="button"
                   onClick={() => {
                     triggerHaptic('subtle');
                     onClose();
                   }}
-                  className="tactile-press px-4 py-2 bg-[#F3EEE4] border border-[#D6CCBA] text-[#0E1726] text-xs font-medium rounded-lg hover:bg-[#EDE6DA]"
+                  className="tactile-press px-4 py-2 bg-[#F3ECE1] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#EAE0D0]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="tactile-press px-5 py-2.5 bg-[#0E1726] text-[#F9F6F0] text-xs font-medium rounded-lg hover:bg-[#17243A] shadow-xs"
+                  className="tactile-press px-5 py-2.5 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] shadow-xs"
                 >
                   {isNew ? 'Add to Collection' : 'Save Changes'}
                 </button>

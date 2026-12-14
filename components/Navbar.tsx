@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Menu, Plus, X } from 'lucide-react';
 import { ActiveTab } from '../types';
 import { triggerHaptic } from '../src/utils/haptics';
@@ -19,26 +19,11 @@ const NAV_ITEMS: Array<{ id: ActiveTab; label: string }> = [
   { id: 'collection', label: 'Collection' },
   { id: 'compare', label: 'Compare' },
   { id: 'journal', label: 'Journal' },
-  { id: 'sources', label: 'Sources & Links' },
+  { id: 'sources', label: 'Sources' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFragrance }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setIsScrolled(y > 40);
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const handleSelect = (tab: ActiveTab) => {
     triggerHaptic('tap');
@@ -48,31 +33,19 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
   };
 
   return (
-    <header
-      className={`no-print sticky top-0 z-40 transition-colors duration-300 border-b ${
-        isScrolled
-          ? 'bg-[#F9F6F0]/90 backdrop-blur-lg border-[#E5DDD0] shadow-[0_8px_28px_-16px_rgba(14,23,38,0.16)]'
-          : 'bg-[#F9F6F0]/96 backdrop-blur-md border-[#E5DDD0]'
-      }`}
-    >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Top-left Fragpedia Logo (disappears smoothly when scrolling down) */}
+    <header className="no-print sticky top-0 z-40 bg-[#0C0B0A]/96 backdrop-blur-md border-b border-white/10 text-[#FAF7F2]">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={() => handleSelect('dashboard')}
-          aria-hidden={isScrolled}
-          tabIndex={isScrolled ? -1 : 0}
-          className={`tactile-press inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#235A56] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isScrolled
-              ? 'opacity-0 -translate-y-3 scale-95 pointer-events-none select-none'
-              : 'opacity-100 translate-y-0 scale-100'
-          }`}
+          className="tactile-press inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5A93C]"
         >
           <svg
             viewBox="0 0 28 28"
             fill="none"
             aria-hidden="true"
-            className="w-6 h-6 text-[#0E1726] shrink-0"
+            className="w-6 h-6 text-[#FAF7F2] shrink-0"
           >
             <rect x="10.5" y="3.5" width="7" height="3.5" rx="0.8" stroke="currentColor" strokeWidth="1.5" />
             <path d="M12 7v2.2h4V7" stroke="currentColor" strokeWidth="1.4" />
@@ -83,15 +56,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
             />
             <path
               d="M14 13.4c1.3 1.7 2.2 2.8 2.2 4a2.2 2.2 0 1 1-4.4 0c0-1.2.9-2.3 2.2-4Z"
-              fill="#C4A259"
+              fill="#E5A93C"
             />
           </svg>
-          <span className="font-serif text-2xl font-semibold tracking-tight text-[#0E1726]">
+          <span className="font-serif text-2xl font-semibold tracking-tight text-[#FAF7F2]">
             Fragpedia
           </span>
         </button>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
+        {/* Zone 2: Navigation Links */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -100,15 +73,15 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`tactile-press relative py-1 text-sm font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#235A56] ${
-                  isActive ? 'text-[#0E1726]' : 'text-[#525E70] hover:text-[#0E1726]'
+                className={`tactile-press relative py-1 text-sm font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5A93C] ${
+                  isActive ? 'text-[#FAF7F2]' : 'text-[#A89F94] hover:text-[#FAF7F2]'
                 }`}
               >
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-0.5 h-[1.5px] bg-[#C4A259] transition-all duration-200 origin-center ${
-                    isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#E5A93C] transition-transform duration-150 origin-center ${
+                    isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
               </button>
@@ -124,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
               triggerHaptic('tap');
               onAddFragrance();
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#0E1726] text-[#F9F6F0] text-xs font-medium rounded-lg hover:bg-[#17243A] shadow-xs whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235A56]"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#E5A93C] text-[#0C0B0A] text-xs font-semibold rounded-lg hover:bg-[#F3BC56] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Fragrance</span>
@@ -137,25 +110,17 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
               setMobileMenuOpen((prev) => !prev);
             }}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="tactile-press md:hidden p-2 text-[#0E1726] rounded-lg border border-[#D6CCBA] hover:bg-[#F3EEE4]"
+            className="tactile-press md:hidden p-2 text-[#FAF7F2] rounded-lg border border-white/15 hover:bg-white/10"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Delicate Scroll Progress Hairline */}
-      <div aria-hidden="true" className="h-[1.5px] w-full bg-transparent overflow-hidden">
-        <div
-          className="h-full bg-[#C4A259] origin-left transition-transform duration-100 ease-out"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-        />
-      </div>
-
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="animate-atelier-reveal md:hidden border-t border-[#E5DDD0] bg-[#F9F6F0] px-4 py-3 flex flex-col gap-1"
+          className="animate-atelier-reveal md:hidden border-t border-white/10 bg-[#141210] px-4 py-3 flex flex-col gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -166,8 +131,8 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
                 onClick={() => handleSelect(item.id)}
                 className={`tactile-press text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
                   isActive
-                    ? 'bg-[#0E1726] text-[#F9F6F0]'
-                    : 'text-[#3F4A5C] hover:bg-[#F3EEE4]'
+                    ? 'bg-[#E5A93C] text-[#0C0B0A] font-semibold'
+                    : 'text-[#D6CEC2] hover:bg-white/5'
                 }`}
               >
                 {item.label}

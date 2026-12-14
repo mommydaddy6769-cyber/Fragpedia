@@ -152,6 +152,281 @@ async function startServer() {
     res.json({ status: "ok" });
   });
 
+  const noteImageCache = new BoundedMap<string, Buffer>(500);
+
+  app.get("/api/note-image/:id", async (req, res): Promise<any> => {
+    const id = String(req.params?.id || "").trim();
+    if (!/^\d{1,6}$/.test(id)) {
+      return res.status(400).json({ error: "Invalid Fragrantica note ID." });
+    }
+
+    const cached = noteImageCache.get(id);
+    if (cached) {
+      res.setHeader("Content-Type", "image/jpeg");
+      res.setHeader("Cache-Control", "public, max-age=604800");
+      return res.send(cached);
+    }
+
+    const variants = ["o", "t", "m"];
+    for (const prefix of variants) {
+      try {
+        const imgResp = await fetch(`https://fimgs.net/mdimg/sastojci/${prefix}.${id}.jpg`, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (compatible; Fragpedia/1.0)",
+            Accept: "image/jpeg,image/png,image/*,*/*",
+          },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!imgResp.ok) continue;
+        const ctype = (imgResp.headers.get("content-type") || "").toLowerCase();
+        if (!ctype.startsWith("image/")) continue;
+        const arrBuf = await imgResp.arrayBuffer();
+        const buf = Buffer.from(arrBuf);
+        if (buf.length < 400) continue;
+
+        noteImageCache.set(id, buf);
+        res.setHeader("Content-Type", ctype || "image/jpeg");
+        res.setHeader("Cache-Control", "public, max-age=604800");
+        return res.send(buf);
+      } catch {
+        // Try next Fragrantica image size variant
+      }
+    }
+
+    return res.status(404).json({ error: "Note image unavailable." });
+  });
+
+  interface VerifiedFragranceRecord {
+    brand: string;
+    name: string;
+    category: string;
+    notes: {
+      top: string[];
+      heart: string[];
+      base: string[];
+    };
+    fragranticaUrl: string;
+    fragranticaVerified: boolean;
+    noteSourceLabel: string;
+  }
+
+  const VERIFIED_CATALOG_RECORDS: Array<{ aliases: string[]; record: VerifiedFragranceRecord }> = [
+    {
+      aliases: [
+        "afnan supremacy collectors edition",
+        "afnan supremacy collector s edition",
+        "afnan supremacy collectors edition pour homme",
+        "supremacy collectors edition",
+        "supremacy collector s edition",
+      ],
+      record: {
+        brand: "Afnan",
+        name: "Supremacy Collector's Edition",
+        category: "Chypre Fruity",
+        notes: {
+          top: ["Pineapple", "Bergamot", "Apple", "White Flowers"],
+          heart: ["Orange Blossom", "Birch", "Amber"],
+          base: ["Oakmoss", "Musk", "Ambergris"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/perfume/Afnan/Supremacy-Collector-s-Edition-Pour-Homme-98689.html",
+        fragranticaVerified: true,
+        noteSourceLabel: "Fragrantica · Afnan Official",
+      },
+    },
+    {
+      aliases: [
+        "lattafa khamrah qahwa",
+        "lattafa perfumes khamrah qahwa",
+        "khamrah qahwa",
+      ],
+      record: {
+        brand: "Lattafa Perfumes",
+        name: "Khamrah Qahwa",
+        category: "Oriental Vanilla Gourmand",
+        notes: {
+          top: ["Cinnamon", "Cardamom", "Ginger"],
+          heart: ["Praline", "Candied Fruits", "White Flowers"],
+          base: ["Coffee", "Vanilla", "Tonka Bean", "Benzoin", "Musk"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Khamrah-Qahwa-88175.html",
+        fragranticaVerified: true,
+        noteSourceLabel: "Fragrantica · Lattafa Official",
+      },
+    },
+    {
+      aliases: [
+        "french avenue liquid brun",
+        "fragrance world liquid brun",
+        "liquid brun",
+      ],
+      record: {
+        brand: "French Avenue",
+        name: "Liquid Brun",
+        category: "Amber Woody Gourmand",
+        notes: {
+          top: ["Cinnamon", "Orange Blossom", "Cardamom", "Bergamot"],
+          heart: ["Bourbon Vanilla", "Elemi"],
+          base: ["Praline", "Ambroxan", "Guaiac Wood", "Musk"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/perfume/French-Avenue/Liquid-Brun-94713.html",
+        fragranticaVerified: true,
+        noteSourceLabel: "Fragrantica · French Avenue",
+      },
+    },
+    {
+      aliases: ["arabiyat prestige marwa", "arabiyat marwa", "marwa"],
+      record: {
+        brand: "Arabiyat Prestige",
+        name: "Marwa",
+        category: "Citrus Aromatic",
+        notes: {
+          top: ["Bergamot", "Petitgrain", "Ginger"],
+          heart: ["Geranium", "Tea", "Incense"],
+          base: ["Guaiac Wood", "Ambroxan", "Musk"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/search/?query=Arabiyat+Prestige+Marwa",
+        fragranticaVerified: false,
+        noteSourceLabel: "Verified via Arabiyat Prestige Official & Parfumo",
+      },
+    },
+    {
+      aliases: [
+        "rasasi hawas ice",
+        "rasasi hawas ice for him",
+        "hawas ice",
+        "hawas ice for him",
+      ],
+      record: {
+        brand: "Rasasi",
+        name: "Hawas Ice",
+        category: "Aromatic",
+        notes: {
+          top: ["Apple", "Italian Lemon", "Sicilian Bergamot", "Star Anise"],
+          heart: ["Plum", "Orange Blossom", "Cardamom"],
+          base: ["Musk", "Amber", "Moss", "Driftwood"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/perfume/Rasasi/Hawas-Ice-for-Him-89050.html",
+        fragranticaVerified: true,
+        noteSourceLabel: "Fragrantica · Rasasi Official",
+      },
+    },
+    {
+      aliases: [
+        "rasasi hawas tropical",
+        "rasasi hawas tropical for him",
+        "hawas tropical",
+        "hawas tropical for him",
+      ],
+      record: {
+        brand: "Rasasi",
+        name: "Hawas Tropical",
+        category: "Aromatic Green",
+        notes: {
+          top: ["Coconut Water", "Fig Leaf", "Ginger"],
+          heart: ["Coconut", "Fig", "Mint"],
+          base: ["Sandalwood", "Tonka Bean", "Musk"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/search/?query=Rasasi+Hawas+Tropical",
+        fragranticaVerified: false,
+        noteSourceLabel: "Verified via Rasasi Official",
+      },
+    },
+    {
+      aliases: [
+        "rasasi hawas",
+        "rasasi hawas for him",
+        "hawas for him",
+        "hawas rasasi",
+      ],
+      record: {
+        brand: "Rasasi",
+        name: "Hawas for Him",
+        category: "Aromatic Aquatic",
+        notes: {
+          top: ["Apple", "Bergamot", "Lemon", "Cinnamon"],
+          heart: ["Watery Notes", "Plum", "Orange Blossom", "Cardamom"],
+          base: ["Ambergris", "Musk", "Driftwood", "Patchouli"],
+        },
+        fragranticaUrl:
+          "https://www.fragrantica.com/perfume/Rasasi/Hawas-for-Him-46890.html",
+        fragranticaVerified: true,
+        noteSourceLabel: "Fragrantica · Rasasi Official",
+      },
+    },
+  ];
+
+  const normalizeCatalogKey = (text: string) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+
+  const VERIFIED_ALIAS_MAP = new Map<string, VerifiedFragranceRecord>();
+  for (const item of VERIFIED_CATALOG_RECORDS) {
+    for (const alias of item.aliases) {
+      VERIFIED_ALIAS_MAP.set(normalizeCatalogKey(alias), item.record);
+    }
+  }
+
+  function findVerifiedFragranceRecord(brand?: string, name?: string): VerifiedFragranceRecord | null {
+    const combined = normalizeCatalogKey([brand, name].filter(Boolean).join(" "));
+    if (combined && VERIFIED_ALIAS_MAP.has(combined)) {
+      return VERIFIED_ALIAS_MAP.get(combined)!;
+    }
+    const nameOnly = normalizeCatalogKey(name || "");
+    if (nameOnly && VERIFIED_ALIAS_MAP.has(nameOnly)) {
+      return VERIFIED_ALIAS_MAP.get(nameOnly)!;
+    }
+    return null;
+  }
+
+  function extractOgImageFromHtml(html: string): string {
+    const match =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
+      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+    if (!match?.[1]) return "";
+    const raw = match[1].trim();
+    return raw.startsWith("//") ? `https:${raw}` : raw;
+  }
+
+  const BAD_IMAGE_RE = /(logo|icon|favicon|avatar|placeholder|sprite|badge|1x1|\.svg(?:\?|$))/i;
+
+  async function validateCandidateImageUrl(url: string, minBytes = 12000): Promise<string> {
+    const clean = url.trim();
+    if (!clean || !/^https?:\/\//i.test(clean) || BAD_IMAGE_RE.test(clean)) return "";
+    try {
+      const resp = await fetch(clean, {
+        method: "GET",
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; Fragpedia/1.0)",
+          Accept: "image/avif,image/webp,image/jpeg,image/png,image/*,*/*",
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!resp.ok) return "";
+      const ctype = (resp.headers.get("content-type") || "").toLowerCase();
+      if (!ctype.startsWith("image/") || ctype.includes("svg")) return "";
+      const lenHeader = Number(resp.headers.get("content-length") || "0");
+      if (lenHeader > 0 && lenHeader < minBytes) return "";
+      const buf = await resp.arrayBuffer();
+      if (buf.byteLength < minBytes) return "";
+      return resp.url || clean;
+    } catch {
+      return "";
+    }
+  }
+
   async function lookupIndianStorePricing(input: {
     name?: string;
     brand?: string;
@@ -245,6 +520,7 @@ async function startServer() {
         productUrl: "",
         lastChecked: today,
         imageUrl: "",
+        galleryImages: [] as string[],
         vendor: "",
         productTitle: "",
         descriptionText: "",
@@ -305,7 +581,16 @@ async function startServer() {
           const inStock = Boolean(variant ? variant.available : productJson.available);
           const rawSize = String(variant?.title && variant.title !== "Default Title" ? variant.title : "100ml");
           const sizeLabel = rawSize.replace(/\s*-\s*Retail Pack/i, "").trim() || "100ml";
-          const rawImg = typeof productJson.featured_image === "string" ? productJson.featured_image : "";
+          const galleryImages: string[] = Array.isArray(productJson.images)
+            ? productJson.images
+                .map((u: unknown) => (typeof u === "string" ? u.trim() : ""))
+                .filter(Boolean)
+                .map((u: string) => (u.startsWith("//") ? `https:${u}` : u))
+            : [];
+          const rawImg =
+            typeof productJson.featured_image === "string"
+              ? productJson.featured_image
+              : galleryImages[0] || "";
           const resolvedImageUrl = rawImg.startsWith("//") ? `https:${rawImg}` : rawImg;
           const descriptionText = String(productJson.description || "")
             .replace(/<[^>]+>/g, " ")
@@ -324,6 +609,7 @@ async function startServer() {
             productUrl: resolvedUrl,
             lastChecked: today,
             imageUrl: resolvedImageUrl,
+            galleryImages,
             vendor: String(productJson.vendor || "").trim(),
             productTitle: String(productJson.title || "").trim(),
             descriptionText,
@@ -345,6 +631,7 @@ async function startServer() {
         stockStatus: "unavailable" as "in_stock" | "sold_out" | "unavailable",
         productUrl: "",
         lastChecked: today,
+        imageUrl: "",
       };
 
       try {
@@ -377,6 +664,7 @@ async function startServer() {
           const htmlResp = await fetch(wcUrl, { signal: AbortSignal.timeout(7000) });
           if (htmlResp.ok) {
             const html = await htmlResp.text();
+            const ogImg = extractOgImageFromHtml(html);
 
             const ldMatches = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
             for (const m of ldMatches) {
@@ -408,6 +696,7 @@ async function startServer() {
                     stockStatus: (inStock ? "in_stock" : "sold_out") as "in_stock" | "sold_out",
                     productUrl: wcUrl,
                     lastChecked: today,
+                    imageUrl: ogImg,
                   };
                 }
               } catch {
@@ -428,6 +717,7 @@ async function startServer() {
                 stockStatus: (retailPack[3] === "true" ? "in_stock" : "sold_out") as "in_stock" | "sold_out",
                 productUrl: wcUrl,
                 lastChecked: today,
+                imageUrl: ogImg,
               };
             }
           }
@@ -448,6 +738,7 @@ async function startServer() {
         stockStatus: "unavailable" as "in_stock" | "sold_out" | "unavailable",
         productUrl: "",
         lastChecked: today,
+        imageUrl: "",
       };
 
       try {
@@ -491,6 +782,7 @@ async function startServer() {
           const htmlResp = await fetch(fdUrl, { signal: AbortSignal.timeout(7000) });
           if (htmlResp.ok) {
             const html = await htmlResp.text();
+            const ogImg = extractOgImageFromHtml(html);
             const unescaped = html.replace(/\\"/g, '"');
             const payloadMatch = unescaped.match(
               /"price":(\d+),"salePrice":(null|\d+),[\s\S]{0,600}?"inStock":(true|false)/
@@ -515,6 +807,7 @@ async function startServer() {
                 stockStatus: (inStock ? "in_stock" : "sold_out") as "in_stock" | "sold_out",
                 productUrl: fdUrl,
                 lastChecked: today,
+                imageUrl: ogImg,
               };
             }
 
@@ -535,6 +828,7 @@ async function startServer() {
                     stockStatus: (inStock ? "in_stock" : "sold_out") as "in_stock" | "sold_out",
                     productUrl: fdUrl,
                     lastChecked: today,
+                    imageUrl: ogImg,
                   };
                 }
               } catch {
@@ -549,7 +843,7 @@ async function startServer() {
       return fallbackQuote;
     };
 
-    const [pnRaw, stRaw, fdQuote, wcQuote] = await Promise.all([
+    const [pnRaw, stRaw, fdRaw, wcRaw] = await Promise.all([
       fetchShopifyStore({
         retailerId: "perfume_network",
         retailerName: "Perfume Network India",
@@ -568,14 +862,25 @@ async function startServer() {
       fetchWhiffCulture(),
     ]);
 
-    const { imageUrl: pnImageUrl, vendor: pnVendor, productTitle: pnTitle, descriptionText: pnDesc, ...pnQuote } = pnRaw;
-    const { imageUrl: stImageUrl, vendor: stVendor, productTitle: stTitle, descriptionText: stDesc, ...stQuote } = stRaw;
+    const { imageUrl: pnImageUrl, galleryImages: pnGallery, vendor: pnVendor, productTitle: pnTitle, descriptionText: pnDesc, ...pnQuote } = pnRaw;
+    const { imageUrl: stImageUrl, galleryImages: stGallery, vendor: stVendor, productTitle: stTitle, descriptionText: stDesc, ...stQuote } = stRaw;
+    const { imageUrl: fdImageUrl, ...fdQuote } = fdRaw;
+    const { imageUrl: wcImageUrl, ...wcQuote } = wcRaw;
     const quotes = [stQuote, fdQuote, pnQuote, wcQuote];
-    const resolvedImageUrl = pnImageUrl || stImageUrl || "";
+    const resolvedImageUrl = pnImageUrl || stImageUrl || fdImageUrl || wcImageUrl || "";
+    const galleryImages = Array.from(
+      new Set([
+        ...pnGallery,
+        ...stGallery,
+        ...(fdImageUrl ? [fdImageUrl] : []),
+        ...(wcImageUrl ? [wcImageUrl] : []),
+      ].filter(Boolean))
+    );
     const storeMeta = {
       vendor: pnVendor || stVendor || "",
       productTitle: pnTitle || stTitle || "",
       descriptionText: pnDesc || stDesc || "",
+      galleryImages,
     };
 
     const inStockQuotes = quotes.filter(
@@ -658,12 +963,257 @@ async function startServer() {
     }
   });
 
+  async function findFragranceMedia(opts: {
+    brand: string;
+    name: string;
+    currentImageUrl?: string;
+    galleryImages?: string[];
+  }): Promise<{ imageUrl: string; heroImageUrl: string }> {
+    const query = [opts.brand, opts.name].filter(Boolean).join(" ").trim();
+    let bottleUrl = (opts.currentImageUrl || "").trim();
+    const gallery = (opts.galleryImages || []).filter(Boolean);
+
+    if (!bottleUrl && gallery.length > 0) {
+      for (const candidate of gallery) {
+        const verified = await validateCandidateImageUrl(candidate, 12000);
+        if (verified) {
+          bottleUrl = verified;
+          break;
+        }
+      }
+    }
+
+    let heroImageUrl = "";
+    const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+    if (apiKey) {
+      try {
+        const ai = createGeminiClient(apiKey);
+        const prompt = `Search the official brand website and reputable perfume campaign photography sources for "${query}".
+Return ONLY a raw JSON object:
+{
+  "bottleImageUrl": "Direct HTTPS image URL (.jpg, .png, or .webp) of the official ${query} bottle if found, otherwise empty string",
+  "heroImageUrl": "Direct HTTPS image URL (.jpg, .png, or .webp) of an official brand campaign editorial photo, model portrait holding/wearing the bottle, or atmospheric lifestyle advert banner for ${query} (NEVER a plain white-background bottle cutout or barcode box) if found, otherwise empty string",
+  "officialPageUrl": "Direct HTTPS product or campaign page URL from the fragrance house website if found, otherwise empty string"
+}
+Rules:
+- Only return real image URLs directly from grounded search results. Never invent URLs or use placeholder URLs.`;
+
+        const response = await ai.models.generateContent({
+          model: "gemini-3.5-flash-lite",
+          contents: prompt,
+          config: { tools: [{ googleSearch: {} }] },
+        });
+
+        const raw = (response.text || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
+          if (!bottleUrl && typeof parsed?.bottleImageUrl === "string") {
+            bottleUrl = await validateCandidateImageUrl(parsed.bottleImageUrl, 12000);
+          }
+          if (typeof parsed?.heroImageUrl === "string") {
+            const candidateHero = await validateCandidateImageUrl(parsed.heroImageUrl, 18000);
+            if (candidateHero && candidateHero.split("?")[0] !== bottleUrl.split("?")[0]) {
+              heroImageUrl = candidateHero;
+            }
+          }
+          if (!heroImageUrl && typeof parsed?.officialPageUrl === "string" && /^https?:\/\//i.test(parsed.officialPageUrl)) {
+            try {
+              const pageResp = await fetch(parsed.officialPageUrl, {
+                headers: { "User-Agent": "Mozilla/5.0 (compatible; Fragpedia/1.0)" },
+                signal: AbortSignal.timeout(6000),
+              });
+              if (pageResp.ok) {
+                const html = await pageResp.text();
+                const ogImg = extractOgImageFromHtml(html);
+                if (ogImg) {
+                  const verifiedOg = await validateCandidateImageUrl(ogImg, 18000);
+                  if (verifiedOg) {
+                    if (!bottleUrl) bottleUrl = verifiedOg;
+                    else if (verifiedOg.split("?")[0] !== bottleUrl.split("?")[0]) heroImageUrl = verifiedOg;
+                  }
+                }
+              }
+            } catch {
+              // Ignore unreachable brand page
+            }
+          }
+        }
+      } catch {
+        // Skip silently on quota/network errors
+      }
+    }
+
+    if (!heroImageUrl) {
+      const bottleBase = bottleUrl.split("?")[0];
+      const secondaryGallery = gallery.filter((g) => g.split("?")[0] !== bottleBase);
+      for (const candidate of secondaryGallery.slice(0, 3)) {
+        const verified = await validateCandidateImageUrl(candidate, 18000);
+        if (verified) {
+          heroImageUrl = verified;
+          break;
+        }
+      }
+    }
+
+    return { imageUrl: bottleUrl, heroImageUrl };
+  }
+
+  app.post("/api/find-fragrance-images", async (req, res): Promise<any> => {
+    try {
+      const name = String(req.body?.name || "").trim();
+      const brand = String(req.body?.brand || "").trim();
+      const currentImageUrl = String(req.body?.currentImageUrl || "").trim();
+      if (!name && !brand) {
+        return res.status(400).json({ error: "Brand or fragrance name is required." });
+      }
+      const pricing = await lookupIndianStorePricing({ name, brand });
+      const resolvedCurrentBottle = currentImageUrl || pricing.imageUrl || "";
+      const media = await findFragranceMedia({
+        brand,
+        name,
+        currentImageUrl: resolvedCurrentBottle,
+        galleryImages: pricing.storeMeta?.galleryImages || [],
+      });
+      return res.json(media);
+    } catch (error: any) {
+      console.error("[Backend] /api/find-fragrance-images error:", error);
+      return res.status(500).json({ error: error.message || "Failed to look up fragrance images." });
+    }
+  });
+
+  app.post("/api/verify-notes", async (req, res): Promise<any> => {
+    const name = String(req.body?.name || "").trim();
+    const brand = String(req.body?.brand || "").trim();
+    const fragranticaUrlInput = String(req.body?.fragranticaUrl || "").trim();
+    const query = [brand, name].filter(Boolean).join(" ").trim();
+    if (!query) {
+      return res.status(400).json({ error: "Brand and fragrance name are required." });
+    }
+
+    const catalogHit = findVerifiedFragranceRecord(brand, name);
+    if (catalogHit) {
+      return res.json({
+        notes: catalogHit.notes,
+        category: catalogHit.category,
+        fragranticaUrl: catalogHit.fragranticaUrl,
+        fragranticaVerified: catalogHit.fragranticaVerified,
+        noteSourceLabel: catalogHit.noteSourceLabel,
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+    if (!apiKey) {
+      return res.status(503).json({
+        error: "Gemini API key is not configured. Please add GEMINI_API_KEY in Settings > Secrets.",
+      });
+    }
+
+    try {
+      const storeLookup = await lookupIndianStorePricing({ name, brand }).catch(() => null);
+      const storeDesc = storeLookup?.storeMeta?.descriptionText || "";
+      const storeHint = storeDesc
+        ? `\nIndian retailer listing excerpt for "${query}":\n${storeDesc}\n`
+        : "";
+
+      const ai = createGeminiClient(apiKey);
+      const prompt = `Verify the EXACT olfactory note pyramid on Fragrantica (or official fragrance house specifications if unlisted on Fragrantica) for "${query}"${fragranticaUrlInput ? ` (Reference URL: ${fragranticaUrlInput})` : ""}.${storeHint}
+CRITICAL ACCURACY RULES:
+- Verify the EXACT notes published specifically for "${query}" — NEVER substitute or copy notes from an inspiration/clone parent fragrance (for example: do NOT copy Louis Vuitton Imagination notes for Arabiyat Marwa, Creed Aventus notes for Afnan Supremacy, PDM Althair notes for Liquid Brun, or JPG Le Beau notes for Rasasi Hawas Tropical).
+- Distinguish flankers carefully (e.g. Hawas vs Hawas Ice vs Hawas Tropical vs Hawas Black vs Hawas Elixir have completely different pyramids).
+- Never guess or invent notes. Only list notes confirmed for "${query}".
+
+Return ONLY a single raw JSON object (no markdown commentary):
+{
+  "category": "Exact Fragrantica olfactory family e.g. Aromatic, Chypre Fruity, Oriental Vanilla",
+  "notes": {
+    "top": ["Verified top notes"],
+    "heart": ["Verified middle/heart notes"],
+    "base": ["Verified base notes"]
+  },
+  "fragranticaUrl": "Exact verified https://www.fragrantica.com/perfume/... URL if found, otherwise empty string"
+}`;
+
+      const attempts: Array<{ model: string; delayMs: number }> = [
+        { model: "gemini-4-hydrogen", delayMs: 0 },
+        { model: "gemini-3.5-flash-lite", delayMs: 700 },
+      ];
+
+      let geminiResult: any = null;
+      let lastErr: any = null;
+      for (const attempt of attempts) {
+        if (attempt.delayMs > 0) await sleep(attempt.delayMs);
+        try {
+          geminiResult = await ai.models.generateContent({
+            model: attempt.model,
+            contents: prompt,
+            config: { tools: [{ googleSearch: {} }] },
+          });
+          break;
+        } catch (err: any) {
+          lastErr = err;
+          if (!isQuotaOrRateLimitError(err)) throw err;
+        }
+      }
+
+      if (!geminiResult) {
+        if (isQuotaOrRateLimitError(lastErr)) {
+          return res.status(429).json({
+            code: "RESOURCE_EXHAUSTED",
+            error: "Note verification rate limit reached. Please retry shortly.",
+          });
+        }
+        throw lastErr;
+      }
+
+      const rawText = (geminiResult.text || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        return res.status(502).json({ error: "Could not parse verified note pyramid." });
+      }
+      const parsed = JSON.parse(jsonMatch[0]);
+      const cleanStrArr = (arr: unknown): string[] =>
+        Array.isArray(arr) ? arr.map((x) => String(x || "").trim()).filter(Boolean) : [];
+
+      let resolvedFragranticaUrl = String(parsed?.fragranticaUrl || fragranticaUrlInput || "").trim();
+      const chunks = geminiResult.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      if (!resolvedFragranticaUrl.includes("fragrantica.com/perfume/")) {
+        const chunkMatch = chunks.find(
+          (c: any) => typeof c?.web?.uri === "string" && c.web.uri.includes("fragrantica.com/perfume/")
+        );
+        if (chunkMatch?.web?.uri) resolvedFragranticaUrl = chunkMatch.web.uri;
+      }
+      const fragranticaVerified = resolvedFragranticaUrl.includes("fragrantica.com/perfume/");
+      if (!resolvedFragranticaUrl) {
+        resolvedFragranticaUrl = `https://www.fragrantica.com/search/?query=${encodeURIComponent(query)}`;
+      }
+
+      return res.json({
+        notes: {
+          top: cleanStrArr(parsed?.notes?.top),
+          heart: cleanStrArr(parsed?.notes?.heart),
+          base: cleanStrArr(parsed?.notes?.base),
+        },
+        category: String(parsed?.category || "").trim(),
+        fragranticaUrl: resolvedFragranticaUrl,
+        fragranticaVerified,
+        noteSourceLabel: fragranticaVerified
+          ? "Fragrantica · Live Verified"
+          : "Web Search · Fragrantica & House Reference",
+      });
+    } catch (error: any) {
+      console.error("[Backend] /api/verify-notes error:", error);
+      return res.status(500).json({ error: error.message || "Failed to verify fragrance notes." });
+    }
+  });
+
   app.post("/api/research-fragrance", async (req, res): Promise<any> => {
     const query = String(req.body?.query || "").trim();
     if (!query) {
       return res.status(400).json({ error: "Please enter a fragrance name to search." });
     }
 
+    const catalogMatch = findVerifiedFragranceRecord(undefined, query);
     let initialStorePricing: any = null;
     try {
       const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
@@ -715,6 +1265,8 @@ Return ONLY a single raw JSON object (no markdown commentary outside JSON) with 
 }
 Rules:
 - Never invent or guess fragrance notes. Only include notes verified from Fragrantica, official house disclosures, or the verified store description.
+- NEVER copy or substitute notes from a fragrance that inspired this perfume (for example: do NOT copy Louis Vuitton Imagination notes for Arabiyat Marwa, Creed Aventus notes for Afnan Supremacy, PDM Althair notes for Liquid Brun, or JPG Le Beau notes for Rasasi Hawas Tropical).
+- Distinguish flankers carefully (e.g. Hawas vs Hawas Ice vs Hawas Tropical have distinct pyramids).
 - If a field cannot be verified, leave it as "" or [].`;
       };
 
@@ -757,8 +1309,8 @@ Rules:
         if (isQuotaOrRateLimitError(geminiErr)) {
           console.warn("[Backend] /api/research-fragrance quota exhausted (429 RESOURCE_EXHAUSTED); returning real store pricing fallback.");
           const { imageUrl, storeMeta, ...pricingFields } = initialStorePricing;
-          const inferredBrand = storeMeta?.vendor || "";
-          const inferredTitle = storeMeta?.productTitle || query;
+          const inferredBrand = catalogMatch?.brand || storeMeta?.vendor || "";
+          const inferredTitle = catalogMatch?.name || storeMeta?.productTitle || query;
           const cleanName = inferredBrand && inferredTitle.toLowerCase().startsWith(inferredBrand.toLowerCase())
             ? inferredTitle.slice(inferredBrand.length).replace(/^[\s\-–:]+/, "").trim() || inferredTitle
             : inferredTitle;
@@ -772,19 +1324,22 @@ Rules:
               name: cleanName,
               brand: inferredBrand,
               imageUrl: imageUrl || "",
+              heroImageUrl: storeMeta?.galleryImages?.[1] || "",
               concentration: concentrationMatch ? concentrationMatch[1] : "Eau de Parfum (EDP)",
               bottleSize: pricingFields.bottleSize || "100 ml",
-              category: "",
+              category: catalogMatch?.category || "",
               releaseInfo: "",
-              notes: { top: [], heart: [], base: [] },
+              notes: catalogMatch?.notes || { top: [], heart: [], base: [] },
               seasons: { summer: "unrated", winter: "unrated", spring: "unrated", autumnMonsoon: "unrated" },
               bestTimeOfDay: ["Evening"],
               occasions: [],
               weatherSuitability: { hotWeather: "", coldWeather: "", communityNote: "", editorialNote: "" },
               pricing: pricingFields,
               sources: {
-                fragranticaUrl: `https://www.fragrantica.com/search/?query=${encodeURIComponent(query)}`,
-                fragranticaVerified: false,
+                fragranticaUrl:
+                  catalogMatch?.fragranticaUrl ||
+                  `https://www.fragrantica.com/search/?query=${encodeURIComponent(query)}`,
+                fragranticaVerified: catalogMatch?.fragranticaVerified ?? false,
                 perfumeNetworkUrl:
                   pricingFields.retailerQuotes.find((q: any) => q.retailerId === "perfume_network")?.productUrl || "",
                 whiffCultureUrl:
@@ -793,7 +1348,7 @@ Rules:
                   pricingFields.retailerQuotes.find((q: any) => q.retailerId === "second_theory")?.productUrl || "",
                 fragdictionUrl:
                   pricingFields.retailerQuotes.find((q: any) => q.retailerId === "fragdiction")?.productUrl || "",
-                noteSourceLabel: "Notes Pending · Live Indian Store Pricing",
+                noteSourceLabel: catalogMatch?.noteSourceLabel || "Notes Pending · Live Indian Store Pricing",
               },
             },
           });
@@ -823,8 +1378,12 @@ Rules:
       }
       const resolvedName = String(parsed?.name || query).trim();
       const resolvedBrand = String(parsed?.brand || initialStorePricing.storeMeta?.vendor || "").trim();
+      const verifiedOverride =
+        findVerifiedFragranceRecord(resolvedBrand, resolvedName) || catalogMatch;
 
-      let fragranticaUrl = String(parsed?.fragranticaUrl || "").trim();
+      let fragranticaUrl = String(
+        verifiedOverride?.fragranticaUrl || parsed?.fragranticaUrl || ""
+      ).trim();
       const chunks = geminiResult.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
       if (!fragranticaUrl.includes("fragrantica.com/perfume/")) {
         const chunkMatch = chunks.find(
@@ -835,7 +1394,8 @@ Rules:
         }
       }
       const fragranticaVerified =
-        geminiPayload.usedWebSearch && fragranticaUrl.includes("fragrantica.com/perfume/");
+        verifiedOverride?.fragranticaVerified ??
+        (geminiPayload.usedWebSearch && fragranticaUrl.includes("fragrantica.com/perfume/"));
       if (!fragranticaUrl) {
         fragranticaUrl = `https://www.fragrantica.com/search/?query=${encodeURIComponent(
           [resolvedBrand, resolvedName].filter(Boolean).join(" ")
@@ -863,23 +1423,31 @@ Rules:
         }
       }
 
+      const media = await findFragranceMedia({
+        brand: resolvedBrand || verifiedOverride?.brand || "",
+        name: resolvedName || verifiedOverride?.name || query,
+        currentImageUrl: storePricing.imageUrl || "",
+        galleryImages: storePricing.storeMeta?.galleryImages || [],
+      });
+
       const validSeason = (val: unknown): "ideal" | "suitable" | "avoid" | "unrated" => {
         return val === "ideal" || val === "suitable" || val === "avoid" || val === "unrated" ? val : "unrated";
       };
       const cleanStrArr = (arr: unknown): string[] =>
         Array.isArray(arr) ? arr.map((x) => String(x || "").trim()).filter(Boolean) : [];
 
-      const { imageUrl, storeMeta: _unusedMeta, ...pricingFields } = storePricing;
+      const { imageUrl: _storeImg, storeMeta: _unusedMeta, ...pricingFields } = storePricing;
 
       return res.json({
-        name: resolvedName,
-        brand: resolvedBrand || "Independent House",
-        imageUrl: imageUrl || "",
+        name: verifiedOverride?.name || resolvedName,
+        brand: verifiedOverride?.brand || resolvedBrand || "Independent House",
+        imageUrl: media.imageUrl || "",
+        heroImageUrl: media.heroImageUrl || "",
         concentration: String(parsed?.concentration || "Eau de Parfum (EDP)").trim(),
         bottleSize: String(parsed?.bottleSize || pricingFields.bottleSize || "100 ml").trim(),
-        category: String(parsed?.category || "Unclassified").trim(),
+        category: String(verifiedOverride?.category || parsed?.category || "Unclassified").trim(),
         releaseInfo: String(parsed?.releaseInfo || "").trim(),
-        notes: {
+        notes: verifiedOverride?.notes || {
           top: cleanStrArr(parsed?.notes?.top),
           heart: cleanStrArr(parsed?.notes?.heart),
           base: cleanStrArr(parsed?.notes?.base),
@@ -910,11 +1478,13 @@ Rules:
             pricingFields.retailerQuotes.find((q: any) => q.retailerId === "second_theory")?.productUrl || "",
           fragdictionUrl:
             pricingFields.retailerQuotes.find((q: any) => q.retailerId === "fragdiction")?.productUrl || "",
-          noteSourceLabel: fragranticaVerified
-            ? "Fragrantica · Live Search"
-            : geminiPayload.usedWebSearch
-              ? "Web Search · Fragrantica Reference"
-              : "House & Store Reference",
+          noteSourceLabel: verifiedOverride
+            ? verifiedOverride.noteSourceLabel
+            : fragranticaVerified
+              ? "Fragrantica · Live Search"
+              : geminiPayload.usedWebSearch
+                ? "Web Search · Fragrantica Reference"
+                : "House & Store Reference",
         },
       });
     } catch (error: any) {

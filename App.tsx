@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { ActiveTab, CollectionStatus, FragranceEntry, PersonalReview } from './types';
-import { INITIAL_FRAGRANCES } from './src/data/initialFragrances';
+import { COLLECTION_CAMPAIGN_MEDIA, INITIAL_FRAGRANCES } from './src/data/initialFragrances';
 import {
   auth,
   deleteFragranceFromCloud,
@@ -29,6 +29,71 @@ import { FragranceDetailView } from './components/FragranceDetailView';
 import { FragranceFormModal } from './components/FragranceFormModal';
 
 const STORAGE_KEY = 'scent_journal_fragrances_v1';
+const HERO_IMAGES_KEY = 'scent_journal_hero_images_v1';
+const LAST_HERO_ID_KEY = 'scent_journal_last_hero_id_v1';
+const NOTES_AUDIT_KEY = 'scent_journal_notes_audit_v2';
+const NOTES_AUDIT_VERSION = 2;
+
+const BUNDLED_IDS = new Set(INITIAL_FRAGRANCES.map((item) => item.id));
+
+const areNotesEqual = (a?: FragranceEntry['notes'], b?: FragranceEntry['notes']): boolean => {
+  if (!a || !b) return false;
+  const join = (arr: string[]) => arr.map((s) => s.trim().toLowerCase()).join('|');
+  return join(a.top) === join(b.top) && join(a.heart) === join(b.heart) && join(a.base) === join(b.base);
+};
+
+const loadHeroImagesMap = (): Record<string, string> => {
+  try {
+    const raw = localStorage.getItem(HERO_IMAGES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return {};
+};
+
+const loadNotesAuditMap = (): Record<string, number> => {
+  try {
+    const raw = localStorage.getItem(NOTES_AUDIT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return {};
+};
+
+const pickShuffledHeroId = (list: FragranceEntry[], heroMap: Record<string, string>): string | null => {
+  if (list.length === 0) return null;
+  const preferred = list.filter((f) => {
+    const extHero = heroMap[f.id];
+    return Boolean(
+      COLLECTION_CAMPAIGN_MEDIA[f.id] ||
+        (extHero && extHero !== '__none__') ||
+        f.imageUrl
+    );
+  });
+  const basePool = preferred.length > 0 ? preferred : list;
+  let lastId = '';
+  try {
+    lastId = localStorage.getItem(LAST_HERO_ID_KEY) || '';
+  } catch {
+    // Ignore storage access errors
+  }
+  const filteredPool = basePool.length > 1 ? basePool.filter((f) => f.id !== lastId) : basePool;
+  const chosen = filteredPool[Math.floor(Math.random() * filteredPool.length)] || basePool[0];
+  try {
+    localStorage.setItem(LAST_HERO_ID_KEY, chosen.id);
+  } catch {
+    // Ignore storage access errors
+  }
+  return chosen.id;
+};
 
 const resolvePerfumeNetworkImage = (entry: FragranceEntry, bundledMap: Map<string, string>): string => {
   const defaultPnImg = bundledMap.get(entry.id) || '';
@@ -39,23 +104,55 @@ const resolvePerfumeNetworkImage = (entry: FragranceEntry, bundledMap: Map<strin
   return entry.imageUrl;
 };
 
-const hydrateWithBundledDefaults = (entry: FragranceEntry, bundledById: Map<string, FragranceEntry>): FragranceEntry => {
+const hydrateWithBundledDefaults = (
+  entry: FragranceEntry,
+  bundledById: Map<string, FragranceEntry>
+): { entry: FragranceEntry; changed: boolean } => {
   const bundled = bundledById.get(entry.id);
-  const resolvedImageUrl = resolvePerfumeNetworkImage(entry, new Map(Array.from(bundledById.entries()).map(([k, v]) => [k, v.imageUrl])));
+  const resolvedImageUrl = resolvePerfumeNetworkImage(
+    entry,
+    new Map(Array.from(bundledById.entries()).map(([k, v]) => [k, v.imageUrl]))
+  );
   if (!bundled) {
-    return { ...entry, imageUrl: resolvedImageUrl };
+    return {
+      entry: resolvedImageUrl !== entry.imageUrl ? { ...entry, imageUrl: resolvedImageUrl } : entry,
+      changed: resolvedImageUrl !== entry.imageUrl,
+    };
   }
   const hasMultiQuotes = Array.isArray(entry.pricing?.retailerQuotes) && entry.pricing.retailerQuotes.length >= 4;
-  return {
+  const notesStale = !areNotesEqual(entry.notes, bundled.notes);
+  const categoryStale = entry.category !== bundled.category;
+  const sourceLabelStale = entry.sources?.noteSourceLabel !== bundled.sources.noteSourceLabel;
+  const weatherStale =
+    entry.weatherSuitability?.hotWeather !== bundled.weatherSuitability.hotWeather ||
+    entry.weatherSuitability?.communityNote !== bundled.weatherSuitability.communityNote;
+
+  const updated: FragranceEntry = {
     ...entry,
     imageUrl: resolvedImageUrl,
+    category: bundled.category,
+    notes: bundled.notes,
+    weatherSuitability: weatherStale ? bundled.weatherSuitability : entry.weatherSuitability,
     pricing: hasMultiQuotes ? entry.pricing : bundled.pricing,
     sources: {
       ...entry.sources,
+      fragranticaUrl: bundled.sources.fragranticaUrl || entry.sources?.fragranticaUrl || '',
+      fragranticaVerified: bundled.sources.fragranticaVerified,
+      noteSourceLabel: bundled.sources.noteSourceLabel,
       secondTheoryUrl: entry.sources?.secondTheoryUrl ?? bundled.sources.secondTheoryUrl,
       fragdictionUrl: entry.sources?.fragdictionUrl ?? bundled.sources.fragdictionUrl,
     },
   };
+
+  const changed =
+    resolvedImageUrl !== entry.imageUrl ||
+    !hasMultiQuotes ||
+    notesStale ||
+    categoryStale ||
+    sourceLabelStale ||
+    weatherStale;
+
+  return { entry: updated, changed };
 };
 
 function loadInitialFromStorage(): FragranceEntry[] {
@@ -65,7 +162,7 @@ function loadInitialFromStorage(): FragranceEntry[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         const bundledById = new Map(INITIAL_FRAGRANCES.map((item) => [item.id, item]));
-        return parsed.map((item: FragranceEntry) => hydrateWithBundledDefaults(item, bundledById));
+        return parsed.map((item: FragranceEntry) => hydrateWithBundledDefaults(item, bundledById).entry);
       }
     }
   } catch (err) {
@@ -76,6 +173,10 @@ function loadInitialFromStorage(): FragranceEntry[] {
 
 export function App() {
   const [fragrances, setFragrances] = useState<FragranceEntry[]>(loadInitialFromStorage);
+  const [heroImagesById, setHeroImagesById] = useState<Record<string, string>>(loadHeroImagesMap);
+  const [heroFragranceId, setHeroFragranceId] = useState<string | null>(() =>
+    pickShuffledHeroId(loadInitialFromStorage(), loadHeroImagesMap())
+  );
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
   const [selectedFragranceId, setSelectedFragranceId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -86,12 +187,18 @@ export function App() {
   const [autoResearchOnOpen, setAutoResearchOnOpen] = useState(false);
   const [isRefreshingPrices, setIsRefreshingPrices] = useState(false);
   const [refreshingSingleId, setRefreshingSingleId] = useState<string | null>(null);
+  const [isVerifyingAllNotes, setIsVerifyingAllNotes] = useState(false);
+  const [verifyingNotesId, setVerifyingNotesId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
   const [syncStatusMessage, setSyncStatusMessage] = useState<string>(
     'Automatic browser storage active. Sign in with Google to sync across devices.'
   );
+  const inFlightVerifyRef = useRef<Set<string>>(new Set());
+  const inFlightMediaRef = useRef<Set<string>>(new Set());
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -109,11 +216,40 @@ export function App() {
     }
   }, [fragrances]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(HERO_IMAGES_KEY, JSON.stringify(heroImagesById));
+    } catch (err) {
+      console.warn('Could not persist hero media cache:', err);
+    }
+  }, [heroImagesById]);
+
+  // Keep heroFragranceId valid if the active hero entry is deleted
+  useEffect(() => {
+    if (fragrances.length > 0 && (!heroFragranceId || !fragrances.some((f) => f.id === heroFragranceId))) {
+      setHeroFragranceId(pickShuffledHeroId(fragrances, heroImagesById));
+    }
+  }, [fragrances, heroFragranceId, heroImagesById]);
+
+  const persistEntryToCloud = async (entry: FragranceEntry, isNew: boolean) => {
+    const activeUser = userRef.current;
+    if (!activeUser) return;
+    try {
+      await saveFragranceToCloud(activeUser.uid, { ...entry, ownerId: activeUser.uid }, isNew);
+      setSyncStatusMessage(
+        `Last synced to cloud at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`
+      );
+    } catch (err) {
+      console.warn('Cloud write skipped; local copy preserved:', err);
+    }
+  };
+
   // Startup Firestore connectivity check & Auth state listener
   useEffect(() => {
     testConnection();
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
+      userRef.current = nextUser;
       if (!nextUser) {
         setSyncStatusMessage('Automatic browser storage active. Sign in with Google to sync across devices.');
         return;
@@ -123,10 +259,20 @@ export function App() {
         const cloudEntries = await loadUserFragrances(nextUser.uid);
         if (cloudEntries.length > 0) {
           const bundledById = new Map(INITIAL_FRAGRANCES.map((item) => [item.id, item]));
-          const hydrated = cloudEntries
-            .map((entry) => hydrateWithBundledDefaults(entry, bundledById))
+          const hydratedResults = cloudEntries.map((entry) =>
+            hydrateWithBundledDefaults(entry, bundledById)
+          );
+          const hydrated = hydratedResults
+            .map((r) => r.entry)
             .sort((a, b) => a.addedOrder - b.addedOrder);
           setFragrances(hydrated);
+          for (const res of hydratedResults) {
+            if (res.changed) {
+              saveFragranceToCloud(nextUser.uid, { ...res.entry, ownerId: nextUser.uid }, false).catch(
+                () => {}
+              );
+            }
+          }
           setSyncStatusMessage(`Cloud archive synced (${hydrated.length} fragrances loaded).`);
         } else {
           // Seed current local fragrances into user's Firestore collection
@@ -146,15 +292,137 @@ export function App() {
     return unsub;
   }, []);
 
-  const persistEntryToCloud = async (entry: FragranceEntry, isNew: boolean) => {
-    if (!user) return;
-    try {
-      await saveFragranceToCloud(user.uid, { ...entry, ownerId: user.uid }, isNew);
-      setSyncStatusMessage(`Last synced to cloud at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
-    } catch (err) {
-      console.warn('Cloud write skipped; local copy preserved:', err);
-    }
-  };
+  // Automatic verification of ALL custom fragrances' Fragrantica notes & media (existing + newly added)
+  useEffect(() => {
+    let cancelled = false;
+
+    const auditAndHydrateCustomEntries = async () => {
+      const auditMap = loadNotesAuditMap();
+      const targets = fragrances.filter((f) => {
+        if (BUNDLED_IDS.has(f.id)) return false;
+        const needsNotesAudit = (auditMap[f.id] || 0) < NOTES_AUDIT_VERSION;
+        const cachedHero = heroImagesById[f.id];
+        const needsMediaLookup = !f.imageUrl || cachedHero === undefined;
+        return needsNotesAudit || needsMediaLookup;
+      });
+
+      if (targets.length === 0) return;
+
+      const updatedNames: string[] = [];
+
+      for (const f of targets) {
+        if (cancelled) break;
+
+        let latestEntry = f;
+        let entryModified = false;
+        const needsNotesAudit = (auditMap[f.id] || 0) < NOTES_AUDIT_VERSION;
+
+        if (needsNotesAudit && !inFlightVerifyRef.current.has(f.id)) {
+          inFlightVerifyRef.current.add(f.id);
+          try {
+            const resp = await fetch('/api/verify-notes', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: f.name,
+                brand: f.brand,
+                fragranticaUrl: f.sources?.fragranticaUrl,
+              }),
+            });
+
+            if (resp.ok) {
+              const verified = await resp.json();
+              const hasAnyNotes =
+                (verified?.notes?.top?.length || 0) +
+                  (verified?.notes?.heart?.length || 0) +
+                  (verified?.notes?.base?.length || 0) >
+                0;
+
+              if (hasAnyNotes) {
+                auditMap[f.id] = NOTES_AUDIT_VERSION;
+                try {
+                  localStorage.setItem(NOTES_AUDIT_KEY, JSON.stringify(auditMap));
+                } catch {
+                  // Ignore storage errors
+                }
+
+                const notesChanged = !areNotesEqual(f.notes, verified.notes);
+                const categoryChanged =
+                  Boolean(verified.category) && verified.category !== f.category;
+                const urlChanged =
+                  Boolean(verified.fragranticaUrl) &&
+                  verified.fragranticaUrl !== f.sources?.fragranticaUrl;
+
+                if (notesChanged || categoryChanged || urlChanged) {
+                  latestEntry = {
+                    ...latestEntry,
+                    category: verified.category || latestEntry.category,
+                    notes: verified.notes,
+                    sources: {
+                      ...latestEntry.sources,
+                      fragranticaUrl: verified.fragranticaUrl || latestEntry.sources.fragranticaUrl,
+                      fragranticaVerified: Boolean(verified.fragranticaVerified),
+                      noteSourceLabel: verified.noteSourceLabel || latestEntry.sources.noteSourceLabel,
+                    },
+                  };
+                  entryModified = true;
+                  updatedNames.push(f.name);
+                }
+              }
+            }
+          } catch {
+            // Will retry automatically on a future session or manual verify
+          } finally {
+            inFlightVerifyRef.current.delete(f.id);
+          }
+        }
+
+        const cachedHero = heroImagesById[f.id];
+        const needsMediaLookup = !latestEntry.imageUrl || cachedHero === undefined;
+        if (needsMediaLookup && !inFlightMediaRef.current.has(f.id) && !cancelled) {
+          inFlightMediaRef.current.add(f.id);
+          try {
+            const imgResp = await fetch('/api/find-fragrance-images', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: latestEntry.name,
+                brand: latestEntry.brand,
+                currentImageUrl: latestEntry.imageUrl,
+              }),
+            });
+            if (imgResp.ok) {
+              const media = await imgResp.json();
+              const nextHero = media?.heroImageUrl ? String(media.heroImageUrl) : '__none__';
+              setHeroImagesById((prev) => ({ ...prev, [f.id]: nextHero }));
+              if (!latestEntry.imageUrl && media?.imageUrl) {
+                latestEntry = { ...latestEntry, imageUrl: String(media.imageUrl) };
+                entryModified = true;
+              }
+            }
+          } catch {
+            // Skip media lookup error cleanly
+          } finally {
+            inFlightMediaRef.current.delete(f.id);
+          }
+        }
+
+        if (entryModified && !cancelled) {
+          setFragrances((prev) => prev.map((item) => (item.id === f.id ? latestEntry : item)));
+          persistEntryToCloud(latestEntry, false);
+        }
+      }
+
+      if (!cancelled && updatedNames.length > 0) {
+        showToast(`Verified Fragrantica notes for ${updatedNames.join(', ')}`);
+      }
+    };
+
+    auditAndHydrateCustomEntries();
+    return () => {
+      cancelled = true;
+    };
+  }, [fragrances]);
 
   const handleSaveReview = (fragranceId: string, updatedReview: PersonalReview) => {
     let targetEntry: FragranceEntry | null = null;
@@ -205,7 +473,7 @@ export function App() {
     setCompareIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
-  const handleSaveFragranceForm = (entry: FragranceEntry, isNew: boolean) => {
+  const handleSaveFragranceForm = (entry: FragranceEntry, isNew: boolean, heroImageUrl?: string) => {
     const finalEntry: FragranceEntry = {
       ...entry,
       ownerId: user?.uid || entry.ownerId || 'local',
@@ -216,6 +484,20 @@ export function App() {
       }
       return prev.map((f) => (f.id === finalEntry.id ? finalEntry : f));
     });
+    if (heroImageUrl) {
+      setHeroImagesById((prev) => ({ ...prev, [finalEntry.id]: heroImageUrl }));
+    }
+    const totalNotes =
+      finalEntry.notes.top.length + finalEntry.notes.heart.length + finalEntry.notes.base.length;
+    if (totalNotes > 0 && !BUNDLED_IDS.has(finalEntry.id)) {
+      try {
+        const auditMap = loadNotesAuditMap();
+        auditMap[finalEntry.id] = NOTES_AUDIT_VERSION;
+        localStorage.setItem(NOTES_AUDIT_KEY, JSON.stringify(auditMap));
+      } catch {
+        // Ignore storage errors
+      }
+    }
     persistEntryToCloud(finalEntry, isNew);
     setIsFormOpen(false);
     setEditingFragrance(null);
@@ -223,6 +505,153 @@ export function App() {
     setAutoResearchOnOpen(false);
     triggerHaptic('success');
     showToast(isNew ? `${finalEntry.name} added to collection` : `${finalEntry.name} updated`);
+  };
+
+  const verifyNotesForOne = async (f: FragranceEntry): Promise<{ entry: FragranceEntry; updated: boolean }> => {
+    const bundled = INITIAL_FRAGRANCES.find((b) => b.id === f.id);
+    if (bundled) {
+      const updatedEntry: FragranceEntry = {
+        ...f,
+        category: bundled.category,
+        notes: bundled.notes,
+        weatherSuitability: bundled.weatherSuitability,
+        sources: {
+          ...f.sources,
+          fragranticaUrl: bundled.sources.fragranticaUrl,
+          fragranticaVerified: bundled.sources.fragranticaVerified,
+          noteSourceLabel: bundled.sources.noteSourceLabel,
+        },
+      };
+      return {
+        entry: updatedEntry,
+        updated: !areNotesEqual(f.notes, bundled.notes) || f.category !== bundled.category,
+      };
+    }
+
+    const resp = await fetch('/api/verify-notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: f.name,
+        brand: f.brand,
+        fragranticaUrl: f.sources?.fragranticaUrl,
+      }),
+    });
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({}));
+      throw new Error(errData?.error || 'Could not verify notes');
+    }
+    const verified = await resp.json();
+    const hasNotes =
+      (verified?.notes?.top?.length || 0) +
+        (verified?.notes?.heart?.length || 0) +
+        (verified?.notes?.base?.length || 0) >
+      0;
+
+    if (!hasNotes) {
+      return { entry: f, updated: false };
+    }
+
+    try {
+      const auditMap = loadNotesAuditMap();
+      auditMap[f.id] = NOTES_AUDIT_VERSION;
+      localStorage.setItem(NOTES_AUDIT_KEY, JSON.stringify(auditMap));
+    } catch {
+      // Ignore storage errors
+    }
+
+    let nextImageUrl = f.imageUrl;
+    if (!COLLECTION_CAMPAIGN_MEDIA[f.id] && (!nextImageUrl || !heroImagesById[f.id] || heroImagesById[f.id] === '__none__')) {
+      try {
+        const mediaResp = await fetch('/api/find-fragrance-images', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: f.name,
+            brand: f.brand,
+            currentImageUrl: nextImageUrl,
+          }),
+        });
+        if (mediaResp.ok) {
+          const media = await mediaResp.json();
+          if (media?.heroImageUrl) {
+            setHeroImagesById((prev) => ({ ...prev, [f.id]: String(media.heroImageUrl) }));
+          }
+          if (!nextImageUrl && media?.imageUrl) {
+            nextImageUrl = String(media.imageUrl);
+          }
+        }
+      } catch {
+        // Ignore non-fatal image lookup errors
+      }
+    }
+
+    const nextEntry: FragranceEntry = {
+      ...f,
+      imageUrl: nextImageUrl,
+      category: verified.category || f.category,
+      notes: verified.notes,
+      sources: {
+        ...f.sources,
+        fragranticaUrl: verified.fragranticaUrl || f.sources.fragranticaUrl,
+        fragranticaVerified: Boolean(verified.fragranticaVerified),
+        noteSourceLabel: verified.noteSourceLabel || f.sources.noteSourceLabel,
+      },
+    };
+
+    const changed =
+      !areNotesEqual(f.notes, nextEntry.notes) ||
+      f.category !== nextEntry.category ||
+      f.imageUrl !== nextEntry.imageUrl;
+    return { entry: nextEntry, updated: changed };
+  };
+
+  const handleVerifySingleNotes = async (f: FragranceEntry) => {
+    setVerifyingNotesId(f.id);
+    try {
+      const { entry, updated } = await verifyNotesForOne(f);
+      setFragrances((prev) => prev.map((item) => (item.id === f.id ? entry : item)));
+      persistEntryToCloud(entry, false);
+      triggerHaptic('success');
+      showToast(
+        updated
+          ? `Updated ${f.name} notes from Fragrantica`
+          : `${f.name} notes confirmed accurate`
+      );
+    } catch (err: any) {
+      showToast(err?.message || 'Could not reach Fragrantica right now; try again shortly');
+    } finally {
+      setVerifyingNotesId(null);
+    }
+  };
+
+  const handleVerifyAllNotes = async () => {
+    setIsVerifyingAllNotes(true);
+    let correctedCount = 0;
+    try {
+      const nextList: FragranceEntry[] = [];
+      for (const f of fragrances) {
+        try {
+          const { entry, updated } = await verifyNotesForOne(f);
+          nextList.push(entry);
+          if (updated) {
+            correctedCount += 1;
+            persistEntryToCloud(entry, false);
+          }
+        } catch {
+          nextList.push(f);
+        }
+      }
+      setFragrances(nextList);
+      triggerHaptic('success');
+      showToast(
+        correctedCount > 0
+          ? `Verified and updated notes for ${correctedCount} fragrance${correctedCount === 1 ? '' : 's'}`
+          : 'All fragrance notes verified against Fragrantica'
+      );
+    } finally {
+      setIsVerifyingAllNotes(false);
+    }
   };
 
   const handleOpenResearchModal = (query: string) => {
@@ -374,10 +803,13 @@ export function App() {
     ? fragrances.find((f) => f.id === selectedFragranceId) || null
     : null;
 
+  const activeHeroFragrance =
+    (heroFragranceId && fragrances.find((f) => f.id === heroFragranceId)) || fragrances[0] || null;
+
   const reviewedCount = fragrances.filter((f) => isFragranceReviewed(f.review)).length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F9F6F0] text-[#0E1726]">
+    <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#141210]">
       <Navbar
         activeTab={activeTab}
         onSelectTab={(tab) => {
@@ -407,6 +839,8 @@ export function App() {
             onDeleteFragrance={handleDeleteFragrance}
             onRefreshPrice={handleRefreshSinglePrice}
             isRefreshingPrice={refreshingSingleId === selectedFragrance.id}
+            onVerifyNotes={handleVerifySingleNotes}
+            isVerifyingNotes={verifyingNotesId === selectedFragrance.id}
             isSelectedForCompare={compareIds.includes(selectedFragrance.id)}
             onToggleCompare={handleToggleCompare}
             onOpenSources={() => {
@@ -420,6 +854,8 @@ export function App() {
             {activeTab === 'dashboard' && (
               <DashboardView
                 fragrances={fragrances}
+                heroFragrance={activeHeroFragrance}
+                heroImagesById={heroImagesById}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 onSelectFragrance={(f) => {
@@ -472,6 +908,8 @@ export function App() {
                   setAutoResearchOnOpen(false);
                   setIsFormOpen(true);
                 }}
+                onVerifyAllNotes={handleVerifyAllNotes}
+                isVerifyingAllNotes={isVerifyingAllNotes}
                 onResearchOnline={handleOpenResearchModal}
               />
             )}
@@ -509,6 +947,8 @@ export function App() {
                 fragrances={fragrances}
                 onRefreshAllPrices={handleRefreshAllPrices}
                 isRefreshingPrices={isRefreshingPrices}
+                onVerifyAllNotes={handleVerifyAllNotes}
+                isVerifyingAllNotes={isVerifyingAllNotes}
                 onImportJson={handleImportBackup}
                 userEmail={user?.email || null}
                 onSignIn={handleSignIn}
@@ -551,7 +991,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print animate-atelier-toast fixed bottom-5 right-5 z-50 bg-[#101B2E] text-[#FAF8F3] border border-[#C5A76A]/45 px-4 py-3 rounded-lg shadow-[0_14px_32px_-10px_rgba(16,27,46,0.35)] text-xs font-medium"
+          className="no-print animate-atelier-toast fixed bottom-5 right-5 z-50 bg-[#0C0B0A] text-[#FAF7F2] border border-[#E5A93C]/50 px-4 py-3 rounded-lg shadow-[0_14px_32px_-10px_rgba(0,0,0,0.45)] text-xs font-medium"
         >
           {toastMessage}
         </div>

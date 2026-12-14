@@ -4,9 +4,69 @@
  */
 
 import { FragranceEntry, PersonalReview } from '../../types';
-import heroAtelierImg from '../assets/images/fragpedia_editorial_hero_1797182054312.jpg';
+import heroModelSupremacyImg from '../assets/images/hero_real_supremacy_editorial_1797185115900.jpg';
+import modelKhamrahQahwaImg from '../assets/images/real_khamrah_qahwa_editorial_1797185113320.jpg';
+import modelLiquidBrunImg from '../assets/images/real_liquid_brun_editorial_1797185114235.jpg';
+import modelArabiyatMarwaImg from '../assets/images/real_arabiyat_marwa_editorial_1797185117621.jpg';
 
-export const HERO_BANNER_IMAGE = heroAtelierImg;
+export interface CollectionCampaignMedia {
+  fragranceId: string;
+  image: string;
+  alt: string;
+  moodTitle: string;
+  notesLine: string;
+  accentHex: string;
+  labelColor: string;
+  borderHover: string;
+  objectPosition: string;
+}
+
+export const COLLECTION_CAMPAIGN_MEDIA: Record<string, CollectionCampaignMedia> = {
+  'afnan-supremacy-collectors-edition': {
+    fragranceId: 'afnan-supremacy-collectors-edition',
+    image: heroModelSupremacyImg,
+    alt: "Model in charcoal wool blazer holding Afnan Supremacy Collector's Edition",
+    moodTitle: 'Chypre Fruity & Birch',
+    notesLine: 'Pineapple · Orange Blossom · Smoked Birch',
+    accentHex: '#E5A93C',
+    labelColor: 'text-[#E5A93C]',
+    borderHover: 'hover:border-[#E5A93C]/70',
+    objectPosition: 'object-[78%_18%] sm:object-right-top',
+  },
+  'lattafa-khamrah-qahwa': {
+    fragranceId: 'lattafa-khamrah-qahwa',
+    image: modelKhamrahQahwaImg,
+    alt: 'Model at a sunlit cafe table with Lattafa Khamrah Qahwa and an espresso cup',
+    moodTitle: 'Amber & Coffee Gourmand',
+    notesLine: 'Roasted Coffee · Cardamom · Praline',
+    accentHex: '#D97706',
+    labelColor: 'text-[#F59E0B]',
+    borderHover: 'hover:border-[#141210]',
+    objectPosition: 'object-center',
+  },
+  'french-avenue-liquid-brun': {
+    fragranceId: 'french-avenue-liquid-brun',
+    image: modelLiquidBrunImg,
+    alt: 'Model in burgundy cotton shirt and black jacket holding French Avenue Liquid Brun',
+    moodTitle: 'Spiced Vanilla & Woods',
+    notesLine: 'Bourbon Vanilla · Cinnamon · Guaiac Wood',
+    accentHex: '#BE123C',
+    labelColor: 'text-[#FB7185]',
+    borderHover: 'hover:border-[#141210]',
+    objectPosition: 'object-top',
+  },
+  'arabiyat-prestige-marwa': {
+    fragranceId: 'arabiyat-prestige-marwa',
+    image: modelArabiyatMarwaImg,
+    alt: 'Model in ivory linen and charcoal blazer holding Arabiyat Prestige Marwa by sunlit limestone',
+    moodTitle: 'Citrus, Tea & Incense',
+    notesLine: 'Bergamot · Tea & Incense · Guaiac Wood',
+    accentHex: '#0F766E',
+    labelColor: 'text-[#2DD4BF]',
+    borderHover: 'hover:border-[#141210]',
+    objectPosition: 'object-top',
+  },
+};
 
 const PN_AFNAN_SUPREMACY_IMG =
   'https://cdn.shopify.com/s/files/1/0572/8183/9279/files/collector_main_2.png?v=1776761217';
@@ -352,9 +412,9 @@ export const INITIAL_FRAGRANCES: FragranceEntry[] = [
     collectionStatus: 'wishlist',
     isFavorite: false,
     notes: {
-      top: ['Calabrian Bergamot', 'Lemon', 'Sicilian Orange', 'Petitgrain', 'Ginger'],
-      heart: ['Nigerian Ginger', 'Ceylon Cinnamon', 'Tunisian Neroli', 'Chinese Black Tea'],
-      base: ['Ambroxan', 'Chinese Black Tea', 'Olibanum', 'Guaiac Wood', 'Musk'],
+      top: ['Bergamot', 'Petitgrain', 'Ginger'],
+      heart: ['Geranium', 'Tea', 'Incense'],
+      base: ['Guaiac Wood', 'Ambroxan', 'Musk'],
     },
     seasons: {
       summer: 'ideal',
@@ -366,11 +426,11 @@ export const INITIAL_FRAGRANCES: FragranceEntry[] = [
     occasions: ['School / Campus', 'Office', 'Casual Outings', 'Summer Travel', 'Smart Casual'],
     weatherSuitability: {
       hotWeather:
-        'Built specifically for warm and humid climates; sparkling citrus, zesty ginger, and clean black tea stay refreshing without turning sharp.',
+        'Built specifically for warm and humid climates; crisp bergamot, petitgrain, and ginger open cleanly while dry tea and light incense keep it refreshing.',
       coldWeather:
-        'Still wearable indoors or on mild winter afternoons thanks to its ambroxan, cinnamon, and incense base, though projection softens in freezing air.',
+        'Wearable indoors or on mild winter afternoons thanks to its guaiac wood, ambroxan, and subtle incense base, though projection softens in freezing air.',
       communityNote:
-        'Praised in fragrance communities as a refined, soapy tea-and-citrus daily signature aligned with Louis Vuitton Imagination, averaging 7+ hours longevity.',
+        'Praised in fragrance communities as a refined citrus, tea, and smoky incense daily signature aligned with Louis Vuitton Imagination, averaging 7+ hours longevity.',
       editorialNote:
         'An effortless all-weather daytime staple for Indian summers, monsoon humidity, and daily university or office wear.',
     },
@@ -434,7 +494,7 @@ export const INITIAL_FRAGRANCES: FragranceEntry[] = [
       whiffCultureUrl: 'https://www.whiffculture.com/products/arabiyat-prestige-marwa',
       secondTheoryUrl: 'https://second-theory.com/products/arabiyat-prestige-marwa',
       fragdictionUrl: 'https://www.fragdiction.com/products/marwa-edp-100ml-retail',
-      noteSourceLabel: 'Not yet indexed on Fragrantica · Verified via Arabiyat Prestige & Parfumo',
+      noteSourceLabel: 'Verified via Arabiyat Prestige Official & Parfumo',
     },
     review: createEmptyReview(),
     addedOrder: 4,
