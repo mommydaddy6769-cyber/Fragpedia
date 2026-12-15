@@ -84,9 +84,20 @@ service cloud.firestore {
           'stockStatus',
           'productUrl',
           'fallbackChecked',
-          'lastChecked'
+          'lastChecked',
+          'retailerQuotes'
         ])
-        && p.primarySource in ['perfume_network', 'whiff_culture', 'manual', 'unavailable']
+        && p.primarySource in [
+          'belvish',
+          'perfume_palace',
+          'myntra',
+          'perfume_network',
+          'second_theory',
+          'fragdiction',
+          'web_seller',
+          'manual',
+          'unavailable'
+        ]
         && isOptionalString(p.retailerName, 120)
         && (p.sellingPriceInr == null || (p.sellingPriceInr is number && p.sellingPriceInr >= 0 && p.sellingPriceInr <= 1000000))
         && (p.originalPriceInr == null || (p.originalPriceInr is number && p.originalPriceInr >= 0 && p.originalPriceInr <= 1000000))
@@ -94,17 +105,37 @@ service cloud.firestore {
         && p.stockStatus in ['in_stock', 'sold_out', 'unavailable']
         && isOptionalString(p.productUrl, 1000)
         && p.fallbackChecked is bool
-        && isOptionalString(p.lastChecked, 40);
+        && isOptionalString(p.lastChecked, 40)
+        && (!('retailerQuotes' in p) || (p.retailerQuotes is list && p.retailerQuotes.size() <= 10 && (p.retailerQuotes.size() == 0 || p.retailerQuotes[0] is map)));
     }
 
     function isValidSources(s) {
       return s is map
-        && s.keys().hasAll(['fragranticaUrl', 'fragranticaVerified', 'perfumeNetworkUrl', 'whiffCultureUrl', 'noteSourceLabel'])
-        && s.keys().hasOnly(['fragranticaUrl', 'fragranticaVerified', 'perfumeNetworkUrl', 'whiffCultureUrl', 'noteSourceLabel'])
+        && s.keys().hasAll([
+          'fragranticaUrl',
+          'fragranticaVerified',
+          'perfumeNetworkUrl',
+          'noteSourceLabel'
+        ])
+        && s.keys().hasOnly([
+          'fragranticaUrl',
+          'fragranticaVerified',
+          'belvishUrl',
+          'perfumePalaceUrl',
+          'myntraUrl',
+          'perfumeNetworkUrl',
+          'secondTheoryUrl',
+          'fragdictionUrl',
+          'noteSourceLabel'
+        ])
         && isOptionalString(s.fragranticaUrl, 1000)
         && s.fragranticaVerified is bool
+        && (!('belvishUrl' in s) || isOptionalString(s.belvishUrl, 1000))
+        && (!('perfumePalaceUrl' in s) || isOptionalString(s.perfumePalaceUrl, 1000))
+        && (!('myntraUrl' in s) || isOptionalString(s.myntraUrl, 1000))
         && isOptionalString(s.perfumeNetworkUrl, 1000)
-        && isOptionalString(s.whiffCultureUrl, 1000)
+        && (!('secondTheoryUrl' in s) || isOptionalString(s.secondTheoryUrl, 1000))
+        && (!('fragdictionUrl' in s) || isOptionalString(s.fragdictionUrl, 1000))
         && isOptionalString(s.noteSourceLabel, 160);
     }
 
@@ -262,7 +293,7 @@ service cloud.firestore {
         && (
           incoming().diff(existing()).affectedKeys().hasOnly(['review', 'updatedAt']) ||
           incoming().diff(existing()).affectedKeys().hasOnly(['collectionStatus', 'isFavorite', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['pricing', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['pricing', 'sources', 'imageUrl', 'updatedAt']) ||
           incoming().diff(existing()).affectedKeys().hasOnly([
             'name',
             'brand',

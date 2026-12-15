@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
+  CheckCircle2,
   Citrus,
   Clock,
   CloudRain,
@@ -21,27 +22,31 @@ import {
   RefreshCw,
   Scale,
   Snowflake,
-  Sun,
   Sprout,
+  Star,
+  Sun,
   Thermometer,
   Trash2,
   Trees,
 } from 'lucide-react';
-import { ActiveTab, CollectionStatus, FragranceEntry, PersonalReview, SeasonRating } from '../types';
+import { CollectionStatus, FragranceEntry, PersonalReview, SeasonRating } from '../types';
 import {
   classifyNoteCategory,
   formatInr,
   getNoteImageUrl,
   getOlfactoryTheme,
+  getPriceTrustMeta,
   getSeasonLabelText,
   getStockLabel,
   isDiagramNoteImage,
 } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
+import { BottleImage } from './BottleImage';
 import { PersonalReviewEditor } from './PersonalReviewEditor';
 
 interface FragranceDetailViewProps {
   fragrance: FragranceEntry;
+  backLabel?: string;
   onBack: () => void;
   onSaveReview: (fragranceId: string, review: PersonalReview) => void;
   onChangeStatus: (id: string, status: CollectionStatus) => void;
@@ -57,9 +62,11 @@ interface FragranceDetailViewProps {
   onOpenSources: () => void;
 }
 
+type DetailTab = 'overview' | 'notes' | 'prices' | 'experience';
+
 const NoteIcon: React.FC<{ note: string; className?: string }> = ({ note, className }) => {
   const cat = classifyNoteCategory(note);
-  const cls = className || 'w-4 h-4 text-[#B45309] shrink-0';
+  const cls = className || 'w-4 h-4 text-[#C89A48] shrink-0';
   switch (cat) {
     case 'citrus':
       return <Citrus className={cls} />;
@@ -80,33 +87,59 @@ const NoteIcon: React.FC<{ note: string; className?: string }> = ({ note, classN
 
 const NotePhotoTile: React.FC<{ note: string }> = ({ note }) => {
   const [photoError, setPhotoError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const photoUrl = getNoteImageUrl(note);
   const isDiagram = isDiagramNoteImage(note);
 
+  useEffect(() => {
+    setPhotoError(false);
+    setIsLoaded(false);
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [photoUrl, note]);
+
+  const showFallback = !photoUrl || photoError;
+
   return (
-    <div className="group flex flex-col items-center gap-2.5 w-[88px] sm:w-[100px]">
-      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white overflow-hidden shadow-xs ring-1 ring-white/15 flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5">
-        {photoUrl && !photoError ? (
+    <div className="group flex flex-col items-center gap-2 w-[86px] sm:w-[96px]">
+      <div
+        className={`relative w-20 h-20 sm:w-22 sm:h-22 rounded-xl overflow-hidden border border-white/10 flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 ${
+          !showFallback && isLoaded ? 'bg-[#F5F2EC]' : 'bg-[#1B202B]'
+        }`}
+      >
+        {!showFallback && !isLoaded && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[#1B202B] animate-pulse"
+          />
+        )}
+        {!showFallback ? (
           <img
+            ref={imgRef}
             key={photoUrl}
             src={photoUrl}
             alt={note}
-            loading="lazy"
             referrerPolicy="no-referrer"
-            onError={() => setPhotoError(true)}
-            className={
+            onLoad={() => setIsLoaded(true)}
+            onError={() => {
+              setPhotoError(true);
+              setIsLoaded(true);
+            }}
+            className={`${
               isDiagram
-                ? 'w-full h-full object-contain p-2 bg-white'
+                ? 'w-full h-full object-contain p-2 mix-blend-multiply'
                 : 'w-full h-full object-cover'
-            }
+            } transition-opacity duration-200 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
           />
         ) : (
-          <div className="w-full h-full bg-[#F3ECE1] flex items-center justify-center">
-            <NoteIcon note={note} className="w-6 h-6 text-[#B45309]" />
+          <div className="w-full h-full bg-[#1B202B] flex items-center justify-center">
+            <NoteIcon note={note} className="w-6 h-6 text-[#C89A48]" />
           </div>
         )}
       </div>
-      <span className="text-xs sm:text-[13px] font-medium text-[#FAF7F2] text-center leading-snug">
+      <span className="text-xs font-medium text-[#F1EEE8] text-center leading-snug">
         {note}
       </span>
     </div>
@@ -128,11 +161,11 @@ const NotePyramidTier: React.FC<NotePyramidTierProps> = ({
 }) => (
   <div className="space-y-4">
     <div className="flex items-center gap-4">
-      <div className="flex-1 h-px bg-white/15" />
+      <div className="flex-1 h-px bg-white/[0.09]" />
       <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase shrink-0 ${tierColorClass}`}>
         {title}
       </p>
-      <div className="flex-1 h-px bg-white/15" />
+      <div className="flex-1 h-px bg-white/[0.09]" />
     </div>
 
     {notes.length > 0 ? (
@@ -142,35 +175,27 @@ const NotePyramidTier: React.FC<NotePyramidTierProps> = ({
         ))}
       </div>
     ) : (
-      <p className="text-xs text-[#A89F94] text-center py-2">{emptyText}</p>
+      <p className="text-xs text-[#9296A1] text-center py-2">{emptyText}</p>
     )}
   </div>
 );
 
-const seasonBadgeTone = (rating: SeasonRating, seasonKey: keyof FragranceEntry['seasons']) => {
+const seasonTone = (rating: SeasonRating) => {
   if (rating === 'ideal') {
-    switch (seasonKey) {
-      case 'spring':
-        return 'bg-[#0F766E] text-[#FAF7F2] border-[#0F766E]';
-      case 'summer':
-        return 'bg-[#B45309] text-[#FAF7F2] border-[#B45309]';
-      case 'autumnMonsoon':
-        return 'bg-[#92400E] text-[#FAF7F2] border-[#92400E]';
-      case 'winter':
-        return 'bg-[#9F1239] text-[#FAF7F2] border-[#9F1239]';
-    }
+    return 'bg-[#64A995]/15 text-[#64A995] border-[#64A995]/40';
   }
   if (rating === 'suitable') {
-    return 'bg-[#EEF8F6] text-[#0F766E] border-[#B8DCD5]';
+    return 'bg-[#83B9AE]/10 text-[#83B9AE] border-[#83B9AE]/25';
   }
   if (rating === 'avoid') {
-    return 'bg-[#F3ECE1] text-[#8D8174] border-[#E4D8C7]';
+    return 'bg-[#D96B70]/10 text-[#D96B70] border-[#D96B70]/25';
   }
-  return 'bg-[#FAF7F2] text-[#8D8174] border-[#E4D8C7]';
+  return 'bg-[#10141C] text-[#9296A1] border-white/[0.08]';
 };
 
 export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
   fragrance,
+  backLabel = 'Back to Archive',
   onBack,
   onSaveReview,
   onChangeStatus,
@@ -185,9 +210,23 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
   onToggleCompare,
   onOpenSources,
 }) => {
+  const [activeSection, setActiveSection] = useState<DetailTab>('overview');
   const [imgError, setImgError] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [fragrance.id]);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [fragrance.imageUrl]);
+
   const theme = getOlfactoryTheme(fragrance);
+  const priceTrust = getPriceTrustMeta(fragrance.pricing);
 
   const seasonItems: Array<{
     key: keyof FragranceEntry['seasons'];
@@ -200,23 +239,133 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
     { key: 'winter', label: 'Winter', icon: <Snowflake className="w-4 h-4" /> },
   ];
 
+  const sortedQuotes = [...(fragrance.pricing.retailerQuotes || [])].sort((a, b) => {
+    const rank = (q: typeof a) =>
+      q.stockStatus === 'in_stock' ? 0 : q.stockStatus === 'sold_out' ? 1 : 2;
+    const diff = rank(a) - rank(b);
+    if (diff !== 0) return diff;
+    return (a.sellingPriceInr ?? 999999) - (b.sellingPriceInr ?? 999999);
+  });
+
+  const renderNotePyramidSection = (showProfileLink = false) => (
+    <section
+      aria-label="Olfactory Note Pyramid"
+      className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-8 space-y-7"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+        <div>
+          <p className="text-xs font-medium text-[#C89A48]">Sourced Reference Pyramid</p>
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F1EEE8] mt-0.5">
+            Olfactory Note Pyramid
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="text-[#9296A1]">{fragrance.sources.noteSourceLabel}</span>
+          {onVerifyNotes && (
+            <button
+              type="button"
+              disabled={isVerifyingNotes}
+              onClick={() => {
+                triggerHaptic('tap');
+                onVerifyNotes(fragrance);
+              }}
+              className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] hover:border-[#C89A48]/50 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 text-[#C89A48] ${isVerifyingNotes ? 'animate-spin' : ''}`} />
+              <span>{isVerifyingNotes ? 'Verifying...' : 'Verify on Fragrantica'}</span>
+            </button>
+          )}
+          {fragrance.sources.fragranticaUrl ? (
+            <a
+              href={fragrance.sources.fragranticaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => triggerHaptic('tap')}
+              className={`inline-flex items-center gap-1 font-medium hover:underline ${
+                fragrance.sources.fragranticaVerified ? 'text-[#64A995]' : 'text-[#C89A48]'
+              }`}
+            >
+              {fragrance.sources.fragranticaVerified && <CheckCircle2 className="w-3.5 h-3.5" />}
+              <span>
+                {fragrance.sources.fragranticaVerified
+                  ? 'View on Fragrantica'
+                  : 'Unverified Fragrantica Link'}
+              </span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onEditFragrance(fragrance)}
+              className="text-xs text-[#9296A1] hover:text-[#F1EEE8] underline underline-offset-4"
+            >
+              Fragrantica Unavailable · Add URL
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-8">
+        <NotePyramidTier
+          title="Top Notes"
+          notes={fragrance.notes.top}
+          emptyText="Top notes unavailable"
+          tierColorClass="text-[#C89A48]"
+        />
+        <NotePyramidTier
+          title="Middle / Heart Notes"
+          notes={fragrance.notes.heart}
+          emptyText="Heart notes unavailable"
+          tierColorClass="text-[#83B9AE]"
+        />
+        <NotePyramidTier
+          title="Base Notes"
+          notes={fragrance.notes.base}
+          emptyText="Base notes unavailable"
+          tierColorClass="text-[#F1EEE8]"
+        />
+      </div>
+
+      {showProfileLink && (
+        <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-[#9296A1]">
+            Explore seasonal suitability, occasions, and your personal performance log.
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic('tap');
+              setActiveSection('notes');
+              document.documentElement.scrollTop = 0;
+              window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+            }}
+            className="text-[#83B9AE] font-medium hover:underline whitespace-nowrap"
+          >
+            View Performance &amp; Seasons →
+          </button>
+        </div>
+      )}
+    </section>
+  );
+
   return (
-    <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4D8C7] pb-4">
+    <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* Top Breadcrumb & Management Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.09] pb-4">
         <button
           type="button"
           onClick={() => {
             triggerHaptic('tap');
             onBack();
           }}
-          className="tactile-press inline-flex items-center gap-2 text-sm font-medium text-[#5A5046] hover:text-[#141210]"
+          className="tactile-press inline-flex items-center gap-2 text-sm font-medium text-[#9296A1] hover:text-[#F1EEE8]"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Archive</span>
+          <ArrowLeft className="w-4 h-4 text-[#C89A48]" />
+          <span>{backLabel}</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -225,12 +374,12 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             }}
             className={`tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${
               isSelectedForCompare
-                ? 'bg-[#0C0B0A] text-[#E5A93C] border-[#0C0B0A]'
-                : 'bg-[#FAF7F2] text-[#141210] border-[#D4C3AD] hover:bg-[#F3ECE1]'
+                ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48] font-semibold'
+                : 'bg-[#151922] text-[#F1EEE8] border-white/[0.09] hover:border-[#C89A48]/50'
             }`}
           >
             <Scale className="w-3.5 h-3.5" />
-            <span>{isSelectedForCompare ? 'Selected for Compare' : 'Add to Compare'}</span>
+            <span>{isSelectedForCompare ? 'In Compare' : 'Compare'}</span>
           </button>
 
           <button
@@ -241,11 +390,11 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             }}
             className={`tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${
               fragrance.isFavorite
-                ? 'bg-[#9F1239] text-[#FAF7F2] border-[#9F1239]'
-                : 'bg-[#FAF7F2] text-[#141210] border-[#D4C3AD] hover:bg-[#F3ECE1]'
+                ? 'bg-[#D96B70] text-[#0B0D12] border-[#D96B70] font-semibold'
+                : 'bg-[#151922] text-[#F1EEE8] border-white/[0.09] hover:border-[#D96B70]/50'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-[#FAF7F2]' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-[#0B0D12]' : ''}`} />
             <span>{fragrance.isFavorite ? 'Favorited' : 'Favorite'}</span>
           </button>
 
@@ -255,7 +404,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               triggerHaptic('tap');
               onEditFragrance(fragrance);
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1]"
+            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#C89A48]/50"
           >
             <Edit3 className="w-3.5 h-3.5" />
             <span>Edit Info</span>
@@ -268,28 +417,32 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 triggerHaptic('subtle');
                 setConfirmDelete(true);
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#9F1239] text-xs font-medium rounded-lg hover:bg-[#FDF2F5]"
+              className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#151922] border border-white/[0.09] text-[#D96B70] text-xs font-medium rounded-lg hover:border-[#D96B70]/50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove</span>
             </button>
           ) : (
-            <div className="inline-flex items-center gap-2 bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg px-3 py-1.5">
-              <span className="text-xs text-[#141210]">Remove from journal?</span>
+            <div
+              role="alertdialog"
+              aria-label="Confirm fragrance deletion"
+              className="inline-flex items-center gap-2.5 bg-[#1B202B] border border-[#D96B70]/50 rounded-lg px-3 py-1.5"
+            >
+              <span className="text-xs text-[#F1EEE8]">Delete bottle?</span>
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('select');
                   onDeleteFragrance(fragrance.id);
                 }}
-                className="text-xs font-semibold text-[#9F1239] hover:underline"
+                className="text-xs font-semibold text-[#D96B70] hover:underline"
               >
                 Confirm
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="text-xs text-[#6B5F52] hover:underline"
+                className="text-xs text-[#9296A1] hover:text-[#F1EEE8]"
               >
                 Cancel
               </button>
@@ -298,367 +451,526 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
         </div>
       </div>
 
-      {/* Main Factual Dossier Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Bottle Visual & Retail Price Card */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="aspect-square w-full studio-bottle-stage border border-[#E4D8C7] rounded-xl overflow-hidden flex items-center justify-center shadow-[0_10px_28px_-14px_rgba(20,18,16,0.16)]">
-            {fragrance.imageUrl && !imgError ? (
-              <img
-                src={fragrance.imageUrl}
-                alt={`${fragrance.brand} ${fragrance.name}`}
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="w-full h-full object-contain p-3 mix-blend-multiply drop-shadow-[0_18px_28px_rgba(20,18,16,0.16)] transition-transform duration-150 ease-out hover:scale-[1.03]"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
-                <Droplets className="w-10 h-10 text-[#B45309] mb-3" />
-                <p className="font-serif text-2xl text-[#141210]">{fragrance.name}</p>
-                <p className="text-sm text-[#6B5F52] mt-1">{fragrance.brand}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Indian Retail Pricing Card (Obsidian Noir + Amber Gold) */}
-          <div className="bg-[#0C0B0A] text-[#FAF7F2] rounded-xl p-6 space-y-4 border border-white/10">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs text-[#E5A93C] font-medium">
-                  {fragrance.pricing.stockStatus === 'in_stock' ? 'Best Available Indian Price' : 'Indian Retail Price'}
-                </p>
-                <h3 className="font-serif text-xl font-medium text-[#FAF7F2] mt-0.5">
-                  {fragrance.pricing.retailerName || 'Price unavailable'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('tap');
-                  onRefreshPrice(fragrance);
-                }}
-                disabled={isRefreshingPrice}
-                className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#191614] border border-white/15 text-xs text-[#E5A93C] rounded-lg hover:border-[#E5A93C] disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingPrice ? 'animate-spin' : ''}`} />
-                <span>{isRefreshingPrice ? 'Checking...' : 'Check Live'}</span>
-              </button>
-            </div>
-
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-3xl font-medium text-[#FAF7F2] tabular-nums">
-                {formatInr(fragrance.pricing.sellingPriceInr)}
-              </span>
-              {fragrance.pricing.originalPriceInr &&
-                fragrance.pricing.sellingPriceInr &&
-                fragrance.pricing.originalPriceInr > fragrance.pricing.sellingPriceInr && (
-                  <span className="font-mono text-sm text-[#A89F94] line-through tabular-nums">
-                    {formatInr(fragrance.pricing.originalPriceInr)}
-                  </span>
-                )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#D6CEC2] pt-2 border-t border-white/10">
-              <span>Full Bottle: {fragrance.pricing.bottleSize || fragrance.bottleSize}</span>
-              <span aria-hidden="true">·</span>
+      {/* Editorial Underline Section Tabs */}
+      <div
+        role="tablist"
+        aria-label="Fragrance dossier sections"
+        className="flex items-center gap-6 overflow-x-auto border-b border-white/[0.09]"
+      >
+        {(
+          [
+            { id: 'overview', label: 'Overview' },
+            { id: 'notes', label: 'Notes & Performance' },
+            { id: 'prices', label: 'Prices' },
+            { id: 'experience', label: 'My Experience' },
+          ] as const
+        ).map((tab) => {
+          const isCurrent = activeSection === tab.id;
+          return (
+            <button
+              key={tab.id}
+              role="tab"
+              type="button"
+              aria-selected={isCurrent}
+              onClick={() => {
+                triggerHaptic('subtle');
+                setActiveSection(tab.id);
+              }}
+              className={`tactile-press relative pb-3 text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
+                isCurrent ? 'text-[#F1EEE8]' : 'text-[#9296A1] hover:text-[#F1EEE8]'
+              }`}
+            >
+              <span>{tab.label}</span>
               <span
-                className={
-                  fragrance.pricing.stockStatus === 'sold_out'
-                    ? 'text-[#FB7185] font-medium'
-                    : fragrance.pricing.stockStatus === 'in_stock'
-                      ? 'text-[#2DD4BF] font-medium'
-                      : ''
-                }
-              >
-                Status: {getStockLabel(fragrance.pricing.stockStatus)}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums">Checked: {fragrance.pricing.lastChecked || '—'}</span>
-            </div>
-
-            {/* All 4 Retailers Comparison */}
-            {fragrance.pricing.retailerQuotes && fragrance.pricing.retailerQuotes.length > 0 && (
-              <div className="pt-3 border-t border-white/10 space-y-2">
-                <p className="text-[11px] uppercase tracking-wider text-[#A89F94] font-medium">
-                  Store-by-Store Prices
-                </p>
-                <div className="space-y-1.5">
-                  {[...fragrance.pricing.retailerQuotes]
-                    .sort((a, b) => {
-                      const rank = (q: typeof a) =>
-                        q.stockStatus === 'in_stock' ? 0 : q.stockStatus === 'sold_out' ? 1 : 2;
-                      const diff = rank(a) - rank(b);
-                      if (diff !== 0) return diff;
-                      return (a.sellingPriceInr ?? 999999) - (b.sellingPriceInr ?? 999999);
-                    })
-                    .map((quote) => {
-                      const isBest =
-                        quote.stockStatus === 'in_stock' &&
-                        quote.retailerId === fragrance.pricing.primarySource &&
-                        quote.sellingPriceInr === fragrance.pricing.sellingPriceInr;
-                      return (
-                        <div
-                          key={quote.retailerId}
-                          className={`flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-lg border ${
-                            isBest
-                              ? 'bg-[#1D1813] border-[#E5A93C]/60'
-                              : 'bg-[#141210] border-white/10'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-[#FAF7F2] font-medium truncate">
-                              {quote.retailerName}
-                            </span>
-                            {isBest && (
-                              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#E5A93C] shrink-0">
-                                Best Price
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-2.5 shrink-0">
-                            <span className="font-mono text-[#FAF7F2] tabular-nums">
-                              {quote.sellingPriceInr !== null ? formatInr(quote.sellingPriceInr) : '—'}
-                            </span>
-                            <span
-                              className={`text-[11px] font-medium ${
-                                quote.stockStatus === 'sold_out'
-                                  ? 'text-[#FB7185]'
-                                  : quote.stockStatus === 'in_stock'
-                                    ? 'text-[#2DD4BF]'
-                                    : 'text-[#8E8478]'
-                              }`}
-                            >
-                              {getStockLabel(quote.stockStatus)}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            )}
-
-            <div className="pt-1 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('tap');
-                  onOpenSources();
-                }}
-                className="tactile-press text-xs font-medium text-[#E5A93C] hover:underline inline-flex items-center gap-1"
-              >
-                <span>Open store product links in Sources</span>
-                <ExternalLink className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Specification, Notes Pyramid & Seasonal Matrix */}
-        <div className="lg:col-span-7 space-y-8">
-          <div className="space-y-4 border-b border-[#E4D8C7] pb-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center flex-wrap gap-2 text-xs text-[#6B5F52]">
-                <span className={`font-semibold uppercase tracking-wider ${theme.accentText}`}>{fragrance.brand}</span>
-                <span aria-hidden="true">·</span>
-                <span>{theme.label}</span>
-                <span aria-hidden="true">·</span>
-                <span>{fragrance.concentration}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{fragrance.bottleSize}</span>
-              </div>
-
-              <select
-                aria-label="Collection Status"
-                value={fragrance.collectionStatus}
-                onChange={(e) => {
-                  triggerHaptic('subtle');
-                  onChangeStatus(fragrance.id, e.target.value as CollectionStatus);
-                }}
-                className="bg-[#F3ECE1] border border-[#D4C3AD] rounded-lg px-3 py-1.5 text-xs font-medium text-[#141210] focus:outline-none focus:border-[#B45309]"
-              >
-                <option value="owned">Status: Owned</option>
-                <option value="tested">Status: Tested</option>
-                <option value="sampled">Status: Sampled</option>
-                <option value="wishlist">Status: Wishlist</option>
-              </select>
-            </div>
-
-            <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#141210] leading-tight">
-              {fragrance.name}
-            </h1>
-
-            <p className="text-sm text-[#5A5046]">
-              {fragrance.releaseInfo || 'Official release year unavailable'}
-            </p>
-          </div>
-
-          {/* Color-Coded Olfactory Pyramid */}
-          <div className="bg-[#0C0B0A] text-[#FAF7F2] border border-white/10 rounded-xl p-6 sm:p-7 space-y-7">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
-              <h2 className="font-serif text-2xl font-semibold text-[#FAF7F2]">Olfactory Note Pyramid</h2>
-              <span className="text-xs text-[#A89F94]">{fragrance.sources.noteSourceLabel}</span>
-            </div>
-
-            <div className="space-y-8">
-              <NotePyramidTier
-                title="Top Notes"
-                notes={fragrance.notes.top}
-                emptyText="Top notes unavailable"
-                tierColorClass="text-[#E5A93C]"
+                aria-hidden="true"
+                className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#C89A48] transition-transform duration-150 origin-center ${
+                  isCurrent ? 'scale-x-100' : 'scale-x-0'
+                }`}
               />
-              <NotePyramidTier
-                title="Middle Notes"
-                notes={fragrance.notes.heart}
-                emptyText="Heart notes unavailable"
-                tierColorClass="text-[#FB7185]"
-              />
-              <NotePyramidTier
-                title="Base Notes"
-                notes={fragrance.notes.base}
-                emptyText="Base notes unavailable"
-                tierColorClass="text-[#D97706]"
-              />
-            </div>
-
-            <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs">
-              <span className="text-[#A89F94]">
-                {fragrance.sources.fragranticaVerified
-                  ? 'Verified against Fragrantica database'
-                  : 'Fragrantica entry unverified — cross-checked with official house & Parfumo'}
-              </span>
-              <div className="flex flex-wrap items-center gap-3">
-                {onVerifyNotes && (
-                  <button
-                    type="button"
-                    disabled={isVerifyingNotes}
-                    onClick={() => {
-                      triggerHaptic('tap');
-                      onVerifyNotes(fragrance);
-                    }}
-                    className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#191614] border border-white/15 text-[#FAF7F2] hover:border-[#E5A93C] disabled:opacity-50 whitespace-nowrap shrink-0"
-                  >
-                    <RefreshCw className={`w-3 h-3 text-[#E5A93C] ${isVerifyingNotes ? 'animate-spin' : ''}`} />
-                    <span>{isVerifyingNotes ? 'Verifying...' : 'Verify Notes on Fragrantica'}</span>
-                  </button>
-                )}
-                {fragrance.sources.fragranticaUrl && (
-                  <a
-                    href={fragrance.sources.fragranticaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => triggerHaptic('tap')}
-                    className="tactile-press inline-flex items-center gap-1 font-medium text-[#E5A93C] hover:underline whitespace-nowrap shrink-0"
-                  >
-                    <span>{fragrance.sources.fragranticaVerified ? 'View on Fragrantica' : 'Search on Fragrantica'}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Season & Occasion Suitability */}
-          <div className="bg-[#FDFBF8] border border-[#E4D8C7] rounded-xl p-6 space-y-6">
-            <h2 className="font-serif text-2xl font-semibold text-[#141210]">
-              Seasonality, Climate &amp; Occasions
-            </h2>
-
-            {/* 4-Season Color-Coded Indicators */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {seasonItems.map((s) => {
-                const rating = fragrance.seasons[s.key];
-                return (
-                  <div
-                    key={s.key}
-                    className={`rounded-lg border p-3.5 flex flex-col gap-2 ${seasonBadgeTone(rating, s.key)}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      {s.icon}
-                      <span className="text-[11px] font-semibold uppercase tracking-wide">
-                        {getSeasonLabelText(rating)}
-                      </span>
-                    </div>
-                    <span className="text-xs font-medium">{s.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Time of Day & Occasions */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="bg-[#F3ECE1] rounded-lg p-4 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Best Time to Wear</span>
-                </div>
-                <p className="text-sm text-[#141210]">
-                  {fragrance.bestTimeOfDay.length > 0 ? fragrance.bestTimeOfDay.join(' · ') : 'Unavailable'}
-                </p>
-              </div>
-
-              <div className="bg-[#F3ECE1] rounded-lg p-4 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#9F1239]">
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Suitable Occasions</span>
-                </div>
-                <p className="text-sm text-[#141210]">
-                  {fragrance.occasions.length > 0 ? fragrance.occasions.join(' · ') : 'Unavailable'}
-                </p>
-              </div>
-            </div>
-
-            {/* Hot vs Cold Weather */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="border border-[#E8C99B] bg-[#FEF6EB]/60 rounded-lg p-4 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
-                  <Thermometer className="w-3.5 h-3.5" />
-                  <span>Hot-Weather Suitability</span>
-                </div>
-                <p className="text-xs text-[#5A5046] leading-relaxed">
-                  {fragrance.weatherSuitability.hotWeather || 'No hot-weather notes recorded.'}
-                </p>
-              </div>
-
-              <div className="border border-[#B8DCD5] bg-[#EEF8F6]/60 rounded-lg p-4 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#0F766E]">
-                  <Snowflake className="w-3.5 h-3.5" />
-                  <span>Cold-Weather Suitability</span>
-                </div>
-                <p className="text-xs text-[#5A5046] leading-relaxed">
-                  {fragrance.weatherSuitability.coldWeather || 'No cold-weather notes recorded.'}
-                </p>
-              </div>
-            </div>
-
-            {/* Community Opinion vs Editorial Recommendation */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E4D8C7]">
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#0F766E]">Community Feedback</p>
-                <p className="text-xs text-[#5A5046] leading-relaxed">
-                  {fragrance.weatherSuitability.communityNote || 'Unavailable'}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#141210]">Editorial Recommendation</p>
-                <p className="text-xs text-[#5A5046] leading-relaxed">
-                  {fragrance.weatherSuitability.editorialNote || 'Unavailable'}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Personal Fragrance Journal Section */}
-      <PersonalReviewEditor
-        fragranceId={fragrance.id}
-        fragranceName={fragrance.name}
-        brand={fragrance.brand}
-        review={fragrance.review}
-        onSaveReview={onSaveReview}
-      />
+      {/* SECTION 1: OVERVIEW (Bottle, Identity, Summary + Full Note Pyramid Always Visible) */}
+      {activeSection === 'overview' && (
+        <div className="animate-atelier-reveal space-y-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left: Standardized Bottle Showcase */}
+            <div className="lg:col-span-5">
+              <div className="aspect-[4/5] w-full studio-bottle-stage border border-white/[0.09] rounded-xl overflow-hidden flex items-center justify-center">
+                {fragrance.imageUrl && !imgError ? (
+                  <BottleImage
+                    src={fragrance.imageUrl}
+                    alt={`${fragrance.brand} ${fragrance.name}`}
+                    paddingClassName="p-6"
+                    onError={() => setImgError(true)}
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#10141C]">
+                    <Droplets className="w-10 h-10 text-[#C89A48] mb-3" />
+                    <p className="font-serif text-2xl font-semibold text-[#F1EEE8]">{fragrance.name}</p>
+                    <p className="text-sm text-[#9296A1] mt-1">{fragrance.brand}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Editorial Identity & Key Summaries */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-4 border-b border-white/[0.09] pb-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center flex-wrap gap-2 text-xs text-[#9296A1]">
+                    <span className="font-semibold tracking-[0.08em] text-[#C89A48]">
+                      {fragrance.brand}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{fragrance.category || theme.label}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{fragrance.concentration}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{fragrance.bottleSize}</span>
+                  </div>
+
+                  <select
+                    aria-label="Collection Status"
+                    value={fragrance.collectionStatus}
+                    onChange={(e) => {
+                      triggerHaptic('subtle');
+                      onChangeStatus(fragrance.id, e.target.value as CollectionStatus);
+                    }}
+                    className="bg-[#151922] border border-white/[0.12] rounded-lg px-3 py-1.5 text-xs font-medium text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
+                  >
+                    <option value="owned">Status: Owned</option>
+                    <option value="wishlist">Status: Wishlist</option>
+                    <option value="tested">Status: Tested</option>
+                    <option value="sampled">Status: Sampled</option>
+                  </select>
+                </div>
+
+                <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#F1EEE8] leading-tight">
+                  {fragrance.name}
+                </h1>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#9296A1]">
+                  <p>{fragrance.releaseInfo || 'Official release year unavailable'}</p>
+                  {fragrance.sources.fragranticaUrl && fragrance.sources.fragranticaVerified ? (
+                    <a
+                      href={fragrance.sources.fragranticaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => triggerHaptic('tap')}
+                      className="inline-flex items-center gap-1 text-[#64A995] hover:underline font-medium"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Fragrantica Verified</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : fragrance.sources.fragranticaUrl ? (
+                    <a
+                      href={fragrance.sources.fragranticaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => triggerHaptic('tap')}
+                      className="inline-flex items-center gap-1 text-[#C89A48] hover:underline font-medium"
+                    >
+                      <span>Unverified Link</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onEditFragrance(fragrance)}
+                      className="text-xs text-[#9296A1] hover:text-[#F1EEE8] underline underline-offset-4"
+                    >
+                      Add Fragrantica URL
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Clean Two-Column Summary Band */}
+              <div className="bg-[#151922] border border-white/[0.09] rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] grid grid-cols-1 sm:grid-cols-2">
+                {/* Best Price Snapshot */}
+                <div className="p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <p className={`text-xs font-semibold ${priceTrust.toneClass}`}>
+                      {priceTrust.label}
+                    </p>
+                    <p className="font-mono text-2xl font-semibold text-[#F1EEE8] tabular-nums mt-1">
+                      {formatInr(fragrance.pricing.sellingPriceInr)}
+                    </p>
+                    <p className="text-xs text-[#9296A1] mt-1">
+                      {fragrance.pricing.retailerName || 'No retailer quote'} · {fragrance.pricing.bottleSize || fragrance.bottleSize}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('tap');
+                      setActiveSection('prices');
+                    }}
+                    className="text-left text-xs font-medium text-[#83B9AE] hover:underline"
+                  >
+                    View all Indian retailer prices →
+                  </button>
+                </div>
+
+                {/* Personal Score Snapshot */}
+                <div className="p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold text-[#C89A48]">
+                      My Personal Evaluation
+                    </p>
+                    <p className="font-mono text-2xl font-semibold text-[#F1EEE8] tabular-nums mt-1 inline-flex items-center gap-2">
+                      {fragrance.review.personalRating !== null ? (
+                        <>
+                          <Star className="w-5 h-5 fill-[#C89A48] text-[#C89A48]" />
+                          <span>{fragrance.review.personalRating.toFixed(1)} / 10</span>
+                        </>
+                      ) : (
+                        <span className="font-sans text-base font-medium text-[#9296A1]">Not yet rated</span>
+                      )}
+                    </p>
+                    <p className="text-xs text-[#9296A1] mt-1 line-clamp-2">
+                      {fragrance.review.firstSprayImpression ||
+                        fragrance.review.overallFeeling ||
+                        'Log your first spray impression and wear verdict.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('tap');
+                      setActiveSection('experience');
+                    }}
+                    className="text-left text-xs font-medium text-[#C89A48] hover:underline"
+                  >
+                    Open 4-stage personal journal →
+                  </button>
+                </div>
+              </div>
+
+              {/* Concise Editorial & Seasonal Snapshot */}
+              {(fragrance.occasions.length > 0 || fragrance.bestTimeOfDay.length > 0) && (
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#9296A1] pt-1">
+                  {fragrance.bestTimeOfDay.length > 0 && (
+                    <span>
+                      <strong className="font-medium text-[#F1EEE8]">Wear Time:</strong>{' '}
+                      {fragrance.bestTimeOfDay.join(' · ')}
+                    </span>
+                  )}
+                  {fragrance.occasions.length > 0 && (
+                    <span>
+                      <strong className="font-medium text-[#F1EEE8]">Occasions:</strong>{' '}
+                      {fragrance.occasions.join(' · ')}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Full Visual Olfactory Note Pyramid (Always Visible Without Toggling) */}
+          {renderNotePyramidSection(true)}
+        </div>
+      )}
+
+      {/* SECTION 2: NOTES & PERFORMANCE */}
+      {activeSection === 'notes' && (
+        <div className="animate-atelier-reveal space-y-8">
+          {renderNotePyramidSection(false)}
+
+          {/* Editorial Suitability vs Personal Performance Metrics */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Editorial & Community Guidance */}
+            <section className="lg:col-span-7 bg-[#151922] border border-white/[0.09] rounded-xl p-6 space-y-6">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#83B9AE]">
+                  Editorial &amp; Community Profile
+                </p>
+                <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+                  Seasonality, Climate &amp; Occasions
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {seasonItems.map((s) => {
+                  const rating = fragrance.seasons[s.key];
+                  return (
+                    <div
+                      key={s.key}
+                      className={`rounded-lg border p-3.5 flex flex-col gap-2 ${seasonTone(rating)}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        {s.icon}
+                        <span className="text-[10px] font-semibold uppercase tracking-wider">
+                          {getSeasonLabelText(rating)}
+                        </span>
+                      </div>
+                      <span className="text-xs font-medium">{s.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/[0.08]">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C89A48]">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Recommended Time</span>
+                  </div>
+                  <p className="text-sm text-[#F1EEE8]">
+                    {fragrance.bestTimeOfDay.length > 0 ? fragrance.bestTimeOfDay.join(' · ') : 'Unavailable'}
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#83B9AE]">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Suitable Occasions</span>
+                  </div>
+                  <p className="text-sm text-[#F1EEE8]">
+                    {fragrance.occasions.length > 0 ? fragrance.occasions.join(' · ') : 'Unavailable'}
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C89A48]">
+                    <Thermometer className="w-3.5 h-3.5" />
+                    <span>Hot Weather Note</span>
+                  </div>
+                  <p className="text-xs text-[#9296A1] leading-relaxed">
+                    {fragrance.weatherSuitability.hotWeather || 'No hot-weather note recorded.'}
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#83B9AE]">
+                    <Snowflake className="w-3.5 h-3.5" />
+                    <span>Cold Weather Note</span>
+                  </div>
+                  <p className="text-xs text-[#9296A1] leading-relaxed">
+                    {fragrance.weatherSuitability.coldWeather || 'No cold-weather note recorded.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/[0.08]">
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-[#83B9AE]">Sourced Community Consensus</p>
+                  <p className="text-xs text-[#9296A1] leading-relaxed">
+                    {fragrance.weatherSuitability.communityNote || 'Unavailable'}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold text-[#C89A48]">Editorial Assessment</p>
+                  <p className="text-xs text-[#9296A1] leading-relaxed">
+                    {fragrance.weatherSuitability.editorialNote || 'Unavailable'}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Personal Logged Performance (strictly user-observed, never invented) */}
+            <section className="lg:col-span-5 bg-[#151922] border border-white/[0.09] rounded-xl p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3.5">
+                <div>
+                  <p className="text-xs font-medium text-[#C89A48]">Your Observed Metrics</p>
+                  <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+                    Personal Performance Log
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    setActiveSection('experience');
+                  }}
+                  className="text-xs font-medium text-[#C89A48] hover:underline shrink-0"
+                >
+                  Edit in Journal
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span className="text-xs text-[#9296A1]">Observed Longevity</span>
+                  <span className="font-mono text-xs font-medium text-[#F1EEE8]">
+                    {fragrance.review.longevity || 'Not recorded'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span className="text-xs text-[#9296A1]">Projection &amp; Sillage</span>
+                  <span className="font-mono text-xs font-medium text-[#F1EEE8]">
+                    {fragrance.review.projection || 'Not recorded'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span className="text-xs text-[#9296A1]">Sweetness (Your Rating)</span>
+                  <span className="font-mono text-xs font-medium text-[#C89A48] tabular-nums">
+                    {fragrance.review.sweetnessLevel !== null ? `${fragrance.review.sweetnessLevel} / 10` : 'Unset'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                  <span className="text-xs text-[#9296A1]">Freshness (Your Rating)</span>
+                  <span className="font-mono text-xs font-medium text-[#83B9AE] tabular-nums">
+                    {fragrance.review.freshnessLevel !== null ? `${fragrance.review.freshnessLevel} / 10` : 'Unset'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between py-2">
+                  <span className="text-xs text-[#9296A1]">Best Personal Occasion</span>
+                  <span className="text-xs font-medium text-[#F1EEE8]">
+                    {fragrance.review.bestOccasionForMe || 'Not recorded'}
+                  </span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 3: PRICES */}
+      {activeSection === 'prices' && (
+        <div className="animate-atelier-reveal space-y-6">
+          <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+              <div>
+                <p className={`text-[11px] uppercase tracking-[0.16em] font-semibold ${priceTrust.toneClass}`}>
+                  {priceTrust.label}
+                </p>
+                <div className="flex items-baseline gap-3 mt-1">
+                  <span className="font-mono text-3xl sm:text-4xl font-semibold text-[#F1EEE8] tabular-nums">
+                    {formatInr(fragrance.pricing.sellingPriceInr)}
+                  </span>
+                  {fragrance.pricing.originalPriceInr &&
+                    fragrance.pricing.sellingPriceInr &&
+                    fragrance.pricing.originalPriceInr > fragrance.pricing.sellingPriceInr && (
+                      <span className="font-mono text-sm text-[#9296A1] line-through tabular-nums">
+                        {formatInr(fragrance.pricing.originalPriceInr)}
+                      </span>
+                    )}
+                </div>
+                <p className="text-xs text-[#9296A1] mt-1">
+                  {fragrance.pricing.retailerName || 'No active seller'} · {fragrance.pricing.bottleSize || fragrance.bottleSize} · {priceTrust.description}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    onRefreshPrice(fragrance);
+                  }}
+                  disabled={isRefreshingPrice}
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B202B] border border-white/[0.09] text-xs font-medium text-[#C89A48] rounded-lg hover:border-[#C89A48]/50 disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingPrice ? 'animate-spin' : ''}`} />
+                  <span>{isRefreshingPrice ? 'Checking Indian Stores...' : 'Re-check Live Prices'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    onOpenSources();
+                  }}
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] rounded-lg hover:border-white/25"
+                >
+                  <span>All Sources</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#83B9AE]" />
+                </button>
+              </div>
+            </div>
+
+            {sortedQuotes.length > 0 ? (
+              <div className="divide-y divide-white/[0.08]">
+                {sortedQuotes.map((quote) => {
+                  const isBest =
+                    quote.stockStatus === 'in_stock' &&
+                    quote.retailerId === fragrance.pricing.primarySource &&
+                    quote.sellingPriceInr === fragrance.pricing.sellingPriceInr;
+                  return (
+                    <div
+                      key={`${quote.retailerId}-${quote.retailerName}`}
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-sm font-medium text-[#F1EEE8] truncate">
+                          {quote.retailerName}
+                        </span>
+                        {isBest && (
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64A995]">
+                            Best Price
+                          </span>
+                        )}
+                        <span className="text-xs text-[#9296A1] tabular-nums">
+                          {quote.bottleSize}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                        <span
+                          className={`text-xs font-medium ${
+                            quote.stockStatus === 'sold_out'
+                              ? 'text-[#D96B70]'
+                              : quote.stockStatus === 'in_stock'
+                                ? 'text-[#64A995]'
+                                : 'text-[#9296A1]'
+                          }`}
+                        >
+                          {getStockLabel(quote.stockStatus)}
+                        </span>
+
+                        <span className="font-mono text-sm font-semibold text-[#F1EEE8] tabular-nums w-24 text-right">
+                          {quote.sellingPriceInr !== null ? formatInr(quote.sellingPriceInr) : '—'}
+                        </span>
+
+                        <span className="font-mono text-[11px] text-[#9296A1] tabular-nums hidden md:inline">
+                          {quote.lastChecked}
+                        </span>
+
+                        {quote.productUrl ? (
+                          <a
+                            href={quote.productUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => triggerHaptic('tap')}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#C89A48] hover:underline whitespace-nowrap"
+                          >
+                            <span>Visit</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-[#9296A1]/60 w-10 text-right">—</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-[#9296A1] py-4">
+                No individual Indian retailer quotes stored yet. Click <strong className="text-[#F1EEE8]">Re-check Live Prices</strong> above to query Belvish, Perfume Palace, Parcos, Scentoria, and other sellers.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 4: MY EXPERIENCE */}
+      {activeSection === 'experience' && (
+        <div className="animate-atelier-reveal">
+          <PersonalReviewEditor
+            fragranceId={fragrance.id}
+            fragranceName={fragrance.name}
+            brand={fragrance.brand}
+            review={fragrance.review}
+            onSaveReview={onSaveReview}
+          />
+        </div>
+      )}
     </div>
   );
 };

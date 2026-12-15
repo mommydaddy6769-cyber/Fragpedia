@@ -4,7 +4,13 @@
  */
 
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  getAuth,
+  GithubAuthProvider,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
 import {
   getFirestore,
   doc,
@@ -12,6 +18,7 @@ import {
   collection,
   getDocs,
   setDoc,
+  updateDoc,
   deleteDoc,
   query,
   where,
@@ -25,6 +32,9 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+export const githubProvider = new GithubAuthProvider();
+githubProvider.addScope('read:user');
+githubProvider.addScope('user:email');
 
 export enum OperationType {
   CREATE = 'create',
@@ -92,7 +102,35 @@ export async function testConnection(): Promise<boolean> {
 }
 
 export async function signInWithGoogle() {
-  return signInWithPopup(auth, googleProvider);
+  try {
+    return await signInWithPopup(auth, googleProvider);
+  } catch (err: any) {
+    if (err?.code === 'auth/popup-blocked') {
+      throw new Error('Popup was blocked by your browser. Please allow popups and try again.');
+    }
+    throw err;
+  }
+}
+
+export async function signInWithGithub() {
+  try {
+    return await signInWithPopup(auth, githubProvider);
+  } catch (err: any) {
+    if (err?.code === 'auth/operation-not-allowed') {
+      throw new Error(
+        'GitHub sign-in needs to be enabled in Firebase Console (Authentication → Sign-in method → GitHub).'
+      );
+    }
+    if (err?.code === 'auth/account-exists-with-different-credential') {
+      throw new Error(
+        'An account already exists with this email via Google. Please sign in with Google to sync.'
+      );
+    }
+    if (err?.code === 'auth/popup-blocked') {
+      throw new Error('Popup was blocked by your browser. Please allow popups and try again.');
+    }
+    throw err;
+  }
 }
 
 export async function signOutUser() {
@@ -116,7 +154,7 @@ const stripUndefined = (obj: any): any => {
 export async function loadUserFragrances(uid: string): Promise<FragranceEntry[]> {
   const path = `users/${uid}/fragrances`;
   try {
-    const q = query(collection(db, path), where('ownerId', '==', uid), limit(100));
+    const q = query(collection(db, path), where('ownerId', '==', uid), limit(200));
     const snap = await getDocs(q);
     return snap.docs.map((d) => d.data() as FragranceEntry);
   } catch (error) {
@@ -129,12 +167,35 @@ export async function saveFragranceToCloud(uid: string, entry: FragranceEntry, i
   const path = `users/${uid}/fragrances/${safeId}`;
   try {
     const ref = doc(db, `users/${uid}/fragrances`, safeId);
+    const cleanUrl = (u?: string) => {
+      const s = (u || '').trim();
+      return s.toLowerCase().includes('whiffculture.') ? '' : s.slice(0, 1000);
+    };
+
+    const sanitizedSources = stripUndefined({
+      fragranticaUrl: cleanUrl(entry.sources?.fragranticaUrl),
+      fragranticaVerified: Boolean(entry.sources?.fragranticaVerified),
+      belvishUrl: cleanUrl(entry.sources?.belvishUrl),
+      perfumePalaceUrl: cleanUrl(entry.sources?.perfumePalaceUrl),
+      myntraUrl: cleanUrl(entry.sources?.myntraUrl),
+      perfumeNetworkUrl: cleanUrl(entry.sources?.perfumeNetworkUrl),
+      secondTheoryUrl: cleanUrl(entry.sources?.secondTheoryUrl),
+      fragdictionUrl: cleanUrl(entry.sources?.fragdictionUrl),
+      noteSourceLabel: (entry.sources?.noteSourceLabel || '').slice(0, 160),
+    });
+
+    const sanitizedQuotes = Array.isArray(entry.pricing?.retailerQuotes)
+      ? entry.pricing.retailerQuotes
+          .filter((q) => (q.retailerId as string) !== 'whiff_culture')
+          .slice(0, 10)
+      : undefined;
+
     const payload: Record<string, any> = stripUndefined({
       id: safeId,
       ownerId: uid,
       name: entry.name.slice(0, 160),
       brand: entry.brand.slice(0, 120),
-      imageUrl: (entry.imageUrl || '').slice(0, 1000),
+      imageUrl: cleanUrl(entry.imageUrl),
       concentration: (entry.concentration || '').slice(0, 80),
       bottleSize: (entry.bottleSize || '').slice(0, 40),
       category: (entry.category || '').slice(0, 80),
@@ -150,17 +211,33 @@ export async function saveFragranceToCloud(uid: string, entry: FragranceEntry, i
       bestTimeOfDay: entry.bestTimeOfDay.slice(0, 5),
       occasions: entry.occasions.slice(0, 15),
       weatherSuitability: entry.weatherSuitability,
-      pricing: entry.pricing,
-      sources: entry.sources,
+      pricing: {
+        ...entry.pricing,
+        primarySource:
+          (entry.pricing?.primarySource as string) === 'whiff_culture'
+            ? 'unavailable'
+            : entry.pricing?.primarySource || 'unavailable',
+        productUrl: cleanUrl(entry.pricing?.productUrl),
+        retailerQuotes: sanitizedQuotes,
+      },
+      sources: sanitizedSources,
       review: entry.review,
       addedOrder: entry.addedOrder,
       updatedAt: serverTimestamp(),
     });
+
     if (isNew) {
-      payload.createdAt = serverTimestamp();
-      await setDoc(ref, payload);
+      await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
     } else {
-      await setDoc(ref, payload, { merge: true });
+      try {
+        await updateDoc(ref, payload);
+      } catch (updateErr: any) {
+        if (updateErr?.code === 'not-found') {
+          await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
+        } else {
+          throw updateErr;
+        }
+      }
     }
   } catch (error) {
     handleFirestoreError(error, isNew ? OperationType.CREATE : OperationType.UPDATE, path);

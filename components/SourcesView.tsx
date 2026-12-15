@@ -4,16 +4,31 @@
  */
 
 import React from 'react';
-import { Download, ExternalLink, RefreshCw, ShieldCheck, Upload } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Upload,
+} from 'lucide-react';
 import { FragranceEntry } from '../types';
 import {
   exportBackupJson,
   exportFragrancesToCsv,
   formatInr,
   getOlfactoryTheme,
+  getPriceTrustMeta,
   getStockLabel,
 } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
+
+const GitHubMark: React.FC<{ className?: string }> = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
+  </svg>
+);
 
 interface SourcesViewProps {
   fragrances: FragranceEntry[];
@@ -22,10 +37,12 @@ interface SourcesViewProps {
   onVerifyAllNotes?: () => void;
   isVerifyingAllNotes?: boolean;
   onImportJson: (file: File) => void;
-  userEmail: string | null;
-  onSignIn: () => void;
+  userAccountLabel: string | null;
+  onSignInGoogle: () => void;
+  onSignInGithub: () => void;
   onSignOut: () => void;
   syncStatusMessage: string;
+  onAddFragrance?: () => void;
 }
 
 export const SourcesView: React.FC<SourcesViewProps> = ({
@@ -35,25 +52,30 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   onVerifyAllNotes,
   isVerifyingAllNotes = false,
   onImportJson,
-  userEmail,
-  onSignIn,
+  userAccountLabel,
+  onSignInGoogle,
+  onSignInGithub,
   onSignOut,
   syncStatusMessage,
+  onAddFragrance,
 }) => {
   return (
     <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4D8C7] pb-6">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.09] pb-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#B45309]">Verified External References</p>
-          <h1 className="font-serif text-4xl font-semibold text-[#141210] mt-1">
-            Sources &amp; Links
+          <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#C89A48]">
+            Provenance &amp; Indian Market Tracking
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F1EEE8] mt-1">
+            Sources &amp; References
           </h1>
-          <p className="text-sm text-[#5A5046] mt-1">
-            All external Fragrantica, Perfume Network, Second Theory, Fragdiction, and Whiff Culture links live here.
+          <p className="text-sm text-[#9296A1] mt-1.5 max-w-2xl">
+            Verified Fragrantica references and Indian store listings across Belvish, Perfume Palace, Myntra, Perfume Network, Second Theory, and Fragdiction.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {onVerifyAllNotes && (
             <button
               type="button"
@@ -62,9 +84,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 onVerifyAllNotes();
               }}
               disabled={isVerifyingAllNotes}
-              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#F3ECE1] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#EAE0D0] whitespace-nowrap shrink-0 disabled:opacity-50"
+              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] hover:border-white/[0.16] whitespace-nowrap disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#B45309] ${isVerifyingAllNotes ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#83B9AE] ${isVerifyingAllNotes ? 'animate-spin' : ''}`} />
               <span>{isVerifyingAllNotes ? 'Verifying Notes...' : 'Verify All Notes'}</span>
             </button>
           )}
@@ -75,189 +97,248 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               onRefreshAllPrices();
             }}
             disabled={isRefreshingPrices}
-            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] shadow-xs whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#E5A93C] ${isRefreshingPrices ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingPrices ? 'animate-spin' : ''}`} />
             <span>{isRefreshingPrices ? 'Checking Indian Stores...' : 'Re-check Live Indian Prices'}</span>
           </button>
         </div>
       </div>
 
-      {/* External Reference Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {fragrances.map((f) => {
-          const theme = getOlfactoryTheme(f);
-          return (
-            <article
-              key={f.id}
-              className="atelier-card-surface border border-[#E4D8C7] rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-150 hover:-translate-y-0.5 hover:border-[#B45309]/60"
+      {/* Reference Dossiers */}
+      {fragrances.length === 0 ? (
+        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-10 text-center space-y-4">
+          <p className="font-serif text-2xl text-[#F1EEE8]">No source references yet</p>
+          <p className="text-sm text-[#9296A1] max-w-md mx-auto">
+            Add a fragrance to inspect verified Fragrantica references and live Indian store pricing.
+          </p>
+          {onAddFragrance && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('tap');
+                onAddFragrance();
+              }}
+              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C]"
             >
-              <div className="h-[3px] w-full" style={{ backgroundColor: theme.barHex }} />
-              <div className="p-6 flex flex-col justify-between gap-5 flex-1">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#6B5F52]">
-                    <span className={`font-semibold ${theme.accentText}`}>{f.brand}</span>
-                    <span className="tabular-nums">Price checked: {f.pricing.lastChecked || '—'}</span>
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add First Fragrance</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {fragrances.map((f) => {
+            const theme = getOlfactoryTheme(f);
+            const trust = getPriceTrustMeta(f.pricing);
+            const quotes = f.pricing.retailerQuotes || [];
+
+            const retailerLinks = [
+              { label: 'Belvish', url: f.sources.belvishUrl },
+              { label: 'Perfume Palace', url: f.sources.perfumePalaceUrl },
+              { label: 'Myntra', url: f.sources.myntraUrl },
+              { label: 'Perfume Network', url: f.sources.perfumeNetworkUrl },
+              { label: 'Second Theory', url: f.sources.secondTheoryUrl },
+              { label: 'Fragdiction', url: f.sources.fragdictionUrl },
+            ].filter((item) => Boolean(item.url));
+
+            return (
+              <article
+                key={f.id}
+                className="bg-[#151922] border border-white/[0.09] rounded-xl overflow-hidden flex flex-col justify-between transition-colors hover:border-white/[0.16]"
+              >
+                <div className="h-[2px] w-full" style={{ backgroundColor: theme.barHex }} />
+                <div className="p-6 flex flex-col justify-between gap-5 flex-1">
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className={`text-[11px] uppercase tracking-[0.16em] font-semibold ${theme.accentText}`}>
+                          {f.brand}
+                        </p>
+                        <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5 leading-snug">
+                          {f.name}
+                        </h2>
+                      </div>
+
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border shrink-0 ${
+                          f.sources.fragranticaVerified
+                            ? 'bg-[#10141C] border-[#64A995]/30 text-[#64A995]'
+                            : f.sources.fragranticaUrl
+                              ? 'bg-[#10141C] border-[#C89A48]/30 text-[#C89A48]'
+                              : 'bg-[#10141C] border-white/[0.09] text-[#9296A1]'
+                        }`}
+                      >
+                        {f.sources.fragranticaVerified && <CheckCircle2 className="w-3 h-3" />}
+                        <span>
+                          {f.sources.fragranticaVerified
+                            ? 'Fragrantica Verified'
+                            : f.sources.fragranticaUrl
+                              ? 'Unverified Link'
+                              : 'Fragrantica Unavailable'}
+                        </span>
+                      </span>
+                    </div>
+
+                    {/* Best Price & Trust Summary */}
+                    <div className="py-3 border-y border-white/[0.08] space-y-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <span className="font-mono text-xl font-semibold text-[#F1EEE8] tabular-nums">
+                          {formatInr(f.pricing.sellingPriceInr)}
+                        </span>
+                        <span className={`text-xs font-medium ${trust.toneClass}`}>
+                          {trust.label}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#9296A1]">
+                        {f.pricing.sellingPriceInr !== null
+                          ? `${f.pricing.retailerName} · ${getStockLabel(f.pricing.stockStatus)} · ${f.pricing.bottleSize || f.bottleSize}`
+                          : trust.description}
+                      </p>
+                      <p className="text-[11px] text-[#9296A1]/80 font-mono tabular-nums">
+                        Source: {f.sources.noteSourceLabel} · Checked {f.pricing.lastChecked || '—'}
+                      </p>
+                    </div>
+
+                    {/* Consolidated Store Quotes */}
+                    {quotes.length > 0 && (
+                      <div className="divide-y divide-white/[0.07]">
+                        {quotes.map((q) => {
+                          const isBest =
+                            q.stockStatus === 'in_stock' &&
+                            q.retailerId === f.pricing.primarySource &&
+                            q.sellingPriceInr === f.pricing.sellingPriceInr;
+                          return (
+                            <div
+                              key={`${q.retailerId}-${q.retailerName}`}
+                              className="py-2 text-xs flex items-center justify-between gap-3"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className={isBest ? 'text-[#F1EEE8] font-medium truncate' : 'text-[#9296A1] truncate'}>
+                                  {q.retailerName.replace(' India', '')}
+                                </span>
+                                {isBest && (
+                                  <span className="text-[10px] font-semibold text-[#64A995] shrink-0">
+                                    Best
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2.5 shrink-0 font-mono tabular-nums">
+                                <span className={q.stockStatus === 'sold_out' ? 'text-[#9296A1]' : 'text-[#F1EEE8]'}>
+                                  {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
+                                </span>
+                                {q.stockStatus === 'sold_out' && (
+                                  <span className="font-sans text-[#D96B70] text-[10px] font-medium">
+                                    Sold Out
+                                  </span>
+                                )}
+                                {q.stockStatus === 'unavailable' && (
+                                  <span className="font-sans text-[#9296A1] text-[10px]">
+                                    Unconfirmed
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
-                  <h2 className="font-serif text-2xl font-semibold text-[#141210]">{f.name}</h2>
+                  {/* Consolidated External Links */}
+                  <div className="pt-4 border-t border-white/[0.09] flex flex-wrap items-center gap-2">
+                    {f.sources.fragranticaUrl && (
+                      <a
+                        href={f.sources.fragranticaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => triggerHaptic('tap')}
+                        className={`tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap ${
+                          f.sources.fragranticaVerified
+                            ? 'bg-[#C89A48] text-[#0B0D12] hover:bg-[#D5AA5C]'
+                            : 'bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] hover:bg-[#1B202B]'
+                        }`}
+                      >
+                        <span>
+                          {f.sources.fragranticaVerified ? 'Fragrantica' : 'Inspect Link'}
+                        </span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
 
-                  <p className="text-xs text-[#5A5046]">
-                    Note Source: <strong className="text-[#141210] font-medium">{f.sources.noteSourceLabel}</strong>
-                  </p>
-
-                  <p className="text-xs text-[#5A5046]">
-                    Best Indian Price: <strong className="font-mono text-[#141210] tabular-nums">{formatInr(f.pricing.sellingPriceInr)}</strong>{' '}
-                    · {f.pricing.retailerName} ({getStockLabel(f.pricing.stockStatus)}, {f.pricing.bottleSize || f.bottleSize})
-                  </p>
-
-                  {f.pricing.retailerQuotes && f.pricing.retailerQuotes.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                      {f.pricing.retailerQuotes.map((q) => {
-                        const isBest =
-                          q.stockStatus === 'in_stock' &&
-                          q.retailerId === f.pricing.primarySource &&
-                          q.sellingPriceInr === f.pricing.sellingPriceInr;
-                        return (
-                          <div
-                            key={q.retailerId}
-                            className={`px-3 py-2 rounded-lg border text-xs flex items-center justify-between gap-2 ${
-                              isBest ? 'bg-[#FDFBF8] border-[#B45309]' : 'bg-[#FAF7F2] border-[#E4D8C7]'
-                            }`}
-                          >
-                            <span className="font-medium text-[#141210] truncate">
-                              {q.retailerName.replace(' India', '')}
-                            </span>
-                            <span className="font-mono tabular-nums whitespace-nowrap">
-                              {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
-                              {q.stockStatus === 'sold_out' && (
-                                <span className="font-sans text-[#9F1239] font-semibold ml-1.5">Sold Out</span>
-                              )}
-                              {q.stockStatus === 'unavailable' && (
-                                <span className="font-sans text-[#8D8174] ml-1.5">Unavailable</span>
-                              )}
-                              {isBest && (
-                                <span className="font-sans text-[#0F766E] font-semibold ml-1.5">Best</span>
-                              )}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                    {retailerLinks.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => triggerHaptic('tap')}
+                        className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] hover:border-white/[0.2] whitespace-nowrap"
+                      >
+                        <span>{link.label}</span>
+                        <ExternalLink className="w-3 h-3 text-[#83B9AE]" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-4 border-t border-[#E4D8C7]">
-                  {f.sources.fragranticaUrl && (
-                    <a
-                      href={f.sources.fragranticaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => triggerHaptic('tap')}
-                      className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] whitespace-nowrap"
-                    >
-                      <span>View on Fragrantica</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#E5A93C]" />
-                    </a>
-                  )}
-
-                  {f.sources.secondTheoryUrl && (
-                    <a
-                      href={f.sources.secondTheoryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => triggerHaptic('tap')}
-                      className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1] whitespace-nowrap"
-                    >
-                      <span>View on Second Theory</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#B45309]" />
-                    </a>
-                  )}
-
-                  {f.sources.fragdictionUrl && (
-                    <a
-                      href={f.sources.fragdictionUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => triggerHaptic('tap')}
-                      className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1] whitespace-nowrap"
-                    >
-                      <span>View on Fragdiction</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#B45309]" />
-                    </a>
-                  )}
-
-                  {f.sources.perfumeNetworkUrl && (
-                    <a
-                      href={f.sources.perfumeNetworkUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => triggerHaptic('tap')}
-                      className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1] whitespace-nowrap"
-                    >
-                      <span>View on Perfume Network</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#B45309]" />
-                    </a>
-                  )}
-
-                  {f.sources.whiffCultureUrl && (
-                    <a
-                      href={f.sources.whiffCultureUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => triggerHaptic('tap')}
-                      className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1] whitespace-nowrap"
-                    >
-                      <span>View on Whiff Culture</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#B45309]" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-
-      {/* Data Export, Backup & Cloud Sync */}
-      <section className="bg-[#F3ECE1] border border-[#D4C3AD] rounded-xl p-6 sm:p-8 space-y-6 shadow-[0_8px_28px_-14px_rgba(20,18,16,0.1)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E4D8C7] pb-5">
+      {/* Data Ownership, Backup & Cloud Sync */}
+      <section className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.09] pb-5">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] font-semibold text-[#0F766E]">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-semibold text-[#83B9AE]">
               <ShieldCheck className="w-4 h-4" />
-              <span>Data Ownership &amp; Persistence</span>
+              <span>Data Ownership &amp; Sync</span>
             </div>
-            <h2 className="font-serif text-2xl font-semibold text-[#141210] mt-1">
+            <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-1">
               Export, Backup &amp; Cloud Sync
             </h2>
-            <p className="text-xs text-[#5A5046] mt-1">{syncStatusMessage}</p>
+            <p className="text-xs text-[#9296A1] mt-1">{syncStatusMessage}</p>
           </div>
 
-          {userEmail ? (
+          {userAccountLabel ? (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-[#141210] font-medium">{userEmail}</span>
+              <span className="text-xs text-[#F1EEE8] font-medium">{userAccountLabel}</span>
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('tap');
                   onSignOut();
                 }}
-                className="tactile-press px-4 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#EAE0D0]"
+                className="tactile-press px-4 py-2 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B]"
               >
                 Sign Out
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('tap');
-                onSignIn();
-              }}
-              className="tactile-press px-4 py-2.5 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] whitespace-nowrap"
-            >
-              Sign In with Google for Cloud Sync
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onSignInGoogle();
+                }}
+                className="tactile-press px-4 py-2.5 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap"
+              >
+                Sync with Google
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('tap');
+                  onSignInGithub();
+                }}
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] whitespace-nowrap"
+              >
+                <GitHubMark className="w-3.5 h-3.5" />
+                <span>Sync with GitHub</span>
+              </button>
+            </div>
           )}
         </div>
 
@@ -268,13 +349,13 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               triggerHaptic('tap');
               exportFragrancesToCsv(fragrances);
             }}
-            className="tactile-press flex items-center justify-between p-4 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg hover:border-[#B45309] text-left"
+            className="tactile-press flex items-center justify-between p-4 bg-[#10141C] border border-white/[0.09] rounded-lg hover:border-[#C89A48]/50 text-left"
           >
             <div>
-              <p className="text-sm font-medium text-[#141210]">Export to CSV / Excel</p>
-              <p className="text-xs text-[#6B5F52] mt-0.5">All notes, INR prices &amp; personal reviews</p>
+              <p className="text-sm font-medium text-[#F1EEE8]">Export to CSV / Excel</p>
+              <p className="text-xs text-[#9296A1] mt-0.5">All notes, INR prices &amp; personal logs</p>
             </div>
-            <Download className="w-4 h-4 text-[#B45309] shrink-0" />
+            <Download className="w-4 h-4 text-[#C89A48] shrink-0" />
           </button>
 
           <button
@@ -283,24 +364,24 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               triggerHaptic('tap');
               exportBackupJson(fragrances);
             }}
-            className="tactile-press flex items-center justify-between p-4 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg hover:border-[#0F766E] text-left"
+            className="tactile-press flex items-center justify-between p-4 bg-[#10141C] border border-white/[0.09] rounded-lg hover:border-[#83B9AE]/50 text-left"
           >
             <div>
-              <p className="text-sm font-medium text-[#141210]">Download JSON Backup</p>
-              <p className="text-xs text-[#6B5F52] mt-0.5">Full archive snapshot for safekeeping</p>
+              <p className="text-sm font-medium text-[#F1EEE8]">Download JSON Backup</p>
+              <p className="text-xs text-[#9296A1] mt-0.5">Full archive snapshot for safekeeping</p>
             </div>
-            <Download className="w-4 h-4 text-[#0F766E] shrink-0" />
+            <Download className="w-4 h-4 text-[#83B9AE] shrink-0" />
           </button>
 
           <label
             onClick={() => triggerHaptic('subtle')}
-            className="tactile-press flex items-center justify-between p-4 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg hover:border-[#9F1239] cursor-pointer"
+            className="tactile-press flex items-center justify-between p-4 bg-[#10141C] border border-white/[0.09] rounded-lg hover:border-[#64A995]/50 cursor-pointer"
           >
             <div>
-              <p className="text-sm font-medium text-[#141210]">Restore from JSON Backup</p>
-              <p className="text-xs text-[#6B5F52] mt-0.5">Import previously exported archive</p>
+              <p className="text-sm font-medium text-[#F1EEE8]">Restore from JSON Backup</p>
+              <p className="text-xs text-[#9296A1] mt-0.5">Import previously exported archive</p>
             </div>
-            <Upload className="w-4 h-4 text-[#9F1239] shrink-0" />
+            <Upload className="w-4 h-4 text-[#64A995] shrink-0" />
             <input
               type="file"
               accept=".json,application/json"

@@ -27,10 +27,41 @@ export function normalizeSearchText(text: string): string {
     .trim();
 }
 
+export function expandSearchAliases(normalizedQuery: string): string {
+  return normalizedQuery
+    .replace(/\bazzaro\s+tmw\b/g, 'azzaro the most wanted')
+    .replace(/\btmw\b/g, 'the most wanted')
+    .replace(/\bswyi\b/g, 'stronger with you intensely')
+    .replace(/\bswya\b/g, 'stronger with you absolutely')
+    .replace(/\bswy\b/g, 'stronger with you')
+    .replace(/\blmlp\b/g, 'le male le parfum')
+    .replace(/\blme\b/g, 'le male elixir')
+    .replace(/\blblp\b/g, 'le beau le parfum')
+    .replace(/\blndl\b/g, 'la nuit de l homme')
+    .replace(/\bjpg\b/g, 'jean paul gaultier')
+    .replace(/\bysl\b/g, 'yves saint laurent')
+    .replace(/\badg\b/g, 'acqua di gio')
+    .replace(/\bbdc\b/g, 'bleu de chanel')
+    .replace(/\bcdnim\b/g, 'club de nuit intense man')
+    .replace(/\bcdns\b/g, 'club de nuit sillage')
+    .replace(/\bpdm\b/g, 'parfums de marly')
+    .replace(/\bmfk\b/g, 'maison francis kurkdjian')
+    .replace(/\bbr\s*540\b/g, 'baccarat rouge 540')
+    .replace(/\bdhi\b/g, 'dior homme intense')
+    .replace(/\bdhp\b/g, 'dior homme parfum')
+    .replace(/\bdhs\b/g, 'dior homme sport')
+    .replace(/\bsnoi\b/g, 'supremacy not only intense')
+    .replace(/\bsce\b/g, 'supremacy collectors edition')
+    .replace(/\btf\b/g, 'tom ford')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function matchesFragranceSearch(fragrance: FragranceEntry, query: string): boolean {
   const normalizedQuery = normalizeSearchText(query);
   if (!normalizedQuery) return true;
-  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+  const expandedQuery = expandSearchAliases(normalizedQuery);
+  const tokens = expandedQuery.split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return true;
 
   const haystack = normalizeSearchText(
@@ -138,21 +169,21 @@ export function getOlfactoryTheme(fragrance: FragranceEntry): OlfactoryTheme {
     return {
       id: 'amber',
       label: 'Amber & Gourmand',
-      accentText: 'text-[#B45309]',
-      accentBorder: 'border-[#E8C99B]',
-      accentBg: 'bg-[#FEF6EB]',
-      barHex: '#D97706',
+      accentText: 'text-[#C89A48]',
+      accentBorder: 'border-[#C89A48]/30',
+      accentBg: 'bg-[#1B202B]',
+      barHex: '#C89A48',
     };
   }
 
-  if (/(citrus|tea|neroli|lemon|bergamot|petitgrain|aquatic|marine|mint|fresh)/.test(signature)) {
+  if (/(citrus|tea|neroli|lemon|bergamot|petitgrain|aquatic|marine|mint|fresh|sport)/.test(signature)) {
     return {
       id: 'citrus',
       label: 'Citrus & Botanical',
-      accentText: 'text-[#0F766E]',
-      accentBorder: 'border-[#B8DCD5]',
-      accentBg: 'bg-[#EEF8F6]',
-      barHex: '#0F766E',
+      accentText: 'text-[#83B9AE]',
+      accentBorder: 'border-[#83B9AE]/30',
+      accentBg: 'bg-[#1B202B]',
+      barHex: '#83B9AE',
     };
   }
 
@@ -160,34 +191,139 @@ export function getOlfactoryTheme(fragrance: FragranceEntry): OlfactoryTheme {
     return {
       id: 'floral',
       label: 'Floral & Couture',
-      accentText: 'text-[#9F1239]',
-      accentBorder: 'border-[#E7BDC8]',
-      accentBg: 'bg-[#FDF2F5]',
-      barHex: '#BE123C',
+      accentText: 'text-[#C89A48]',
+      accentBorder: 'border-[#C89A48]/30',
+      accentBg: 'bg-[#1B202B]',
+      barHex: '#C89A48',
     };
   }
 
   return {
     id: 'chypre',
     label: 'Woody & Chypre',
-    accentText: 'text-[#854D0E]',
-    accentBorder: 'border-[#DFC896]',
-    accentBg: 'bg-[#FAF4E6]',
-    barHex: '#CA8A04',
+    accentText: 'text-[#83B9AE]',
+    accentBorder: 'border-[#83B9AE]/30',
+    accentBg: 'bg-[#1B202B]',
+    barHex: '#83B9AE',
   };
 }
 
 export function getStatusAccentText(status: FragranceEntry['collectionStatus']): string {
   switch (status) {
     case 'owned':
-      return 'text-[#0F766E]';
+      return 'text-[#64A995]';
     case 'tested':
-      return 'text-[#B45309]';
+      return 'text-[#C89A48]';
     case 'sampled':
-      return 'text-[#9F1239]';
+      return 'text-[#83B9AE]';
     case 'wishlist':
-      return 'text-[#854D0E]';
+      return 'text-[#F1EEE8]';
   }
+}
+
+export type PriceTrustKind = 'live_verified' | 'last_checked' | 'sold_out' | 'unavailable';
+
+export interface PriceTrustMeta {
+  kind: PriceTrustKind;
+  label: string;
+  description: string;
+  toneClass: string;
+}
+
+export function getPriceTrustMeta(pricing: FragranceEntry['pricing']): PriceTrustMeta {
+  const today = new Date().toISOString().slice(0, 10);
+  const hasPrice = pricing.sellingPriceInr !== null && pricing.sellingPriceInr > 0;
+  const isManual = pricing.primarySource === 'manual';
+  const hasProductLink = Boolean(pricing.productUrl && pricing.productUrl.trim());
+  const isFreshToday = Boolean(pricing.lastChecked && pricing.lastChecked >= today);
+
+  if (pricing.stockStatus === 'in_stock' && hasPrice) {
+    if (!isManual && isFreshToday && hasProductLink) {
+      return {
+        kind: 'live_verified',
+        label: 'Live Verified Price',
+        description: `Checked today (${pricing.lastChecked}) with active stock and product link.`,
+        toneClass: 'text-[#64A995]',
+      };
+    }
+    return {
+      kind: 'last_checked',
+      label: isManual ? 'Manual Logged Price' : 'Last Checked Price',
+      description: pricing.lastChecked
+        ? `Stored quote from ${pricing.lastChecked}; re-check to confirm current store stock.`
+        : 'Stored historical price; run live check for today’s availability.',
+      toneClass: 'text-[#83B9AE]',
+    };
+  }
+
+  if (pricing.stockStatus === 'sold_out') {
+    return {
+      kind: 'sold_out',
+      label: 'Sold Out',
+      description: pricing.lastChecked
+        ? `Confirmed sold out as of ${pricing.lastChecked}.`
+        : 'Confirmed out of stock at checked sellers.',
+      toneClass: 'text-[#D96B70]',
+    };
+  }
+
+  if (hasPrice) {
+    return {
+      kind: 'last_checked',
+      label: 'Reference Price · Stock Unconfirmed',
+      description: pricing.lastChecked
+        ? `Price reference from ${pricing.lastChecked}; open retailer link to confirm current stock.`
+        : 'Reference price only; open retailer link to confirm current stock.',
+      toneClass: 'text-[#C89A48]',
+    };
+  }
+
+  return {
+    kind: 'unavailable',
+    label: 'Price Unavailable',
+    description:
+      'No verified live retail price available across checked Indian stores.',
+    toneClass: 'text-[#9296A1]',
+  };
+}
+
+export interface JournalCompletionMeta {
+  stage1Done: boolean;
+  stage2Done: boolean;
+  stage3Done: boolean;
+  stage4Done: boolean;
+  completedCount: number;
+  percent: number;
+}
+
+export function getJournalCompletion(review: PersonalReview): JournalCompletionMeta {
+  const stage1Done = Boolean(review.firstSprayImpression.trim() || review.overallFeeling.trim());
+  const stage2Done = Boolean(
+    review.dryDownExperience.trim() || review.projection || review.longevity.trim()
+  );
+  const stage3Done = Boolean(
+    review.sweetnessLevel !== null ||
+      review.freshnessLevel !== null ||
+      review.bestOccasionForMe.trim() ||
+      review.bestWeatherForMe.trim()
+  );
+  const stage4Done = Boolean(
+    review.personalRating !== null ||
+      review.finalThoughts.liked.trim() ||
+      review.finalThoughts.disliked.trim() ||
+      review.finalThoughts.wouldPurchase ||
+      review.finalThoughts.wouldRecommend ||
+      review.personalNotes.trim()
+  );
+  const completedCount = [stage1Done, stage2Done, stage3Done, stage4Done].filter(Boolean).length;
+  return {
+    stage1Done,
+    stage2Done,
+    stage3Done,
+    stage4Done,
+    completedCount,
+    percent: Math.round((completedCount / 4) * 100),
+  };
 }
 
 export type NoteCategory = 'citrus' | 'spice' | 'floral' | 'wood' | 'gourmand' | 'tea' | 'amber';
@@ -369,8 +505,10 @@ const NOTE_IMAGE_MAP: Record<string, string> = {
   violet: '/notes/violet.jpg',
   'violet leaf': '/notes/violet-leaf.jpg',
   'water lily': '/notes/water-lily.jpg',
-  'watery notes': '/notes/water-lily.jpg',
+  'watery notes': '/notes/sea-water.jpg',
+  'water notes': '/notes/sea-water.jpg',
   'aquatic notes': '/notes/sea-water.jpg',
+  aquatic: '/notes/sea-water.jpg',
   'white flowers': '/notes/white-flowers.jpg',
   'white floral': '/notes/white-flowers.jpg',
   'white blossoms': '/notes/white-flowers.jpg',
@@ -395,11 +533,14 @@ const NOTE_KEYWORD_FALLBACKS: Array<[string, string]> = [
   ['violet leaf', '/notes/violet-leaf.jpg'],
   ['ylang', '/notes/ylang-ylang.jpg'],
   ['star anise', '/notes/star-anise.jpg'],
+  ['watery notes', '/notes/sea-water.jpg'],
+  ['water notes', '/notes/sea-water.jpg'],
   ['water lily', '/notes/water-lily.jpg'],
   ['black tea', '/notes/black-tea.jpg'],
   ['fig leaf', '/notes/fig-leaf.jpg'],
   ['sea water', '/notes/sea-water.jpg'],
   ['sea notes', '/notes/sea-water.jpg'],
+  ['aquatic', '/notes/sea-water.jpg'],
   ['driftwood', '/notes/driftwood.jpg'],
   ['amberwood', '/notes/amberwood.jpg'],
   ['guaiac', '/notes/guaiac-wood.jpg'],
@@ -494,6 +635,17 @@ function getSortedFragranticaKeys(): string[] {
   return sortedFragranticaKeys;
 }
 
+const wordBoundaryRegexCache = new Map<string, RegExp>();
+function matchesWholeNoteKeyword(text: string, keyword: string): boolean {
+  let re = wordBoundaryRegexCache.get(keyword);
+  if (!re) {
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    re = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`);
+    wordBoundaryRegexCache.set(keyword, re);
+  }
+  return re.test(text);
+}
+
 export function getNoteImageUrl(noteName: string): string | null {
   const rawNormalized = noteName
     .normalize('NFD')
@@ -521,13 +673,13 @@ export function getNoteImageUrl(noteName: string): string | null {
   }
 
   for (const [keyword, path] of NOTE_KEYWORD_FALLBACKS) {
-    if (rawNormalized.includes(keyword)) {
+    if (matchesWholeNoteKeyword(rawNormalized, keyword)) {
       return path;
     }
   }
 
   for (const key of getSortedFragranticaKeys()) {
-    if (rawNormalized.includes(key)) {
+    if (matchesWholeNoteKeyword(rawNormalized, key)) {
       return `/api/note-image/${FRAGRANTICA_NOTE_IDS[key]}`;
     }
   }
@@ -553,13 +705,25 @@ export function getSoldOutRetailers(fragrance: FragranceEntry): string[] {
     .map((q) => q.retailerName.replace(' India', ''));
 }
 
+const TIER_1_SELLERS = new Set(['belvish', 'perfume_palace', 'myntra']);
+
 export function getBestQuoteFromPricing(pricing: FragranceEntry['pricing']) {
   const quotes = pricing.retailerQuotes || [];
   const inStockWithPrice = quotes.filter(
     (q) => q.stockStatus === 'in_stock' && q.sellingPriceInr !== null && q.sellingPriceInr > 0
   );
   if (inStockWithPrice.length > 0) {
-    return inStockWithPrice.reduce((best, cur) =>
+    const tier1 = inStockWithPrice.filter((q) => TIER_1_SELLERS.has(q.retailerId));
+    const pool = tier1.length > 0 ? tier1 : inStockWithPrice;
+    return pool.reduce((best, cur) =>
+      (cur.sellingPriceInr ?? Infinity) < (best.sellingPriceInr ?? Infinity) ? cur : best
+    );
+  }
+  const unconfirmedPriced = quotes.filter(
+    (q) => q.stockStatus === 'unavailable' && q.sellingPriceInr !== null && q.sellingPriceInr > 0
+  );
+  if (unconfirmedPriced.length > 0) {
+    return unconfirmedPriced.reduce((best, cur) =>
       (cur.sellingPriceInr ?? Infinity) < (best.sellingPriceInr ?? Infinity) ? cur : best
     );
   }
@@ -567,7 +731,9 @@ export function getBestQuoteFromPricing(pricing: FragranceEntry['pricing']) {
     (q) => q.stockStatus === 'sold_out' && q.sellingPriceInr !== null && q.sellingPriceInr > 0
   );
   if (soldOutWithPrice.length > 0) {
-    return soldOutWithPrice.reduce((best, cur) =>
+    const tier1Sold = soldOutWithPrice.filter((q) => TIER_1_SELLERS.has(q.retailerId));
+    const pool = tier1Sold.length > 0 ? tier1Sold : soldOutWithPrice;
+    return pool.reduce((best, cur) =>
       (cur.sellingPriceInr ?? Infinity) < (best.sellingPriceInr ?? Infinity) ? cur : best
     );
   }
@@ -602,10 +768,12 @@ export function exportFragrancesToCsv(fragrances: FragranceEntry[]): void {
     'Best Selling Price (INR)',
     'Original MRP (INR)',
     'Availability',
+    'Belvish',
+    'Perfume Palace',
+    'Myntra',
     'Perfume Network India',
     'Second Theory',
     'Fragdiction',
-    'Whiff Culture',
     'Price Last Checked',
     'My Rating (/10)',
     'Sweetness (1-10)',
@@ -649,10 +817,12 @@ export function exportFragrancesToCsv(fragrances: FragranceEntry[]): void {
     f.pricing.sellingPriceInr ?? 'Unavailable',
     f.pricing.originalPriceInr ?? '',
     getStockLabel(f.pricing.stockStatus),
+    quoteSummaryFor(f, 'belvish'),
+    quoteSummaryFor(f, 'perfume_palace'),
+    quoteSummaryFor(f, 'myntra'),
     quoteSummaryFor(f, 'perfume_network'),
     quoteSummaryFor(f, 'second_theory'),
     quoteSummaryFor(f, 'fragdiction'),
-    quoteSummaryFor(f, 'whiff_culture'),
     f.pricing.lastChecked,
     f.review.personalRating ?? '',
     f.review.sweetnessLevel ?? '',
@@ -679,7 +849,7 @@ export function exportFragrancesToCsv(fragrances: FragranceEntry[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `scent-journal-export-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `fragpedia-comparison-${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -688,7 +858,7 @@ export function exportFragrancesToCsv(fragrances: FragranceEntry[]): void {
 
 export function exportBackupJson(fragrances: FragranceEntry[]): void {
   const payload = {
-    app: 'Scent Journal',
+    app: 'Fragpedia',
     exportedAt: new Date().toISOString(),
     version: 1,
     fragrances,
@@ -697,7 +867,7 @@ export function exportBackupJson(fragrances: FragranceEntry[]): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `scent-journal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `fragpedia-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

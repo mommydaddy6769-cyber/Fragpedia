@@ -4,22 +4,25 @@
  */
 
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, Star } from 'lucide-react';
 import { FragranceEntry, PersonalReview } from '../types';
-import { getOlfactoryTheme, isFragranceReviewed } from '../src/utils/fragranceHelpers';
+import { getJournalCompletion, isFragranceReviewed } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
+import { BottleImage } from './BottleImage';
 import { PersonalReviewEditor } from './PersonalReviewEditor';
 
 interface JournalViewProps {
   fragrances: FragranceEntry[];
   onSaveReview: (fragranceId: string, review: PersonalReview) => void;
   onSelectFragrance: (f: FragranceEntry) => void;
+  onAddFragrance?: () => void;
 }
 
 export const JournalView: React.FC<JournalViewProps> = ({
   fragrances,
   onSaveReview,
   onSelectFragrance,
+  onAddFragrance,
 }) => {
   const [filter, setFilter] = useState<'all' | 'reviewed' | 'unreviewed'>('all');
   const [expandedId, setExpandedId] = useState<string>(fragrances[0]?.id || '');
@@ -35,19 +38,21 @@ export const JournalView: React.FC<JournalViewProps> = ({
 
   return (
     <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4D8C7] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.09] pb-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#9F1239]">Personal Fragrance Diary</p>
-          <h1 className="font-serif text-4xl font-semibold text-[#141210] mt-1">
+          <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#C89A48]">
+            Personal Fragrance Diary
+          </p>
+          <h1 className="font-serif text-4xl font-semibold text-[#F1EEE8] mt-1">
             My Fragrance Journal
           </h1>
-          <p className="text-sm text-[#5A5046] mt-1">
-            Document first impressions, dry-down shifts, sweetness, projection, and personal verdicts.
+          <p className="text-sm text-[#9296A1] mt-1">
+            Record first spray impressions, dry-down evolution, sweetness &amp; freshness profiles, and personal verdicts.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex items-center p-1 bg-[#EAE0D0] rounded-lg">
+          <div className="inline-flex flex-wrap items-center p-1 bg-[#151922] border border-white/[0.09] rounded-lg">
             {(
               [
                 { id: 'all', label: `All (${fragrances.length})` },
@@ -64,8 +69,8 @@ export const JournalView: React.FC<JournalViewProps> = ({
                 }}
                 className={`tactile-press px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                   filter === tab.id
-                    ? 'bg-[#FDFBF8] text-[#141210] shadow-xs'
-                    : 'text-[#5A5046] hover:text-[#141210]'
+                    ? 'bg-[#C89A48] text-[#0B0D12] font-semibold'
+                    : 'text-[#9296A1] hover:text-[#F1EEE8]'
                 }`}
               >
                 {tab.label}
@@ -79,58 +84,90 @@ export const JournalView: React.FC<JournalViewProps> = ({
         {visibleFragrances.map((f) => {
           const isOpen = expandedId === f.id;
           const reviewed = isFragranceReviewed(f.review);
-          const theme = getOlfactoryTheme(f);
+          const completion = getJournalCompletion(f.review);
 
           return (
             <div
               key={f.id}
-              className="atelier-card-surface border border-[#D4C3AD] rounded-xl overflow-hidden transition-shadow duration-150"
+              className="bg-[#151922] border border-white/[0.09] rounded-xl overflow-hidden transition-colors"
             >
-              <div className="h-[3px] w-full" style={{ backgroundColor: theme.barHex }} />
-              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-lg overflow-hidden studio-bottle-stage border border-[#E4D8C7] shrink-0 flex items-center justify-center">
-                    {f.imageUrl && (
-                      <img
+              <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-16 h-20 rounded-lg overflow-hidden studio-bottle-stage border border-white/[0.09] shrink-0 flex items-center justify-center">
+                    {f.imageUrl ? (
+                      <BottleImage
                         src={f.imageUrl}
                         alt={f.name}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain p-1 mix-blend-multiply"
+                        paddingClassName="p-1.5"
                       />
+                    ) : (
+                      <BookOpen className="w-5 h-5 text-[#C89A48]/70" />
                     )}
                   </div>
 
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B5F52]">
-                      <span className={`font-semibold ${theme.accentText}`}>{f.brand}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{f.concentration}</span>
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#9296A1]">
+                      <span className="font-semibold uppercase tracking-[0.1em] text-[#C89A48]">
+                        {f.brand}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
                         {reviewed ? (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0F766E]" />
-                            <span className="text-[#0F766E] font-medium">Entry Logged</span>
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#64A995]" />
+                            <span className="text-[#64A995] font-medium">
+                              {completion.completedCount}/4 Stages
+                            </span>
                           </>
                         ) : (
                           <>
-                            <BookOpen className="w-3.5 h-3.5 text-[#8D8174]" />
+                            <BookOpen className="w-3.5 h-3.5 text-[#9296A1]" />
                             <span>Awaiting Review</span>
                           </>
                         )}
                       </span>
+                      {f.review.reviewDate && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono text-[11px] tabular-nums">{f.review.reviewDate}</span>
+                        </>
+                      )}
                     </div>
 
-                    <h2 className="font-serif text-2xl font-semibold text-[#141210] mt-0.5">
+                    <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] truncate">
                       {f.name}
                     </h2>
+
+                    {/* Stage Progress Strip */}
+                    <div className="flex items-center gap-1.5 pt-0.5 max-w-[180px]" aria-label={`Journal completion ${completion.percent}%`}>
+                      {[
+                        completion.stage1Done,
+                        completion.stage2Done,
+                        completion.stage3Done,
+                        completion.stage4Done,
+                      ].map((done, i) => (
+                        <span
+                          key={i}
+                          className={`h-1 flex-1 rounded-full ${
+                            done ? 'bg-[#64A995]' : 'bg-[#1B202B]'
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="font-mono text-sm font-semibold text-[#B45309] tabular-nums mr-2">
-                    {f.review.personalRating !== null ? `${f.review.personalRating.toFixed(1)} / 10` : 'Unrated'}
-                  </span>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <div className="mr-1">
+                    {f.review.personalRating !== null ? (
+                      <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-[#C89A48] tabular-nums">
+                        <Star className="w-3.5 h-3.5 fill-[#C89A48] text-[#C89A48]" />
+                        <span>{f.review.personalRating.toFixed(1)} / 10</span>
+                      </span>
+                    ) : (
+                      <span className="text-xs text-[#9296A1]">Unrated</span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
@@ -138,28 +175,30 @@ export const JournalView: React.FC<JournalViewProps> = ({
                       triggerHaptic('tap');
                       onSelectFragrance(f);
                     }}
-                    className="tactile-press px-3.5 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1] whitespace-nowrap"
+                    className="tactile-press px-3.5 py-2 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#C89A48]/50 whitespace-nowrap"
                   >
-                    Full Dossier
+                    Open Dossier
                   </button>
 
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => {
                       triggerHaptic('tap');
                       setExpandedId(isOpen ? '' : f.id);
                     }}
-                    className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] whitespace-nowrap"
+                    className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B] whitespace-nowrap"
                   >
-                    <span>{isOpen ? 'Collapse Entry' : reviewed ? 'Edit Review' : 'Write Review'}</span>
-                    {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-[#E5A93C]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#E5A93C]" />}
+                    <span>{isOpen ? 'Collapse' : reviewed ? 'Edit Review' : 'Write Review'}</span>
+                    {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
 
               {isOpen && (
-                <div className="animate-atelier-reveal px-5 pb-6 sm:px-6">
+                <div className="animate-atelier-reveal px-5 pb-6 sm:px-7 border-t border-white/[0.08] pt-6 bg-[#10141C]/45">
                   <PersonalReviewEditor
+                    embedded
                     fragranceId={f.id}
                     fragranceName={f.name}
                     brand={f.brand}
@@ -173,8 +212,27 @@ export const JournalView: React.FC<JournalViewProps> = ({
         })}
 
         {visibleFragrances.length === 0 && (
-          <div className="bg-[#F3ECE1] border border-[#E4D8C7] rounded-xl p-10 text-center text-sm text-[#5A5046]">
-            No journal entries match the selected filter.
+          <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-10 text-center space-y-3 text-sm text-[#9296A1]">
+            {fragrances.length === 0 ? (
+              <>
+                <p className="font-serif text-xl text-[#F1EEE8]">Your journal is empty</p>
+                <p>Add your first bottle to start recording wear impressions, longevity, and personal ratings.</p>
+                {onAddFragrance && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('tap');
+                      onAddFragrance();
+                    }}
+                    className="tactile-press inline-flex items-center px-4 py-2 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B]"
+                  >
+                    Add Your First Fragrance
+                  </button>
+                )}
+              </>
+            ) : (
+              <p>No journal entries match the selected filter.</p>
+            )}
           </div>
         )}
       </div>

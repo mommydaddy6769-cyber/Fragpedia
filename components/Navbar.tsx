@@ -10,6 +10,8 @@ import { triggerHaptic } from '../src/utils/haptics';
 
 interface NavbarProps {
   activeTab: ActiveTab;
+  compareCount?: number;
+  isViewingDetail?: boolean;
   onSelectTab: (tab: ActiveTab) => void;
   onAddFragrance: () => void;
 }
@@ -22,7 +24,13 @@ const NAV_ITEMS: Array<{ id: ActiveTab; label: string }> = [
   { id: 'sources', label: 'Sources' },
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFragrance }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeTab,
+  compareCount = 0,
+  isViewingDetail = false,
+  onSelectTab,
+  onAddFragrance,
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSelect = (tab: ActiveTab) => {
@@ -33,19 +41,19 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 bg-[#0C0B0A]/96 backdrop-blur-md border-b border-white/10 text-[#FAF7F2]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+    <header className="no-print sticky top-0 z-40 bg-[#10141C]/95 backdrop-blur-md border-b border-white/[0.09] text-[#F1EEE8]">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={() => handleSelect('dashboard')}
-          className="tactile-press inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5A93C]"
+          className="tactile-press inline-flex items-center gap-2 sm:gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C89A48]"
         >
           <svg
             viewBox="0 0 28 28"
             fill="none"
             aria-hidden="true"
-            className="w-6 h-6 text-[#FAF7F2] shrink-0"
+            className="w-5 h-5 sm:w-6 sm:h-6 text-[#F1EEE8] shrink-0"
           >
             <rect x="10.5" y="3.5" width="7" height="3.5" rx="0.8" stroke="currentColor" strokeWidth="1.5" />
             <path d="M12 7v2.2h4V7" stroke="currentColor" strokeWidth="1.4" />
@@ -56,31 +64,37 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
             />
             <path
               d="M14 13.4c1.3 1.7 2.2 2.8 2.2 4a2.2 2.2 0 1 1-4.4 0c0-1.2.9-2.3 2.2-4Z"
-              fill="#E5A93C"
+              fill="#C89A48"
             />
           </svg>
-          <span className="font-serif text-2xl font-semibold tracking-tight text-[#FAF7F2]">
+          <span className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-[#F1EEE8]">
             Fragpedia
           </span>
         </button>
 
-        {/* Zone 2: Navigation Links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+        {/* Zone 2: Primary Navigation */}
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 lg:gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive && !isViewingDetail ? 'page' : undefined}
                 onClick={() => handleSelect(item.id)}
-                className={`tactile-press relative py-1 text-sm font-medium whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#E5A93C] ${
-                  isActive ? 'text-[#FAF7F2]' : 'text-[#A89F94] hover:text-[#FAF7F2]'
+                className={`tactile-press relative py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C89A48] ${
+                  isActive ? 'text-[#F1EEE8]' : 'text-[#9296A1] hover:text-[#F1EEE8]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.id === 'compare' && compareCount > 0 && (
+                  <span className="font-mono text-[11px] font-semibold text-[#C89A48] tabular-nums">
+                    ({compareCount})
+                  </span>
+                )}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#E5A93C] transition-transform duration-150 origin-center ${
+                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] bg-[#C89A48] transition-transform duration-150 origin-center ${
                     isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
@@ -90,14 +104,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
         </nav>
 
         {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               triggerHaptic('tap');
               onAddFragrance();
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#E5A93C] text-[#0C0B0A] text-xs font-semibold rounded-lg hover:bg-[#F3BC56] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5A93C]"
+            className="tactile-press inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 lg:px-4 py-2 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C89A48]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Fragrance</span>
@@ -109,8 +123,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
               triggerHaptic('subtle');
               setMobileMenuOpen((prev) => !prev);
             }}
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="tactile-press md:hidden p-2 text-[#FAF7F2] rounded-lg border border-white/15 hover:bg-white/10"
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="tactile-press md:hidden p-2 text-[#F1EEE8] rounded-lg border border-white/[0.09] bg-[#151922] hover:bg-[#1B202B]"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -120,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="animate-atelier-reveal md:hidden border-t border-white/10 bg-[#141210] px-4 py-3 flex flex-col gap-1"
+          className="animate-atelier-reveal md:hidden border-t border-white/[0.09] bg-[#151922] px-4 py-3 flex flex-col gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -129,13 +144,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onSelectTab, onAddFra
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`tactile-press text-left px-3 py-2.5 rounded-lg text-sm font-medium ${
+                className={`tactile-press flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium ${
                   isActive
-                    ? 'bg-[#E5A93C] text-[#0C0B0A] font-semibold'
-                    : 'text-[#D6CEC2] hover:bg-white/5'
+                    ? 'bg-[#C89A48] text-[#0B0D12] font-semibold'
+                    : 'text-[#F1EEE8]/85 hover:bg-[#1B202B]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {item.id === 'compare' && compareCount > 0 && (
+                  <span className="font-mono text-xs tabular-nums">({compareCount})</span>
+                )}
               </button>
             );
           })}

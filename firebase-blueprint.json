@@ -2,7 +2,7 @@
   "entities": {
     "FragranceEntry": {
       "title": "FragranceEntry",
-      "description": "A perfume record in a user's personal Scent Journal, containing factual reference data, Indian retail pricing metadata, and the user's personal fragrance journal review.",
+      "description": "A perfume record in a user's personal Scent Journal, containing factual reference data, Indian retail pricing metadata (prioritizing Belvish, Perfume Palace, and Myntra), and the user's personal fragrance journal review.",
       "type": "object",
       "properties": {
         "id": {
@@ -70,10 +70,12 @@
           "type": "object"
         },
         "pricing": {
-          "type": "object"
+          "type": "object",
+          "description": "Indian retail pricing summary with primarySource ('belvish', 'perfume_palace', 'myntra', 'perfume_network', 'second_theory', 'fragdiction', 'web_seller', 'manual', 'unavailable') and bounded retailerQuotes list (max 10)."
         },
         "sources": {
-          "type": "object"
+          "type": "object",
+          "description": "External verified reference URLs including fragranticaUrl, belvishUrl, perfumePalaceUrl, myntraUrl, perfumeNetworkUrl, secondTheoryUrl, fragdictionUrl, and noteSourceLabel."
         },
         "review": {
           "type": "object"

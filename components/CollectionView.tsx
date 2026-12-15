@@ -92,20 +92,30 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
       });
   }, [fragrances, statusFilter, seasonFilter, brandFilter, maxPriceFilter, favoritesOnly, searchQuery, sortBy]);
 
+  const hasActiveFilters =
+    statusFilter !== 'all' ||
+    seasonFilter !== 'all' ||
+    brandFilter !== 'all' ||
+    maxPriceFilter !== 'all' ||
+    favoritesOnly ||
+    searchQuery.trim().length > 0;
+
   return (
     <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4D8C7] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.09] pb-6">
         <div>
-          <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#B45309]">Personal Archive</p>
-          <h1 className="font-serif text-4xl font-semibold text-[#141210] mt-1">
+          <p className="text-xs font-medium text-[#C89A48] tabular-nums">
+            Personal Archive · {fragrances.length} {fragrances.length === 1 ? 'Bottle' : 'Bottles'}
+          </p>
+          <h1 className="font-serif text-4xl font-semibold text-[#F1EEE8] mt-0.5">
             Fragrance Collection
           </h1>
-          <p className="text-sm text-[#5A5046] mt-1">
-            Search by note, filter by season or Indian retail price range, and track owned, sampled, or wishlist bottles.
+          <p className="text-sm text-[#9296A1] mt-1">
+            Filter by ownership, season, house, or Indian retail price range.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {compareIds.length >= 2 && (
             <button
               type="button"
@@ -113,13 +123,13 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                 triggerHaptic('tap');
                 onOpenCompare();
               }}
-              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#0F766E] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#115E59] whitespace-nowrap shrink-0"
+              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#83B9AE] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#97C7BD] whitespace-nowrap shrink-0"
             >
               <Scale className="w-3.5 h-3.5" />
               <span>Compare Selected ({compareIds.length})</span>
             </button>
           )}
-          {onVerifyAllNotes && (
+          {onVerifyAllNotes && fragrances.length > 0 && (
             <button
               type="button"
               disabled={isVerifyingAllNotes}
@@ -127,10 +137,10 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                 triggerHaptic('tap');
                 onVerifyAllNotes();
               }}
-              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#F3ECE1] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#EAE0D0] whitespace-nowrap shrink-0 disabled:opacity-50"
+              className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 text-[#9296A1] hover:text-[#F1EEE8] text-xs font-medium rounded-lg whitespace-nowrap shrink-0 disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#B45309] ${isVerifyingAllNotes ? 'animate-spin' : ''}`} />
-              <span>{isVerifyingAllNotes ? 'Verifying Notes...' : 'Verify All Notes'}</span>
+              <RefreshCw className={`w-3.5 h-3.5 text-[#C89A48] ${isVerifyingAllNotes ? 'animate-spin' : ''}`} />
+              <span>{isVerifyingAllNotes ? 'Verifying Notes...' : 'Verify Notes'}</span>
             </button>
           )}
           <button
@@ -139,26 +149,26 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
               triggerHaptic('tap');
               onAddFragrance();
             }}
-            className="tactile-press px-4 py-2.5 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1F1B18] whitespace-nowrap shrink-0"
+            className="tactile-press px-4 py-2.5 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B] whitespace-nowrap shrink-0"
           >
             Add Fragrance
           </button>
         </div>
       </div>
 
-      {/* Search & Segmented Status Filters */}
-      <div className="bg-[#F3ECE1] border border-[#E4D8C7] rounded-xl p-5 space-y-4">
+      {/* Unified Dark Filter Toolbar */}
+      <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-5 space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
           <div className="lg:col-span-5 relative">
-            <Search className="w-4 h-4 text-[#B45309] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#C89A48] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               role="searchbox"
-              aria-label="Search collection by name, brand, or notes"
+              aria-label="Search collection by name, shorthand, brand, or notes"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search name, brand, or note (e.g. birch, praline, ginger)..."
-              className="w-full pl-10 pr-9 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#B45309]"
+              placeholder="Search name, shorthand (Azzaro TMW), brand, or note..."
+              className="w-full pl-10 pr-9 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1] focus:outline-none focus:border-[#C89A48]"
             />
             {searchQuery && (
               <button
@@ -168,7 +178,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                   onSearchChange('');
                 }}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8D8174] hover:text-[#141210] hover:bg-[#EAE0D0]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#9296A1] hover:text-[#F1EEE8] hover:bg-white/10"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -176,14 +186,14 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
           </div>
 
           <div className="lg:col-span-7 flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center p-1 bg-[#EAE0D0] rounded-lg">
+            <div className="inline-flex flex-wrap items-center p-1 bg-[#10141C] border border-white/[0.07] rounded-lg">
               {(
                 [
                   { id: 'all', label: 'All' },
                   { id: 'owned', label: 'Owned' },
+                  { id: 'wishlist', label: 'Wishlist' },
                   { id: 'tested', label: 'Tested' },
                   { id: 'sampled', label: 'Sampled' },
-                  { id: 'wishlist', label: 'Wishlist' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -195,8 +205,8 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                   }}
                   className={`tactile-press px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
                     statusFilter === tab.id
-                      ? 'bg-[#0C0B0A] text-[#FAF7F2] shadow-xs'
-                      : 'text-[#5A5046] hover:text-[#141210]'
+                      ? 'bg-[#C89A48] text-[#0B0D12] font-semibold'
+                      : 'text-[#9296A1] hover:text-[#F1EEE8]'
                   }`}
                 >
                   {tab.label}
@@ -206,30 +216,34 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
 
             <button
               type="button"
+              aria-pressed={favoritesOnly}
               onClick={() => {
                 triggerHaptic('select');
                 setFavoritesOnly((prev) => !prev);
               }}
               className={`tactile-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium whitespace-nowrap shrink-0 ${
                 favoritesOnly
-                  ? 'bg-[#9F1239] text-[#FAF7F2] border-[#9F1239]'
-                  : 'bg-[#FAF7F2] text-[#4A4139] border-[#D4C3AD] hover:text-[#9F1239]'
+                  ? 'bg-[#D96B70] text-[#0B0D12] border-[#D96B70] font-semibold'
+                  : 'bg-[#10141C] text-[#9296A1] border-white/[0.09] hover:text-[#D96B70]'
               }`}
             >
-              <Heart className={`w-3.5 h-3.5 ${favoritesOnly ? 'fill-[#FAF7F2]' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 ${favoritesOnly ? 'fill-[#0B0D12]' : ''}`} />
               <span>Favorites</span>
             </button>
           </div>
         </div>
 
         {/* Secondary Filters */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#E4D8C7]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-white/[0.08]">
           <div>
-            <label className="block text-[11px] font-medium text-[#6B5F52] mb-1">Season</label>
+            <label htmlFor="collection-season" className="block text-[11px] font-medium text-[#9296A1] mb-1">
+              Season
+            </label>
             <select
+              id="collection-season"
               value={seasonFilter}
               onChange={(e) => setSeasonFilter(e.target.value as any)}
-              className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+              className="w-full px-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
             >
               <option value="all">All Seasons</option>
               <option value="spring">Spring</option>
@@ -240,11 +254,14 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-[#6B5F52] mb-1">Brand</label>
+            <label htmlFor="collection-brand" className="block text-[11px] font-medium text-[#9296A1] mb-1">
+              House / Brand
+            </label>
             <select
+              id="collection-brand"
               value={brandFilter}
               onChange={(e) => setBrandFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+              className="w-full px-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
             >
               <option value="all">All Houses</option>
               {brands.map((b) => (
@@ -256,11 +273,14 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-[#6B5F52] mb-1">Indian Price Range</label>
+            <label htmlFor="collection-price" className="block text-[11px] font-medium text-[#9296A1] mb-1">
+              Indian Price Range
+            </label>
             <select
+              id="collection-price"
               value={maxPriceFilter}
               onChange={(e) => setMaxPriceFilter(e.target.value)}
-              className="w-full px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+              className="w-full px-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
             >
               <option value="all">All Prices</option>
               <option value="under_3400">Under ₹3,400</option>
@@ -270,13 +290,16 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-medium text-[#6B5F52] mb-1">Sort By</label>
+            <label htmlFor="collection-sort" className="block text-[11px] font-medium text-[#9296A1] mb-1">
+              Sort By
+            </label>
             <div className="relative">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#8D8174] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#9296A1] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <select
+                id="collection-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full pl-8 pr-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+                className="w-full pl-8 pr-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
               >
                 <option value="order">Collection Order</option>
                 <option value="rating">Personal Rating (High–Low)</option>
@@ -287,11 +310,34 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
             </div>
           </div>
         </div>
+
+        {hasActiveFilters && (
+          <div className="flex items-center justify-between pt-2 text-xs text-[#9296A1]">
+            <span className="tabular-nums">
+              Showing {filtered.length} of {fragrances.length} bottles
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('subtle');
+                setStatusFilter('all');
+                setSeasonFilter('all');
+                setBrandFilter('all');
+                setMaxPriceFilter('all');
+                setFavoritesOnly(false);
+                onSearchChange('');
+              }}
+              className="text-[#C89A48] hover:underline font-medium"
+            >
+              Reset all filters
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Results Grid */}
       {filtered.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {filtered.map((fragrance, idx) => (
             <FragranceCard
               key={fragrance.id}
@@ -305,11 +351,31 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
             />
           ))}
         </div>
+      ) : fragrances.length === 0 ? (
+        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-12 text-center space-y-3">
+          <p className="font-serif text-2xl text-[#F1EEE8]">Your collection is currently empty</p>
+          <p className="text-sm text-[#9296A1] max-w-lg mx-auto">
+            Add your first fragrance to look up verified Fragrantica notes, Indian store pricing, and personal journal tracking.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('tap');
+                onAddFragrance();
+              }}
+              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B]"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Search &amp; Add First Bottle</span>
+            </button>
+          </div>
+        </div>
       ) : (
-        <div className="bg-[#F3ECE1] border border-[#E4D8C7] rounded-xl p-12 text-center space-y-3">
-          <p className="font-serif text-2xl text-[#141210]">No fragrances match these filters</p>
-          <p className="text-sm text-[#5A5046]">
-            Adjust your season, price range, or search term to see more fragrances.
+        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-12 text-center space-y-3">
+          <p className="font-serif text-2xl text-[#F1EEE8]">No fragrances match these filters</p>
+          <p className="text-sm text-[#9296A1]">
+            Adjust your season, price range, or search term to see more bottles.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {searchQuery.trim() && onResearchOnline && (
@@ -319,7 +385,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                   triggerHaptic('tap');
                   onResearchOnline(searchQuery.trim());
                 }}
-                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#B45309] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#92400E]"
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B]"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>Search &amp; Add “{searchQuery.trim()}” Online</span>
@@ -336,7 +402,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                 setFavoritesOnly(false);
                 onSearchChange('');
               }}
-              className="tactile-press px-4 py-2 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17]"
+              className="tactile-press px-4 py-2 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#C89A48]/50"
             >
               Reset All Filters
             </button>

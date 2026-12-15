@@ -4,17 +4,31 @@
  */
 
 import React, { useMemo, useState } from 'react';
-import { ArrowUpDown, Download, Printer, Scale, Search } from 'lucide-react';
+import {
+  ArrowUpDown,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Plus,
+  Printer,
+  Scale,
+  Search,
+  X,
+} from 'lucide-react';
 import { ActiveTab, FragranceEntry } from '../types';
 import {
   exportFragrancesToCsv,
   formatInr,
   getBestSeasonsList,
+  getCollectionStatusLabel,
   getOlfactoryTheme,
+  getPriceTrustMeta,
   getStockLabel,
   matchesFragranceSearch,
 } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
+import { BottleImage } from './BottleImage';
 
 interface ComparisonViewProps {
   fragrances: FragranceEntry[];
@@ -42,6 +56,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
   const [sortField, setSortField] = useState<SortField>('order');
   const [sortAsc, setSortAsc] = useState(true);
   const [showSelectedOnly, setShowSelectedOnly] = useState(false);
+  const [showRetailerBreakdown, setShowRetailerBreakdown] = useState(false);
+  const [mobilePairIds, setMobilePairIds] = useState<[string, string]>(['', '']);
 
   const brands = useMemo(() => Array.from(new Set(fragrances.map((f) => f.brand))).sort(), [fragrances]);
   const families = useMemo(() => Array.from(new Set(fragrances.map((f) => f.category))).sort(), [fragrances]);
@@ -85,7 +101,22 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       });
   }, [fragrances, showSelectedOnly, compareIds, brandFilter, familyFilter, seasonFilter, search, sortField, sortAsc]);
 
-  const selectedFragrances = fragrances.filter((f) => compareIds.includes(f.id));
+  const selectedFragrances = useMemo(
+    () => fragrances.filter((f) => compareIds.includes(f.id)),
+    [fragrances, compareIds]
+  );
+
+  // Mobile pair defaults to the first two selected items or first two catalog items
+  const mobileSourcePool = selectedFragrances.length >= 2 ? selectedFragrances : fragrances;
+  const mobileBottleA =
+    fragrances.find((f) => f.id === mobilePairIds[0]) || mobileSourcePool[0] || null;
+  const mobileBottleB =
+    fragrances.find((f) => f.id === mobilePairIds[1]) ||
+    mobileSourcePool.find((f) => f.id !== mobileBottleA?.id) ||
+    mobileSourcePool[1] ||
+    null;
+
+  const cleanQuotes = (f: FragranceEntry) => f.pricing.retailerQuotes || [];
 
   return (
     <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -96,21 +127,23 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       </div>
 
       {/* Screen Header */}
-      <div className="no-print flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E4D8C7] pb-6">
+      <div className="no-print flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.09] pb-6">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#B45309]">Side-by-Side Matrix</p>
-          <h1 className="font-serif text-4xl font-semibold text-[#141210] mt-1">
-            Fragrance Comparison Table
+          <p className="text-xs font-medium text-[#C89A48]">
+            Side-by-Side Matrix
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F1EEE8] mt-1">
+            Compare Fragrances
           </h1>
-          <p className="text-sm text-[#5A5046] mt-1">
-            Compare olfactory pyramids, seasons, occasions, Indian retail prices, and your personal ratings. External URLs live in{' '}
+          <p className="text-sm text-[#9296A1] mt-1.5">
+            Compare olfactory pyramids, seasons, occasions, Indian retail quotes, and personal ratings. Full retailer links live in{' '}
             <button
               type="button"
               onClick={() => {
                 triggerHaptic('tap');
                 onSelectTab('sources');
               }}
-              className="tactile-press text-[#B45309] font-medium hover:underline"
+              className="tactile-press text-[#C89A48] font-medium hover:underline"
             >
               Sources &amp; Links
             </button>
@@ -125,10 +158,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               triggerHaptic('tap');
               exportFragrancesToCsv(rows);
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FDFBF8] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#F3ECE1] whitespace-nowrap"
+            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] hover:border-white/[0.16] whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5 text-[#0F766E]" />
-            <span>Export CSV / Excel</span>
+            <Download className="w-3.5 h-3.5 text-[#83B9AE]" />
+            <span>Export CSV</span>
           </button>
 
           <button
@@ -137,25 +170,25 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               triggerHaptic('tap');
               window.print();
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] shadow-xs whitespace-nowrap"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap"
           >
-            <Printer className="w-3.5 h-3.5 text-[#E5A93C]" />
-            <span>Print Comparison</span>
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print Matrix</span>
           </button>
         </div>
       </div>
 
-      {/* Filters & Sort Controls */}
-      <div className="no-print bg-[#F3ECE1] border border-[#E4D8C7] rounded-xl p-5 space-y-4 shadow-[0_6px_22px_-12px_rgba(20,18,16,0.1)]">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      {/* Filters & Selection Toolbar */}
+      <div className="no-print bg-[#151922] border border-white/[0.09] rounded-xl p-5 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="relative lg:col-span-2">
-            <Search className="w-4 h-4 text-[#8D8174] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#9296A1] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by fragrance, house, or note..."
-              className="w-full pl-9 pr-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#B45309]"
+              placeholder="Filter by fragrance, shorthand (TMW), or note..."
+              className="w-full pl-9 pr-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-[#9296A1] focus:outline-none focus:border-[#C89A48]"
             />
           </div>
 
@@ -163,9 +196,9 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             aria-label="Filter by brand"
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
-            className="px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+            className="px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
           >
-            <option value="all">All Brands</option>
+            <option value="all">All Houses</option>
             {brands.map((b) => (
               <option key={b} value={b}>
                 {b}
@@ -177,7 +210,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             aria-label="Filter by season"
             value={seasonFilter}
             onChange={(e) => setSeasonFilter(e.target.value as any)}
-            className="px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+            className="px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
           >
             <option value="all">All Seasons</option>
             <option value="spring">Spring</option>
@@ -190,26 +223,70 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             aria-label="Filter by fragrance family"
             value={familyFilter}
             onChange={(e) => setFamilyFilter(e.target.value)}
-            className="px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-xs text-[#141210] focus:outline-none focus:border-[#B45309]"
+            className="px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
           >
-            <option value="all">All Fragrance Families</option>
+            <option value="all">All Families</option>
             {families.map((fam) => (
               <option key={fam} value={fam}>
                 {fam}
               </option>
             ))}
           </select>
+
+          <div className="flex items-center gap-1.5">
+            <select
+              aria-label="Sort comparison rows"
+              value={sortField}
+              onChange={(e) => handleSort(e.target.value as SortField)}
+              className="flex-1 min-w-0 px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
+            >
+              <option value="order">Sort: Added</option>
+              <option value="name">Sort: Name</option>
+              <option value="brand">Sort: House</option>
+              <option value="price">Sort: Price (INR)</option>
+              <option value="rating">Sort: My Rating</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('subtle');
+                setSortAsc((prev) => !prev);
+              }}
+              aria-label={sortAsc ? 'Ascending order' : 'Descending order'}
+              title={sortAsc ? 'Ascending order' : 'Descending order'}
+              className="tactile-press p-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-[#9296A1] hover:text-[#F1EEE8]"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
-        {/* Selected Compare Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4D8C7] text-xs">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-[#5A5046]">
-              <Scale className="w-3.5 h-3.5 text-[#B45309]" />
+        {/* Selected Queue Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.09] text-xs">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-[#9296A1]">
+              <Scale className="w-3.5 h-3.5 text-[#C89A48]" />
               <span>
-                Selected for focused comparison: <strong className="text-[#141210] tabular-nums">{compareIds.length}</strong>
+                Selected to compare: <strong className="text-[#F1EEE8] font-mono tabular-nums">{compareIds.length}</strong>
               </span>
             </span>
+
+            {selectedFragrances.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic('select');
+                  onToggleCompare(f.id);
+                }}
+                className="tactile-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1B202B] border border-[#C89A48]/35 text-[11px] text-[#F1EEE8] hover:border-[#D96B70]/60"
+                title={`Remove ${f.name} from comparison`}
+              >
+                <span className="truncate max-w-[140px]">{f.name}</span>
+                <X className="w-3 h-3 text-[#9296A1]" />
+              </button>
+            ))}
+
             {compareIds.length > 0 && (
               <>
                 <button
@@ -218,10 +295,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                     triggerHaptic('select');
                     setShowSelectedOnly((prev) => !prev);
                   }}
-                  className={`tactile-press px-2.5 py-1 rounded border font-medium ${
+                  className={`tactile-press px-2.5 py-1 rounded-md border font-medium transition-colors ${
                     showSelectedOnly
-                      ? 'bg-[#0C0B0A] text-[#FAF7F2] border-[#0C0B0A]'
-                      : 'bg-[#FAF7F2] text-[#141210] border-[#D4C3AD]'
+                      ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48]'
+                      : 'bg-[#10141C] text-[#F1EEE8] border-white/[0.09] hover:border-white/[0.2]'
                   }`}
                 >
                   {showSelectedOnly ? 'Showing Selected Only' : 'Show Selected Only'}
@@ -233,126 +310,376 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                     onClearCompare();
                     setShowSelectedOnly(false);
                   }}
-                  className="tactile-press text-[#9F1239] hover:text-[#141210] hover:underline font-medium"
+                  className="tactile-press text-[#D96B70] hover:underline font-medium"
                 >
-                  Clear selection
+                  Clear all
                 </button>
               </>
             )}
           </div>
 
-          <span className="text-[#6B5F52] tabular-nums">
-            Showing {rows.length} of {fragrances.length} fragrances
+          <span className="text-[#9296A1] font-mono text-[11px] tabular-nums">
+            {rows.length} of {fragrances.length} bottles
           </span>
         </div>
       </div>
 
-      {/* Focused 2+ Side-by-Side Comparison Matrix when >= 2 selected */}
+      {/* Focused Comparison Section */}
       {selectedFragrances.length >= 2 && (
-        <section className="animate-atelier-reveal bg-[#FDFBF8] border border-[#D4C3AD] rounded-xl p-6 space-y-4 shadow-[0_10px_30px_-14px_rgba(20,18,16,0.12)]">
-          <div className="flex items-center justify-between border-b border-[#E4D8C7] pb-3">
+        <section className="animate-atelier-reveal bg-[#151922] border border-white/[0.09] rounded-xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.09] pb-4">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#9F1239]">Focused Comparison</p>
-              <h2 className="font-serif text-2xl font-semibold text-[#141210]">
-                Comparing {selectedFragrances.length} Selected Fragrances
+              <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#C89A48]">
+                Focused Comparison
+              </p>
+              <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+                Comparing {selectedFragrances.length} Selected Bottles
               </h2>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('subtle');
+                setShowRetailerBreakdown((prev) => !prev);
+              }}
+              className="no-print tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] hover:border-[#C89A48]/40"
+            >
+              <span>{showRetailerBreakdown ? 'Hide Store Breakdowns' : 'Expand Store Breakdowns'}</span>
+              {showRetailerBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {selectedFragrances.map((f) => {
-              const theme = getOlfactoryTheme(f);
-              return (
-                <div key={f.id} className="atelier-card-surface border border-[#E4D8C7] rounded-lg overflow-hidden space-y-3 transition-shadow">
-                  <div className="h-[3px] w-full" style={{ backgroundColor: theme.barHex }} />
-                  <div className="px-4 pb-4 space-y-3">
-                    <div>
-                      <p className={`text-[11px] uppercase tracking-[0.14em] font-semibold ${theme.accentText}`}>{f.brand}</p>
-                      <h3 className="font-serif text-xl font-semibold text-[#141210]">{f.name}</h3>
-                      <p className="text-[11px] text-[#6B5F52]">{f.category} · {f.bottleSize}</p>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs pt-2 border-t border-[#E4D8C7] text-[#3E3730]">
-                      <p>
-                        <strong className="text-[#141210]">Best Price:</strong>{' '}
-                        <span className="font-mono font-semibold tabular-nums text-[#141210]">{formatInr(f.pricing.sellingPriceInr)}</span>{' '}
-                        <span className="text-[#0F766E] font-medium">({f.pricing.retailerName})</span>
-                      </p>
-                      {f.pricing.retailerQuotes && f.pricing.retailerQuotes.length > 0 && (
-                        <div className="pt-1 pb-1 space-y-0.5 text-[11px] text-[#5A5046]">
-                          {f.pricing.retailerQuotes.map((q) => (
-                            <div key={q.retailerId} className="flex items-center justify-between gap-2">
-                              <span>{q.retailerName.replace(' India', '')}</span>
-                              <span className="font-mono tabular-nums">
-                                {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
-                                {q.stockStatus === 'sold_out' && (
-                                  <span className="font-sans text-[#9F1239] font-medium ml-1.5">Sold Out</span>
-                                )}
-                                {q.stockStatus === 'unavailable' && (
-                                  <span className="font-sans text-[#8D8174] ml-1.5">Unavailable</span>
-                                )}
-                              </span>
-                            </div>
-                          ))}
+          {/* Desktop/Tablet Transposed Sticky Matrix */}
+          <div className="hidden md:block overflow-x-auto rounded-lg border border-white/[0.09]">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#10141C] border-b border-white/[0.09]">
+                  <th className="sticky left-0 z-10 bg-[#10141C] py-4 px-4 w-44 min-w-[176px] text-[11px] uppercase tracking-[0.16em] font-semibold text-[#9296A1] border-r border-white/[0.09]">
+                    Attribute
+                  </th>
+                  {selectedFragrances.map((f) => {
+                    const theme = getOlfactoryTheme(f);
+                    return (
+                      <th
+                        key={f.id}
+                        className="py-4 px-4 min-w-[210px] align-top border-r last:border-r-0 border-white/[0.06]"
+                      >
+                        <div className="flex items-start gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic('tap');
+                              onSelectFragrance(f);
+                            }}
+                            className="w-12 h-14 rounded-md overflow-hidden shrink-0 border border-white/[0.09] bg-[#10141C]"
+                          >
+                            {f.imageUrl ? (
+                              <BottleImage src={f.imageUrl} alt={f.name} paddingClassName="p-1.5" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-[10px] text-[#9296A1] font-serif">
+                                {f.brand.slice(0, 3)}
+                              </div>
+                            )}
+                          </button>
+                          <div className="min-w-0 flex-1">
+                            <p className={`text-[10px] uppercase tracking-[0.14em] font-semibold ${theme.accentText} truncate`}>
+                              {f.brand}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic('tap');
+                                onSelectFragrance(f);
+                              }}
+                              className="font-serif text-base font-semibold text-[#F1EEE8] hover:text-[#C89A48] text-left leading-snug transition-colors"
+                            >
+                              {f.name}
+                            </button>
+                            <p className="text-[11px] text-[#9296A1] mt-0.5 font-normal">
+                              {f.concentration} · {f.bottleSize}
+                            </p>
+                          </div>
                         </div>
-                      )}
-                      <p><strong className="text-[#B45309]">Top:</strong> {f.notes.top.join(', ') || 'Unavailable'}</p>
-                      <p><strong className="text-[#9F1239]">Heart:</strong> {f.notes.heart.join(', ') || 'Unavailable'}</p>
-                      <p><strong className="text-[#854D0E]">Base:</strong> {f.notes.base.join(', ') || 'Unavailable'}</p>
-                      <p><strong className="text-[#141210]">Seasons:</strong> {getBestSeasonsList(f).join(', ')}</p>
-                      <p>
-                        <strong className="text-[#141210]">My Rating:</strong>{' '}
-                        <span className="font-mono tabular-nums text-[#B45309] font-semibold">
-                          {f.review.personalRating !== null ? `${f.review.personalRating.toFixed(1)} / 10` : 'Unrated'}
-                        </span>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-white/[0.07] text-xs">
+                {/* Best Indian Price */}
+                <tr className="bg-[#151922]">
+                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-[#9296A1] border-r border-white/[0.09] align-top">
+                    Indian Retail Price
+                  </th>
+                  {selectedFragrances.map((f) => {
+                    const trust = getPriceTrustMeta(f.pricing);
+                    const quotes = cleanQuotes(f);
+                    return (
+                      <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06]">
+                        <p className="font-mono text-sm font-semibold tabular-nums text-[#F1EEE8]">
+                          {formatInr(f.pricing.sellingPriceInr)}
+                        </p>
+                        <p className={`text-[11px] font-medium mt-0.5 ${trust.toneClass}`}>
+                          {trust.label}
+                          {f.pricing.sellingPriceInr !== null ? ` · ${f.pricing.retailerName}` : ''}
+                        </p>
+                        {showRetailerBreakdown && quotes.length > 0 && (
+                          <div className="mt-2.5 pt-2 border-t border-white/[0.08] space-y-1 text-[11px] text-[#9296A1]">
+                            {quotes.map((q) => (
+                              <div key={`${q.retailerId}-${q.retailerName}`} className="flex items-center justify-between gap-2">
+                                <span className="truncate">{q.retailerName.replace(' India', '')}</span>
+                                <span className="font-mono tabular-nums text-[#F1EEE8]">
+                                  {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
+                                  {q.stockStatus === 'sold_out' && (
+                                    <span className="font-sans text-[#D96B70] ml-1">Sold Out</span>
+                                  )}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+
+                {/* Family & Status */}
+                <tr className="bg-[#10141C]/50">
+                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-[#9296A1] border-r border-white/[0.09] align-top">
+                    Family &amp; Shelf
+                  </th>
+                  {selectedFragrances.map((f) => (
+                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06]">
+                      <p className="text-[#F1EEE8] font-medium">{f.category}</p>
+                      <p className="text-[11px] text-[#9296A1] mt-0.5">
+                        Status: {getCollectionStatusLabel(f.collectionStatus)}
                       </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Top Notes */}
+                <tr className="bg-[#151922]">
+                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-[#C89A48] border-r border-white/[0.09] align-top">
+                    Top Notes
+                  </th>
+                  {selectedFragrances.map((f) => (
+                    <td key={f.id} className="py-3.5 px-4 text-[#F1EEE8]/90 leading-relaxed align-top border-r last:border-r-0 border-white/[0.06]">
+                      {f.notes.top.join(', ') || 'Unavailable'}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Heart Notes */}
+                <tr className="bg-[#10141C]/50">
+                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-[#83B9AE] border-r border-white/[0.09] align-top">
+                    Heart Notes
+                  </th>
+                  {selectedFragrances.map((f) => (
+                    <td key={f.id} className="py-3.5 px-4 text-[#F1EEE8]/90 leading-relaxed align-top border-r last:border-r-0 border-white/[0.06]">
+                      {f.notes.heart.join(', ') || 'Unavailable'}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Base Notes */}
+                <tr className="bg-[#151922]">
+                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-[#C89A48] border-r border-white/[0.09] align-top">
+                    Base Notes
+                  </th>
+                  {selectedFragrances.map((f) => (
+                    <td key={f.id} className="py-3.5 px-4 text-[#F1EEE8]/90 leading-relaxed align-top border-r last:border-r-0 border-white/[0.06]">
+                      {f.notes.base.join(', ') || 'Unavailable'}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Seasons & Occasions */}
+                <tr className="bg-[#10141C]/50">
+                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-[#9296A1] border-r border-white/[0.09] align-top">
+                    Seasons &amp; Setting
+                  </th>
+                  {selectedFragrances.map((f) => (
+                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06] space-y-1">
+                      <p className="text-[#F1EEE8] font-medium">
+                        {getBestSeasonsList(f).join(', ') || 'Unrated'}
+                      </p>
+                      <p className="text-[11px] text-[#9296A1]">
+                        {f.occasions.join(', ') || 'Occasions not specified'}
+                      </p>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Personal Experience */}
+                <tr className="bg-[#151922]">
+                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-[#9296A1] border-r border-white/[0.09] align-top">
+                    My Rating &amp; Wear
+                  </th>
+                  {selectedFragrances.map((f) => (
+                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06] space-y-1">
+                      <p className="font-mono text-sm font-semibold tabular-nums text-[#C89A48]">
+                        {f.review.personalRating !== null ? `${f.review.personalRating.toFixed(1)} / 10` : 'Unrated'}
+                      </p>
+                      {(f.review.longevity || f.review.projection) && (
+                        <p className="text-[11px] text-[#9296A1]">
+                          {[f.review.longevity, f.review.projection ? `${f.review.projection} proj.` : '']
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
           </div>
         </section>
       )}
 
-      {/* Main Comparison Table */}
-      <div className="bg-[#FDFBF8] border border-[#D4C3AD] rounded-xl overflow-hidden shadow-[0_8px_28px_-14px_rgba(20,18,16,0.12)]">
+      {/* Dedicated Mobile Head-to-Head Comparison (< 768px) */}
+      {fragrances.length >= 2 && mobileBottleA && mobileBottleB && (
+        <section className="md:hidden no-print bg-[#151922] border border-white/[0.09] rounded-xl p-4 space-y-4">
+          <div>
+            <p className="text-xs font-medium text-[#C89A48]">
+              Head-to-Head Comparison
+            </p>
+            <h2 className="font-serif text-xl font-semibold text-[#F1EEE8] mt-0.5">
+              Compare Two Bottles
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label htmlFor="mobile-compare-a" className="block text-[10px] uppercase tracking-wider text-[#9296A1] mb-1">
+                Bottle A
+              </label>
+              <select
+                id="mobile-compare-a"
+                value={mobileBottleA.id}
+                onChange={(e) => setMobilePairIds([e.target.value, mobileBottleB.id])}
+                className="w-full px-2.5 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
+              >
+                {fragrances.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="mobile-compare-b" className="block text-[10px] uppercase tracking-wider text-[#9296A1] mb-1">
+                Bottle B
+              </label>
+              <select
+                id="mobile-compare-b"
+                value={mobileBottleB.id}
+                onChange={(e) => setMobilePairIds([mobileBottleA.id, e.target.value])}
+                className="w-full px-2.5 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
+              >
+                {fragrances.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="divide-y divide-white/[0.08] border-t border-white/[0.08] text-xs">
+            {[
+              {
+                label: 'House & Family',
+                a: `${mobileBottleA.brand} · ${mobileBottleA.category}`,
+                b: `${mobileBottleB.brand} · ${mobileBottleB.category}`,
+              },
+              {
+                label: 'Indian Retail Price',
+                a: `${formatInr(mobileBottleA.pricing.sellingPriceInr)} (${getPriceTrustMeta(mobileBottleA.pricing).label})`,
+                b: `${formatInr(mobileBottleB.pricing.sellingPriceInr)} (${getPriceTrustMeta(mobileBottleB.pricing).label})`,
+                mono: true,
+              },
+              {
+                label: 'Top Notes',
+                a: mobileBottleA.notes.top.join(', ') || 'Unavailable',
+                b: mobileBottleB.notes.top.join(', ') || 'Unavailable',
+              },
+              {
+                label: 'Heart Notes',
+                a: mobileBottleA.notes.heart.join(', ') || 'Unavailable',
+                b: mobileBottleB.notes.heart.join(', ') || 'Unavailable',
+              },
+              {
+                label: 'Base Notes',
+                a: mobileBottleA.notes.base.join(', ') || 'Unavailable',
+                b: mobileBottleB.notes.base.join(', ') || 'Unavailable',
+              },
+              {
+                label: 'Best Seasons',
+                a: getBestSeasonsList(mobileBottleA).join(', ') || 'Unrated',
+                b: getBestSeasonsList(mobileBottleB).join(', ') || 'Unrated',
+              },
+              {
+                label: 'My Rating',
+                a: mobileBottleA.review.personalRating !== null ? `${mobileBottleA.review.personalRating.toFixed(1)} / 10` : 'Unrated',
+                b: mobileBottleB.review.personalRating !== null ? `${mobileBottleB.review.personalRating.toFixed(1)} / 10` : 'Unrated',
+                mono: true,
+              },
+            ].map((row) => (
+              <div key={row.label} className="py-3 space-y-1.5">
+                <p className="text-[11px] font-medium text-[#C89A48]">
+                  {row.label}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <p className={`${row.mono ? 'font-mono tabular-nums' : ''} text-[#F1EEE8] leading-relaxed`}>
+                    {row.a}
+                  </p>
+                  <p className={`${row.mono ? 'font-mono tabular-nums' : ''} text-[#F1EEE8] leading-relaxed border-l border-white/[0.08] pl-3`}>
+                    {row.b}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Desktop Archive Matrix (Fit-to-width without clipping) */}
+      <div className="hidden md:block bg-[#151922] border border-white/[0.09] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium">
-                <th className="no-print py-3.5 px-3 w-10 text-center">Compare</th>
-                <th className="py-3.5 px-4">
+              <tr className="bg-[#10141C] border-b border-white/[0.09] text-[#9296A1] text-[11px] uppercase tracking-[0.12em] font-semibold">
+                <th className="no-print py-3.5 px-3 w-12 text-center">Select</th>
+                <th className="py-3.5 px-4 min-w-[200px]">
                   <button
                     type="button"
                     onClick={() => handleSort('name')}
-                    className="inline-flex items-center gap-1 hover:text-[#E5A93C] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 hover:text-[#C89A48] whitespace-nowrap"
                   >
                     <span>Fragrance</span>
                     <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3.5 px-4 min-w-[160px] text-[#E5A93C]">Top Notes</th>
-                <th className="py-3.5 px-4 min-w-[160px] text-[#FB7185]">Heart Notes</th>
-                <th className="py-3.5 px-4 min-w-[160px] text-[#F59E0B]">Base Notes</th>
-                <th className="py-3.5 px-4 min-w-[140px]">Best Seasons</th>
-                <th className="py-3.5 px-4 min-w-[160px]">Best Occasions</th>
-                <th className="py-3.5 px-4 whitespace-nowrap">
+                <th className="py-3.5 px-4 min-w-[230px]">Olfactory Pyramid</th>
+                <th className="py-3.5 px-4 min-w-[160px]">Seasons &amp; Occasions</th>
+                <th className="py-3.5 px-4 min-w-[180px]">
                   <button
                     type="button"
                     onClick={() => handleSort('price')}
-                    className="inline-flex items-center gap-1 hover:text-[#E5A93C] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 hover:text-[#C89A48] whitespace-nowrap"
                   >
-                    <span>Price (INR)</span>
+                    <span>Indian Price</span>
                     <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3.5 px-4 whitespace-nowrap">Availability</th>
                 <th className="py-3.5 px-4 whitespace-nowrap text-right">
                   <button
                     type="button"
                     onClick={() => handleSort('rating')}
-                    className="inline-flex items-center gap-1 hover:text-[#E5A93C] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 hover:text-[#C89A48] whitespace-nowrap"
                   >
                     <span>My Rating</span>
                     <ArrowUpDown className="w-3 h-3" />
@@ -360,12 +687,18 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4D8C7] text-xs">
+            <tbody className="divide-y divide-white/[0.07] text-xs">
               {rows.map((f) => {
                 const isChecked = compareIds.includes(f.id);
                 const theme = getOlfactoryTheme(f);
+                const trust = getPriceTrustMeta(f.pricing);
                 return (
-                  <tr key={f.id} className="hover:bg-[#F3ECE1]/60 transition-colors align-top">
+                  <tr
+                    key={f.id}
+                    className={`transition-colors align-top ${
+                      isChecked ? 'bg-[#1B202B]/80' : 'hover:bg-[#1B202B]/40'
+                    }`}
+                  >
                     <td className="no-print py-4 px-3 text-center">
                       <input
                         type="checkbox"
@@ -375,7 +708,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                           onToggleCompare(f.id);
                         }}
                         aria-label={`Select ${f.name} for comparison`}
-                        className="w-4 h-4 accent-[#B45309] cursor-pointer"
+                        className="w-4 h-4 accent-[#C89A48] cursor-pointer"
                       />
                     </td>
                     <td className="py-4 px-4">
@@ -387,98 +720,56 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                         }}
                         className="tactile-press text-left group"
                       >
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span
-                            className="inline-block w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: theme.barHex }}
-                          />
+                        <div className="mb-0.5">
                           <span className={`text-[10px] uppercase tracking-[0.14em] font-semibold ${theme.accentText}`}>
-                            {theme.label}
+                            {f.brand}
                           </span>
                         </div>
-                        <p className="font-serif text-base font-semibold text-[#141210] group-hover:text-[#B45309] transition-colors">
+                        <p className="font-serif text-base font-semibold text-[#F1EEE8] group-hover:text-[#C89A48] transition-colors">
                           {f.name}
                         </p>
-                        <p className="text-[11px] text-[#6B5F52] mt-0.5">
-                          {f.brand} · {f.category}
+                        <p className="text-[11px] text-[#9296A1] mt-0.5">
+                          {f.category} · {f.bottleSize}
                         </p>
                       </button>
                     </td>
-                    <td className="py-4 px-4 text-[#4B4138] leading-relaxed">
-                      {f.notes.top.length > 0 ? f.notes.top.join(', ') : 'Unavailable'}
-                    </td>
-                    <td className="py-4 px-4 text-[#4B4138] leading-relaxed">
-                      {f.notes.heart.length > 0 ? f.notes.heart.join(', ') : 'Unavailable'}
-                    </td>
-                    <td className="py-4 px-4 text-[#4B4138] leading-relaxed">
-                      {f.notes.base.length > 0 ? f.notes.base.join(', ') : 'Unavailable'}
-                    </td>
-                    <td className="py-4 px-4 text-[#141210] font-medium leading-relaxed">
-                      {getBestSeasonsList(f).join(', ') || 'Unrated'}
-                    </td>
-                    <td className="py-4 px-4 text-[#4B4138] leading-relaxed">
-                      {f.occasions.length > 0 ? f.occasions.join(', ') : 'Unavailable'}
-                    </td>
-                    <td className="py-4 px-4 min-w-[220px]">
-                      <div className="flex items-baseline gap-2">
-                        <p className="font-mono text-sm font-semibold text-[#141210] tabular-nums">
-                          {formatInr(f.pricing.sellingPriceInr)}
-                        </p>
-                        {f.pricing.stockStatus === 'in_stock' && (
-                          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#0F766E]">
-                            Best Price
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-[#141210] font-medium mt-0.5">
-                        {f.pricing.retailerName} · {f.pricing.bottleSize || f.bottleSize}
+                    <td className="py-4 px-4 text-[#9296A1] leading-relaxed space-y-1">
+                      <p>
+                        <span className="text-[#C89A48] font-medium">Top:</span>{' '}
+                        <span className="text-[#F1EEE8]/90">{f.notes.top.join(', ') || 'Unavailable'}</span>
                       </p>
-                      {f.pricing.retailerQuotes && f.pricing.retailerQuotes.length > 0 && (
-                        <div className="mt-2 pt-2 border-t border-[#E4D8C7] space-y-1 text-[11px] text-[#5A5046]">
-                          {f.pricing.retailerQuotes.map((q) => (
-                            <div key={q.retailerId} className="flex items-center justify-between gap-2">
-                              <span className="truncate">{q.retailerName.replace(' India', '')}</span>
-                              <span className="font-mono tabular-nums whitespace-nowrap">
-                                {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
-                                {q.stockStatus === 'sold_out' && (
-                                  <span className="font-sans text-[#9F1239] font-medium ml-1.5">Sold Out</span>
-                                )}
-                                {q.stockStatus === 'unavailable' && (
-                                  <span className="font-sans text-[#8D8174] ml-1.5">Unavailable</span>
-                                )}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <p>
+                        <span className="text-[#83B9AE] font-medium">Heart:</span>{' '}
+                        <span className="text-[#F1EEE8]/90">{f.notes.heart.join(', ') || 'Unavailable'}</span>
+                      </p>
+                      <p>
+                        <span className="text-[#C89A48] font-medium">Base:</span>{' '}
+                        <span className="text-[#F1EEE8]/90">{f.notes.base.join(', ') || 'Unavailable'}</span>
+                      </p>
                     </td>
-                    <td className="py-4 px-4 whitespace-nowrap text-[#141210]">
-                      <span
-                        className={
-                          f.pricing.stockStatus === 'sold_out'
-                            ? 'text-[#9F1239] font-medium'
-                            : f.pricing.stockStatus === 'in_stock'
-                              ? 'text-[#0F766E] font-medium'
-                              : 'text-[#6B5F52]'
-                        }
-                      >
+                    <td className="py-4 px-4 leading-relaxed space-y-1">
+                      <p className="text-[#F1EEE8] font-medium">
+                        {getBestSeasonsList(f).join(', ') || 'Unrated'}
+                      </p>
+                      <p className="text-[11px] text-[#9296A1]">
+                        {f.occasions.join(', ') || 'No occasions listed'}
+                      </p>
+                    </td>
+                    <td className="py-4 px-4">
+                      <p className="font-mono text-sm font-semibold text-[#F1EEE8] tabular-nums">
+                        {formatInr(f.pricing.sellingPriceInr)}
+                      </p>
+                      <p className={`text-[11px] font-medium mt-0.5 ${trust.toneClass}`}>
+                        {trust.label}
+                      </p>
+                      <p className="text-[11px] text-[#9296A1] mt-0.5">
+                        {f.pricing.sellingPriceInr !== null ? `${f.pricing.retailerName} · ` : ''}
                         {getStockLabel(f.pricing.stockStatus)}
-                      </span>
-                      {f.pricing.retailerQuotes && f.pricing.retailerQuotes.some((q) => q.stockStatus === 'sold_out') && (
-                        <p className="text-[11px] text-[#9F1239] mt-0.5 whitespace-normal max-w-[140px]">
-                          Sold out on{' '}
-                          {f.pricing.retailerQuotes
-                            .filter((q) => q.stockStatus === 'sold_out')
-                            .map((q) => q.retailerName.replace(' India', ''))
-                            .join(', ')}
-                        </p>
-                      )}
-                      <p className="text-[11px] text-[#6B5F52] tabular-nums mt-0.5">
-                        {f.pricing.lastChecked}
+                        {f.pricing.lastChecked ? ` · ${f.pricing.lastChecked}` : ''}
                       </p>
                     </td>
                     <td className="py-4 px-4 text-right whitespace-nowrap">
-                      <span className="font-mono text-sm font-semibold text-[#B45309] tabular-nums">
+                      <span className="font-mono text-sm font-semibold text-[#C89A48] tabular-nums">
                         {f.review.personalRating !== null ? `${f.review.personalRating.toFixed(1)} / 10` : '—'}
                       </span>
                     </td>
@@ -488,14 +779,92 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
 
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={10} className="py-12 px-4 text-center text-sm text-[#6B5F52]">
-                    No fragrances match your current comparison filters.
+                  <td colSpan={6} className="py-12 px-4 text-center text-sm text-[#9296A1]">
+                    {fragrances.length === 0
+                      ? 'Add at least two bottles to your collection to compare notes, seasons, and Indian pricing side by side.'
+                      : 'No fragrances match your current comparison filters.'}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Mobile Selectable Bottles List (< 768px) */}
+      <div className="md:hidden no-print space-y-3">
+        {rows.map((f) => {
+          const isChecked = compareIds.includes(f.id);
+          const trust = getPriceTrustMeta(f.pricing);
+          return (
+            <article
+              key={f.id}
+              className={`bg-[#151922] border rounded-xl p-4 space-y-3 ${
+                isChecked ? 'border-[#C89A48]/50' : 'border-white/[0.09]'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('tap');
+                    onSelectFragrance(f);
+                  }}
+                  className="text-left min-w-0 flex-1"
+                >
+                  <p className="text-[10px] uppercase tracking-[0.16em] font-semibold text-[#C89A48]">
+                    {f.brand}
+                  </p>
+                  <h3 className="font-serif text-lg font-semibold text-[#F1EEE8] truncate">
+                    {f.name}
+                  </h3>
+                  <p className="text-[11px] text-[#9296A1]">
+                    {f.category} · {f.bottleSize}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('select');
+                    onToggleCompare(f.id);
+                  }}
+                  className={`tactile-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border shrink-0 ${
+                    isChecked
+                      ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48]'
+                      : 'bg-[#10141C] text-[#F1EEE8] border-white/[0.09]'
+                  }`}
+                >
+                  {isChecked ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                  <span>{isChecked ? 'Selected' : 'Compare'}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-white/[0.08] text-xs">
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-[#9296A1]">Price</p>
+                  <p className="font-mono font-semibold text-[#F1EEE8] tabular-nums">
+                    {formatInr(f.pricing.sellingPriceInr)}
+                  </p>
+                  <p className={`text-[10px] ${trust.toneClass}`}>{trust.label}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] uppercase tracking-wider text-[#9296A1]">My Rating</p>
+                  <p className="font-mono font-semibold text-[#C89A48] tabular-nums">
+                    {f.review.personalRating !== null ? `${f.review.personalRating.toFixed(1)} / 10` : 'Unrated'}
+                  </p>
+                  <p className="text-[10px] text-[#9296A1]">{getBestSeasonsList(f).join(', ') || 'Unrated'}</p>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+
+        {rows.length === 0 && (
+          <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-8 text-center text-sm text-[#9296A1]">
+            No fragrances match your current comparison filters.
+          </div>
+        )}
       </div>
     </div>
   );

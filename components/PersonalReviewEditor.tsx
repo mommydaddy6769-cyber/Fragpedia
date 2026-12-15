@@ -4,9 +4,20 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, RotateCcw, Save } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Check,
+  Minus,
+  Plus,
+  RotateCcw,
+  Save,
+  Sparkles,
+} from 'lucide-react';
 import { PersonalReview, ProjectionLevel } from '../types';
 import { createEmptyReview } from '../src/data/initialFragrances';
+import { getJournalCompletion } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
 
 interface PersonalReviewEditorProps {
@@ -15,9 +26,55 @@ interface PersonalReviewEditorProps {
   brand: string;
   review: PersonalReview;
   onSaveReview: (fragranceId: string, updatedReview: PersonalReview) => void;
+  embedded?: boolean;
 }
 
-const PROJECTION_OPTIONS: ProjectionLevel[] = ['Weak', 'Moderate', 'Strong', 'Very strong'];
+type StageId = 1 | 2 | 3 | 4;
+
+const STAGES: Array<{ id: StageId; title: string; subtitle: string }> = [
+  { id: 1, title: 'First Impression', subtitle: 'Opening & mood' },
+  { id: 2, title: 'Performance', subtitle: 'Dry-down & sillage' },
+  { id: 3, title: 'Preferences', subtitle: 'Profile & climate' },
+  { id: 4, title: 'Final Verdict', subtitle: 'Score & decision' },
+];
+
+const OPENING_PROMPTS = [
+  'Bright citrus',
+  'Warm spice',
+  'Creamy vanilla',
+  'Crisp aquatic',
+  'Smoky woods',
+  'Floral & airy',
+];
+
+const PROJECTION_CHOICES: Array<{ value: Exclude<ProjectionLevel, ''>; label: string; hint: string }> = [
+  { value: 'Weak', label: 'Weak', hint: 'Close skin scent' },
+  { value: 'Moderate', label: 'Moderate', hint: 'Arm’s length aura' },
+  { value: 'Strong', label: 'Strong', hint: 'Clear scent trail' },
+  { value: 'Very strong', label: 'Very strong', hint: 'Room-filling projection' },
+];
+
+const LONGEVITY_PRESETS = ['2–4 hours', '4–6 hours', '6–8 hours', '8–10 hours', '10–12+ hours'];
+const WEATHER_CHIPS = ['Hot & Humid', 'Spring Breeze', 'Monsoon / Rain', 'Cool Winter Night', 'Indoor AC'];
+const OCCASION_CHIPS = ['Daily Office', 'Evening Date', 'Formal Event', 'Casual Weekend', 'Night Out'];
+
+const sweetnessLabel = (val: number | null) => {
+  if (val === null) return 'Not set';
+  if (val <= 2) return `${val}/10 · Bone Dry`;
+  if (val <= 4) return `${val}/10 · Lightly Sweet`;
+  if (val <= 6) return `${val}/10 · Balanced`;
+  if (val <= 8) return `${val}/10 · Rich & Sweet`;
+  return `${val}/10 · Decadent Gourmand`;
+};
+
+const freshnessLabel = (val: number | null) => {
+  if (val === null) return 'Not set';
+  if (val <= 2) return `${val}/10 · Deep & Dense`;
+  if (val <= 4) return `${val}/10 · Warm & Cozy`;
+  if (val <= 6) return `${val}/10 · Versatile`;
+  if (val <= 8) return `${val}/10 · Crisp & Airy`;
+  return `${val}/10 · Ultra-Fresh`;
+};
 
 export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
   fragranceId,
@@ -25,36 +82,68 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
   brand,
   review,
   onSaveReview,
+  embedded = false,
 }) => {
   const [draft, setDraft] = useState<PersonalReview>(review);
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [stage, setStage] = useState<StageId>(1);
+  const [saveState, setSaveState] = useState<'idle' | 'dirty' | 'saving' | 'saved'>('idle');
   const [confirmClear, setConfirmClear] = useState(false);
-  const debounceTimer = useRef<number | null>(null);
-  const isFirstMount = useRef(true);
 
+  const debounceTimer = useRef<number | null>(null);
+  const savedSnapshotRef = useRef<string>(JSON.stringify(review));
+  const latestDraftRef = useRef<PersonalReview>(draft);
+  latestDraftRef.current = draft;
+
+  const isDirty = JSON.stringify(draft) !== savedSnapshotRef.current;
+
+  // Reset editor cleanly when switching fragrances
   useEffect(() => {
+    if (debounceTimer.current) {
+      window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
     setDraft(review);
-    isFirstMount.current = true;
+    savedSnapshotRef.current = JSON.stringify(review);
     setSaveState('idle');
     setConfirmClear(false);
+    setStage(1);
   }, [fragranceId]);
 
+  // Sync incoming external updates only when user does not have unsaved local edits
   useEffect(() => {
-    if (isFirstMount.current) {
-      isFirstMount.current = false;
+    const incomingJson = JSON.stringify(review);
+    if (incomingJson === savedSnapshotRef.current) return;
+    if (JSON.stringify(latestDraftRef.current) === savedSnapshotRef.current) {
+      setDraft(review);
+      savedSnapshotRef.current = incomingJson;
+      setSaveState('idle');
+    }
+  }, [review]);
+
+  // Debounced auto-save strictly driven by dirty snapshot comparison
+  useEffect(() => {
+    const currentJson = JSON.stringify(draft);
+    if (currentJson === savedSnapshotRef.current) {
       return;
     }
-    setSaveState('saving');
+
+    setSaveState('dirty');
     if (debounceTimer.current) {
       window.clearTimeout(debounceTimer.current);
     }
+
     debounceTimer.current = window.setTimeout(() => {
+      setSaveState('saving');
+      savedSnapshotRef.current = currentJson;
       onSaveReview(fragranceId, draft);
       setSaveState('saved');
-    }, 900);
+    }, 1100);
 
     return () => {
-      if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
+      if (debounceTimer.current) {
+        window.clearTimeout(debounceTimer.current);
+        debounceTimer.current = null;
+      }
     };
   }, [draft, fragranceId]);
 
@@ -62,18 +151,31 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
     triggerHaptic('success');
     if (debounceTimer.current) {
       window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
     }
-    onSaveReview(fragranceId, draft);
+    const datedDraft: PersonalReview = {
+      ...draft,
+      reviewDate: draft.reviewDate || new Date().toISOString().slice(0, 10),
+    };
+    savedSnapshotRef.current = JSON.stringify(datedDraft);
+    setDraft(datedDraft);
+    onSaveReview(fragranceId, datedDraft);
     setSaveState('saved');
   };
 
-  const handleClear = () => {
+  const handleConfirmClear = () => {
     triggerHaptic('select');
+    if (debounceTimer.current) {
+      window.clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
     const blank = createEmptyReview();
+    savedSnapshotRef.current = JSON.stringify(blank);
     setDraft(blank);
     onSaveReview(fragranceId, blank);
     setConfirmClear(false);
     setSaveState('saved');
+    setStage(1);
   };
 
   const updateField = <K extends keyof PersonalReview>(key: K, value: PersonalReview[K]) => {
@@ -93,28 +195,56 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
     }));
   };
 
+  const appendImpressionTag = (tag: string) => {
+    triggerHaptic('subtle');
+    setDraft((prev) => {
+      const current = prev.firstSprayImpression.trim();
+      if (!current) return { ...prev, firstSprayImpression: tag };
+      if (current.toLowerCase().includes(tag.toLowerCase())) return prev;
+      return { ...prev, firstSprayImpression: `${current}, ${tag.toLowerCase()}` };
+    });
+  };
+
+  const completion = getJournalCompletion(draft);
+  const stageDoneFlags: Record<StageId, boolean> = {
+    1: completion.stage1Done,
+    2: completion.stage2Done,
+    3: completion.stage3Done,
+    4: completion.stage4Done,
+  };
+
   return (
     <section
       aria-label={`Personal Fragrance Journal for ${fragranceName}`}
-      className="bg-[#F3ECE1] border border-[#D4C3AD] rounded-xl p-6 sm:p-8 space-y-8 shadow-[0_8px_28px_-14px_rgba(20,18,16,0.1)]"
+      className={
+        embedded
+          ? 'space-y-6'
+          : 'bg-[#151922] border border-white/[0.09] rounded-xl p-5 sm:p-8 space-y-7'
+      }
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E4D8C7] pb-5">
+      {/* Journal Header + Honest Save State */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#9F1239]">Personal Fragrance Journal</p>
-          <h2 className="font-serif text-3xl font-semibold text-[#141210] mt-1">
+          <p className="text-xs font-medium text-[#C89A48] tabular-nums">
+            Personal Fragrance Journal · {completion.completedCount}/4 Stages Logged
+          </p>
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F1EEE8] mt-0.5">
             My Experience with {fragranceName}
           </h2>
-          <p className="text-xs text-[#5A5046] mt-1">
-            {brand} · Private tasting notes saved automatically to your journal.
+          <p className="text-xs text-[#9296A1] mt-1">
+            {brand} · Guided wear log saved privately to your archive.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
-          {saveState === 'saving' && (
-            <span className="text-xs text-[#B45309] font-medium">Saving changes...</span>
+          {saveState === 'dirty' && (
+            <span className="text-xs text-[#C89A48] font-medium">Unsaved changes</span>
           )}
-          {saveState === 'saved' && (
-            <span className="inline-flex items-center gap-1 text-xs text-[#0F766E] font-medium">
+          {saveState === 'saving' && (
+            <span className="text-xs text-[#83B9AE] font-medium">Saving...</span>
+          )}
+          {saveState === 'saved' && !isDirty && (
+            <span className="inline-flex items-center gap-1 text-xs text-[#64A995] font-medium">
               <Check className="w-3.5 h-3.5" />
               <span>Saved</span>
             </span>
@@ -127,20 +257,24 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 triggerHaptic('subtle');
                 setConfirmClear(true);
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 bg-[#FAF7F2] border border-[#D4C3AD] text-[#5A5046] text-xs font-medium rounded-lg hover:text-[#141210]"
+              className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 bg-[#10141C] border border-white/[0.09] text-[#9296A1] text-xs font-medium rounded-lg hover:text-[#D96B70] hover:border-[#D96B70]/40"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Entry</span>
+              <span>Reset</span>
             </button>
           ) : (
-            <div className="animate-atelier-reveal inline-flex items-center gap-2 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg px-2.5 py-1.5">
-              <span className="text-xs text-[#141210]">Clear fields?</span>
+            <div
+              role="alertdialog"
+              aria-label="Confirm reset journal entry"
+              className="animate-atelier-reveal inline-flex items-center gap-2.5 bg-[#1B202B] border border-[#D96B70]/50 rounded-lg px-3 py-1.5"
+            >
+              <span className="text-xs text-[#F1EEE8]">Clear this entry?</span>
               <button
                 type="button"
-                onClick={handleClear}
-                className="tactile-press text-xs font-semibold text-[#9F1239] hover:underline"
+                onClick={handleConfirmClear}
+                className="tactile-press text-xs font-semibold text-[#D96B70] hover:underline"
               >
-                Confirm
+                Confirm Reset
               </button>
               <button
                 type="button"
@@ -148,7 +282,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                   triggerHaptic('subtle');
                   setConfirmClear(false);
                 }}
-                className="tactile-press text-xs text-[#6B5F52] hover:underline"
+                className="tactile-press text-xs text-[#9296A1] hover:text-[#F1EEE8]"
               >
                 Cancel
               </button>
@@ -158,324 +292,574 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
           <button
             type="button"
             onClick={handleManualSave}
-            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#0C0B0A] text-[#FAF7F2] text-xs font-medium rounded-lg hover:bg-[#1E1A17] shadow-xs"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B]"
           >
-            <Save className="w-3.5 h-3.5 text-[#E5A93C]" />
+            <Save className="w-3.5 h-3.5" />
             <span>Save Journal Entry</span>
           </button>
         </div>
       </div>
 
-      {/* Narrative Impressions (1, 2, 3) */}
-      <div className="grid grid-cols-1 gap-6">
-        <div className="space-y-2">
-          <label htmlFor={`first-spray-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            1. First spray impression
-          </label>
-          <p className="text-xs text-[#5A5046]">
-            What did you smell immediately? Was it fresh, sweet, spicy, woody, citrusy, or resinous?
-          </p>
-          <textarea
-            id={`first-spray-${fragranceId}`}
-            rows={3}
-            value={draft.firstSprayImpression}
-            onChange={(e) => updateField('firstSprayImpression', e.target.value)}
-            placeholder="Describe the opening blast on skin or blotter..."
-            className="w-full p-4 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] leading-relaxed focus:outline-none focus:border-[#B45309]"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor={`dry-down-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            2. Dry-down experience (30–60 minutes)
-          </label>
-          <p className="text-xs text-[#5A5046]">
-            How did it evolve after settling on your skin? Did the character shift noticeably?
-          </p>
-          <textarea
-            id={`dry-down-${fragranceId}`}
-            rows={3}
-            value={draft.dryDownExperience}
-            onChange={(e) => updateField('dryDownExperience', e.target.value)}
-            placeholder="Note the heart and base transition after 30–60 minutes..."
-            className="w-full p-4 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] leading-relaxed focus:outline-none focus:border-[#B45309]"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor={`overall-feeling-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            3. Overall feeling &amp; personality
-          </label>
-          <p className="text-xs text-[#5A5046]">
-            How did this fragrance make you feel? What mood, aesthetic, or atmosphere does it carry?
-          </p>
-          <textarea
-            id={`overall-feeling-${fragranceId}`}
-            rows={3}
-            value={draft.overallFeeling}
-            onChange={(e) => updateField('overallFeeling', e.target.value)}
-            placeholder="Capture the emotional tone, confidence, or memory it evokes..."
-            className="w-full p-4 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] leading-relaxed focus:outline-none focus:border-[#B45309]"
-          />
-        </div>
-      </div>
-
-      {/* Quantitative & Performance Scales (4, 5, 6, 7) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-[#E4D8C7]">
-        {/* 4. Sweetness */}
-        <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-[#141210]">4. Sweetness level (1–10)</label>
-            <span className="font-mono text-sm font-semibold text-[#B45309] tabular-nums">
-              {draft.sweetnessLevel !== null ? `${draft.sweetnessLevel} / 10` : 'Unset'}
-            </span>
-          </div>
-          <div className="grid grid-cols-10 gap-1">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-              <button
-                key={num}
-                type="button"
-                onClick={() => {
-                  triggerHaptic('subtle');
-                  updateField('sweetnessLevel', draft.sweetnessLevel === num ? null : num);
-                }}
-                className={`tactile-press py-2 text-xs font-mono rounded ${
-                  draft.sweetnessLevel === num
-                    ? 'bg-[#B45309] text-[#FAF7F2]'
-                    : 'bg-[#F3ECE1] text-[#4B4138] hover:bg-[#E4D8C7]'
-                }`}
-              >
-                {num}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 5. Freshness */}
-        <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-[#141210]">5. Freshness level (1–10)</label>
-            <span className="font-mono text-sm font-semibold text-[#0F766E] tabular-nums">
-              {draft.freshnessLevel !== null ? `${draft.freshnessLevel} / 10` : 'Unset'}
-            </span>
-          </div>
-          <div className="grid grid-cols-10 gap-1">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-              <button
-                key={num}
-                type="button"
-                onClick={() => {
-                  triggerHaptic('subtle');
-                  updateField('freshnessLevel', draft.freshnessLevel === num ? null : num);
-                }}
-                className={`tactile-press py-2 text-xs font-mono rounded ${
-                  draft.freshnessLevel === num
-                    ? 'bg-[#0F766E] text-[#FAF7F2]'
-                    : 'bg-[#F3ECE1] text-[#4B4138] hover:bg-[#E4D8C7]'
-                }`}
-              >
-                {num}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 6. Projection */}
-        <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-4 space-y-3">
-          <label className="block text-sm font-medium text-[#141210]">6. Projection</label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {PROJECTION_OPTIONS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  triggerHaptic('select');
-                  updateField('projection', draft.projection === option ? '' : option);
-                }}
-                className={`tactile-press py-2 px-2 text-xs font-medium rounded-md border whitespace-nowrap ${
-                  draft.projection === option
-                    ? 'bg-[#0C0B0A] text-[#FAF7F2] border-[#0C0B0A]'
-                    : 'bg-[#F3ECE1] text-[#4B4138] border-transparent hover:border-[#D4C3AD]'
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 7. Longevity */}
-        <div className="bg-[#FAF7F2] border border-[#E4D8C7] rounded-lg p-4 space-y-2">
-          <label htmlFor={`longevity-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            7. Longevity (observed duration)
-          </label>
-          <input
-            id={`longevity-${fragranceId}`}
-            type="text"
-            value={draft.longevity}
-            onChange={(e) => updateField('longevity', e.target.value)}
-            placeholder="e.g. 7 hours on skin, 12+ hours on shirt"
-            className="w-full px-3.5 py-2.5 bg-[#F3ECE1]/60 border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#B45309]"
-          />
-        </div>
-      </div>
-
-      {/* Context Fields (8, 9) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <label htmlFor={`best-occasion-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            8. Best occasion according to me
-          </label>
-          <input
-            id={`best-occasion-${fragranceId}`}
-            type="text"
-            value={draft.bestOccasionForMe}
-            onChange={(e) => updateField('bestOccasionForMe', e.target.value)}
-            placeholder="e.g. Evening dinner, office AC, weekend coffee..."
-            className="w-full px-4 py-3 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#B45309]"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor={`best-weather-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            9. Weather in which I personally enjoyed it most
-          </label>
-          <input
-            id={`best-weather-${fragranceId}`}
-            type="text"
-            value={draft.bestWeatherForMe}
-            onChange={(e) => updateField('bestWeatherForMe', e.target.value)}
-            placeholder="e.g. Cool monsoon breeze, 18°C winter night, humid afternoon..."
-            className="w-full px-4 py-3 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#B45309]"
-          />
-        </div>
-      </div>
-
-      {/* 10. Final Thoughts */}
-      <div className="space-y-4 pt-4 border-t border-[#E4D8C7]">
-        <h3 className="font-serif text-2xl font-semibold text-[#141210]">10. Final thoughts</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label htmlFor={`liked-${fragranceId}`} className="block text-xs font-medium text-[#0F766E]">
-              What I liked
-            </label>
-            <textarea
-              id={`liked-${fragranceId}`}
-              rows={3}
-              value={draft.finalThoughts.liked}
-              onChange={(e) => updateFinalThought('liked', e.target.value)}
-              placeholder="Standout accords, bottle quality, value, or compliment factor..."
-              className="w-full p-3.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#0F766E]"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor={`disliked-${fragranceId}`} className="block text-xs font-medium text-[#9F1239]">
-              What I disliked
-            </label>
-            <textarea
-              id={`disliked-${fragranceId}`}
-              rows={3}
-              value={draft.finalThoughts.disliked}
-              onChange={(e) => updateFinalThought('disliked', e.target.value)}
-              placeholder="Any sharp synthetic edge, excessive sweetness, or weak projection..."
-              className="w-full p-3.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#9F1239]"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor={`purchase-${fragranceId}`} className="block text-xs font-medium text-[#141210]">
-              Would I purchase it?
-            </label>
-            <select
-              id={`purchase-${fragranceId}`}
-              value={draft.finalThoughts.wouldPurchase}
-              onChange={(e) => updateFinalThought('wouldPurchase', e.target.value as any)}
-              className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] focus:outline-none focus:border-[#B45309]"
-            >
-              <option value="">Select decision...</option>
-              <option value="Yes">Yes — full bottle worthy</option>
-              <option value="Decant First">Decant First</option>
-              <option value="Undecided">Undecided</option>
-              <option value="No">No — pass</option>
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor={`recommend-${fragranceId}`} className="block text-xs font-medium text-[#141210]">
-              Would I recommend it?
-            </label>
-            <select
-              id={`recommend-${fragranceId}`}
-              value={draft.finalThoughts.wouldRecommend}
-              onChange={(e) => updateFinalThought('wouldRecommend', e.target.value as any)}
-              className="w-full px-3.5 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] focus:outline-none focus:border-[#B45309]"
-            >
-              <option value="">Select recommendation...</option>
-              <option value="Yes">Yes — broadly recommend</option>
-              <option value="Situational">Situational — only for specific taste/weather</option>
-              <option value="Undecided">Undecided</option>
-              <option value="No">No</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* 11. Rating, 12. Review Date & Additional Personal Notes */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-4 border-t border-[#E4D8C7]">
-        <div className="md:col-span-4 space-y-2">
-          <label htmlFor={`rating-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            11. My personal rating (0–10)
-          </label>
-          <div className="flex items-center gap-3">
-            <input
-              id={`rating-${fragranceId}`}
-              type="number"
-              min={0}
-              max={10}
-              step={0.5}
-              value={draft.personalRating === null ? '' : draft.personalRating}
-              onChange={(e) => {
-                const raw = e.target.value;
-                if (raw === '') {
-                  updateField('personalRating', null);
-                } else {
-                  const num = Math.max(0, Math.min(10, Number(raw)));
-                  updateField('personalRating', Number.isFinite(num) ? num : null);
-                }
+      {/* 4-Stage Guided Stepper */}
+      <nav aria-label="Journal writing stages" className="grid grid-cols-2 lg:grid-cols-4 border-b border-white/[0.09] gap-2 sm:gap-4">
+        {STAGES.map((s) => {
+          const isCurrent = stage === s.id;
+          const isDone = stageDoneFlags[s.id];
+          return (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => {
+                triggerHaptic('subtle');
+                setStage(s.id);
               }}
-              placeholder="e.g. 8.5"
-              className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg font-mono text-base font-semibold text-[#B45309] tabular-nums focus:outline-none focus:border-[#B45309]"
+              aria-current={isCurrent ? 'step' : undefined}
+              className={`tactile-press relative pb-3.5 pt-1 text-left transition-colors ${
+                isCurrent ? 'text-[#F1EEE8]' : 'text-[#9296A1] hover:text-[#F1EEE8]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`font-mono text-[11px] font-semibold tracking-wider ${
+                    isCurrent ? 'text-[#C89A48]' : isDone ? 'text-[#64A995]' : 'text-[#9296A1]'
+                  }`}
+                >
+                  0{s.id}
+                </span>
+                {isDone && (
+                  <Check className="w-3.5 h-3.5 text-[#64A995] shrink-0" aria-label="Stage completed" />
+                )}
+              </div>
+              <p className="text-sm font-semibold text-[#F1EEE8] mt-1">{s.title}</p>
+              <p className="text-[11px] text-[#9296A1] mt-0.5 truncate">{s.subtitle}</p>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#C89A48] transition-transform duration-150 origin-left ${
+                  isCurrent ? 'scale-x-100' : 'scale-x-0'
+                }`}
+              />
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Stage 1: First Impression */}
+      {stage === 1 && (
+        <div className="animate-atelier-reveal space-y-6">
+          <div className="space-y-2.5">
+            <label htmlFor={`first-spray-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              First spray &amp; opening experience
+            </label>
+            <p className="text-xs text-[#9296A1]">
+              Capture what hits in the first 5–10 minutes on skin or tester strip.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-0.5">
+              {OPENING_PROMPTS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => appendImpressionTag(tag)}
+                  className="tactile-press px-2.5 py-1 rounded-md bg-[#1B202B] border border-white/[0.08] text-[11px] text-[#9296A1] hover:text-[#C89A48] hover:border-[#C89A48]/40"
+                >
+                  + {tag}
+                </button>
+              ))}
+            </div>
+            <textarea
+              id={`first-spray-${fragranceId}`}
+              rows={3}
+              value={draft.firstSprayImpression}
+              onChange={(e) => updateField('firstSprayImpression', e.target.value)}
+              placeholder="e.g. Crisp bergamot and spicy cardamom burst out cleanly before warming up..."
+              className="w-full p-4 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 leading-relaxed focus:outline-none focus:border-[#C89A48]"
             />
-            <span className="font-mono text-sm text-[#5A5046] shrink-0">/ 10</span>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor={`overall-feeling-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              Mood, personality &amp; overall feeling
+            </label>
+            <p className="text-xs text-[#9296A1]">
+              What atmosphere, confidence, or personal impression does wearing it create?
+            </p>
+            <textarea
+              id={`overall-feeling-${fragranceId}`}
+              rows={3}
+              value={draft.overallFeeling}
+              onChange={(e) => updateField('overallFeeling', e.target.value)}
+              placeholder="e.g. Effortlessly composed, clean, approachable yet polished..."
+              className="w-full p-4 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 leading-relaxed focus:outline-none focus:border-[#C89A48]"
+            />
           </div>
         </div>
+      )}
 
-        <div className="md:col-span-4 space-y-2">
-          <label htmlFor={`review-date-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            12. Date of review
-          </label>
-          <input
-            id={`review-date-${fragranceId}`}
-            type="date"
-            value={draft.reviewDate}
-            onChange={(e) => updateField('reviewDate', e.target.value)}
-            className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg font-mono text-sm text-[#141210] focus:outline-none focus:border-[#B45309]"
-          />
+      {/* Stage 2: Performance */}
+      {stage === 2 && (
+        <div className="animate-atelier-reveal space-y-6">
+          <div className="space-y-2">
+            <label htmlFor={`dry-down-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              Dry-down evolution (30–60+ minutes)
+            </label>
+            <p className="text-xs text-[#9296A1]">
+              How did the heart and base settle on your skin over time?
+            </p>
+            <textarea
+              id={`dry-down-${fragranceId}`}
+              rows={3}
+              value={draft.dryDownExperience}
+              onChange={(e) => updateField('dryDownExperience', e.target.value)}
+              placeholder="e.g. Bright citrus softens into smoked tea and smooth ambroxan after 45 minutes..."
+              className="w-full p-4 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 leading-relaxed focus:outline-none focus:border-[#C89A48]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-[#F1EEE8]">Projection &amp; Sillage</span>
+                <span className="text-xs font-medium text-[#C89A48]">
+                  {draft.projection || 'Unset'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {PROJECTION_CHOICES.map((opt) => {
+                  const active = draft.projection === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('select');
+                        updateField('projection', active ? '' : opt.value);
+                      }}
+                      className={`tactile-press p-2.5 rounded-lg border text-left transition-colors ${
+                        active
+                          ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48]'
+                          : 'bg-[#151922] text-[#F1EEE8] border-white/[0.08] hover:border-white/25'
+                      }`}
+                    >
+                      <p className="text-xs font-semibold">{opt.label}</p>
+                      <p className={`text-[10px] mt-0.5 ${active ? 'text-[#0B0D12]/80' : 'text-[#9296A1]'}`}>
+                        {opt.hint}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-3">
+              <label htmlFor={`longevity-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+                Observed Longevity
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {LONGEVITY_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('subtle');
+                      updateField('longevity', preset);
+                    }}
+                    className={`tactile-press px-2.5 py-1 rounded-md border text-[11px] font-mono ${
+                      draft.longevity === preset
+                        ? 'bg-[#83B9AE] text-[#0B0D12] border-[#83B9AE] font-semibold'
+                        : 'bg-[#151922] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+              <input
+                id={`longevity-${fragranceId}`}
+                type="text"
+                value={draft.longevity}
+                onChange={(e) => updateField('longevity', e.target.value)}
+                placeholder="Or enter exact observation (e.g. 7h on skin, 14h on shirt)"
+                className="w-full px-3.5 py-2.5 bg-[#151922] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+              />
+            </div>
+          </div>
         </div>
+      )}
 
-        <div className="md:col-span-4 space-y-2">
-          <label htmlFor={`personal-notes-${fragranceId}`} className="block text-sm font-medium text-[#141210]">
-            Additional personal notes
-          </label>
-          <input
-            id={`personal-notes-${fragranceId}`}
-            type="text"
-            value={draft.personalNotes}
-            onChange={(e) => updateField('personalNotes', e.target.value)}
-            placeholder="Batch code, maceration changes, layering ideas..."
-            className="w-full px-4 py-2.5 bg-[#FAF7F2] border border-[#D4C3AD] rounded-lg text-sm text-[#141210] placeholder-[#8D8174] focus:outline-none focus:border-[#B45309]"
-          />
+      {/* Stage 3: Personal Preferences */}
+      {stage === 3 && (
+        <div className="animate-atelier-reveal space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Sweetness Slider */}
+            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor={`sweetness-range-${fragranceId}`} className="text-sm font-medium text-[#F1EEE8]">
+                  Sweetness Balance
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-semibold text-[#C89A48] tabular-nums">
+                    {sweetnessLabel(draft.sweetnessLevel)}
+                  </span>
+                  {draft.sweetnessLevel !== null && (
+                    <button
+                      type="button"
+                      onClick={() => updateField('sweetnessLevel', null)}
+                      className="text-[11px] text-[#9296A1] hover:text-[#F1EEE8]"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+              <input
+                id={`sweetness-range-${fragranceId}`}
+                type="range"
+                min={1}
+                max={10}
+                step={1}
+                value={draft.sweetnessLevel ?? 5}
+                onChange={(e) => {
+                  triggerHaptic('subtle');
+                  updateField('sweetnessLevel', Number(e.target.value));
+                }}
+                className="w-full atelier-slider"
+              />
+              <div className="flex justify-between text-[11px] text-[#9296A1]">
+                <span>1 · Dry / Bone Crisp</span>
+                <span>5 · Balanced</span>
+                <span>10 · Syrupy Sweet</span>
+              </div>
+            </div>
+
+            {/* Freshness Slider */}
+            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor={`freshness-range-${fragranceId}`} className="text-sm font-medium text-[#F1EEE8]">
+                  Freshness &amp; Airiness
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-semibold text-[#83B9AE] tabular-nums">
+                    {freshnessLabel(draft.freshnessLevel)}
+                  </span>
+                  {draft.freshnessLevel !== null && (
+                    <button
+                      type="button"
+                      onClick={() => updateField('freshnessLevel', null)}
+                      className="text-[11px] text-[#9296A1] hover:text-[#F1EEE8]"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+              <input
+                id={`freshness-range-${fragranceId}`}
+                type="range"
+                min={1}
+                max={10}
+                step={1}
+                value={draft.freshnessLevel ?? 5}
+                onChange={(e) => {
+                  triggerHaptic('subtle');
+                  updateField('freshnessLevel', Number(e.target.value));
+                }}
+                className="w-full atelier-slider slider-teal"
+              />
+              <div className="flex justify-between text-[11px] text-[#9296A1]">
+                <span>1 · Dense / Resinous</span>
+                <span>5 · Versatile</span>
+                <span>10 · Ultra-Crisp</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2.5">
+              <label htmlFor={`best-weather-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+                Preferred weather for me
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {WEATHER_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('subtle');
+                      updateField('bestWeatherForMe', chip);
+                    }}
+                    className={`tactile-press px-2.5 py-1 rounded-md border text-[11px] ${
+                      draft.bestWeatherForMe === chip
+                        ? 'bg-[#83B9AE] text-[#0B0D12] border-[#83B9AE] font-semibold'
+                        : 'bg-[#10141C] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <input
+                id={`best-weather-${fragranceId}`}
+                type="text"
+                value={draft.bestWeatherForMe}
+                onChange={(e) => updateField('bestWeatherForMe', e.target.value)}
+                placeholder="e.g. Cool monsoon evening, 18°C winter night..."
+                className="w-full px-4 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <label htmlFor={`best-occasion-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+                Preferred occasion for me
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {OCCASION_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('subtle');
+                      updateField('bestOccasionForMe', chip);
+                    }}
+                    className={`tactile-press px-2.5 py-1 rounded-md border text-[11px] ${
+                      draft.bestOccasionForMe === chip
+                        ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48] font-semibold'
+                        : 'bg-[#10141C] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <input
+                id={`best-occasion-${fragranceId}`}
+                type="text"
+                value={draft.bestOccasionForMe}
+                onChange={(e) => updateField('bestOccasionForMe', e.target.value)}
+                placeholder="e.g. Smart casual dinner, office AC..."
+                className="w-full px-4 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Stage 4: Final Verdict */}
+      {stage === 4 && (
+        <div className="animate-atelier-reveal space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label htmlFor={`liked-${fragranceId}`} className="block text-xs font-semibold uppercase tracking-wider text-[#64A995]">
+                What I Liked
+              </label>
+              <textarea
+                id={`liked-${fragranceId}`}
+                rows={3}
+                value={draft.finalThoughts.liked}
+                onChange={(e) => updateFinalThought('liked', e.target.value)}
+                placeholder="Standout accords, bottle presentation, value, or compliment factor..."
+                className="w-full p-3.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#64A995]"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label htmlFor={`disliked-${fragranceId}`} className="block text-xs font-semibold uppercase tracking-wider text-[#D96B70]">
+                What I Disliked
+              </label>
+              <textarea
+                id={`disliked-${fragranceId}`}
+                rows={3}
+                value={draft.finalThoughts.disliked}
+                onChange={(e) => updateFinalThought('disliked', e.target.value)}
+                placeholder="Harsh opening, excessive sweetness, short longevity, or caveats..."
+                className="w-full p-3.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#D96B70]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-2.5">
+              <span className="block text-xs font-medium text-[#F1EEE8]">Would I purchase a full bottle?</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(['Yes', 'Decant First', 'Undecided', 'No'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('select');
+                      updateFinalThought('wouldPurchase', draft.finalThoughts.wouldPurchase === opt ? '' : opt);
+                    }}
+                    className={`tactile-press py-2 px-2 rounded-lg border text-xs font-medium ${
+                      draft.finalThoughts.wouldPurchase === opt
+                        ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48] font-semibold'
+                        : 'bg-[#151922] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-2.5">
+              <span className="block text-xs font-medium text-[#F1EEE8]">Would I recommend it?</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {(['Yes', 'Situational', 'Undecided', 'No'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('select');
+                      updateFinalThought('wouldRecommend', draft.finalThoughts.wouldRecommend === opt ? '' : opt);
+                    }}
+                    className={`tactile-press py-2 px-2 rounded-lg border text-xs font-medium ${
+                      draft.finalThoughts.wouldRecommend === opt
+                        ? 'bg-[#83B9AE] text-[#0B0D12] border-[#83B9AE] font-semibold'
+                        : 'bg-[#151922] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Personal Rating Control + Review Date + Batch Notes */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2">
+            <div className="md:col-span-5 bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <label htmlFor={`rating-slider-${fragranceId}`} className="text-sm font-medium text-[#F1EEE8]">
+                  Personal Score (0–10)
+                </label>
+                <span className="font-mono text-lg font-semibold text-[#C89A48] tabular-nums">
+                  {draft.personalRating !== null ? `${draft.personalRating.toFixed(1)} / 10` : 'Unrated'}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Decrease rating by 0.5"
+                  onClick={() => {
+                    triggerHaptic('subtle');
+                    const base = draft.personalRating ?? 7.5;
+                    updateField('personalRating', Math.max(0, Math.round((base - 0.5) * 2) / 2));
+                  }}
+                  className="tactile-press w-8 h-8 rounded-lg bg-[#151922] border border-white/[0.09] flex items-center justify-center text-[#F1EEE8] hover:border-[#C89A48]"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <input
+                  id={`rating-slider-${fragranceId}`}
+                  type="range"
+                  min={0}
+                  max={10}
+                  step={0.5}
+                  value={draft.personalRating ?? 7.5}
+                  onChange={(e) => updateField('personalRating', Number(e.target.value))}
+                  className="flex-1 atelier-slider"
+                />
+                <button
+                  type="button"
+                  aria-label="Increase rating by 0.5"
+                  onClick={() => {
+                    triggerHaptic('subtle');
+                    const base = draft.personalRating ?? 7.0;
+                    updateField('personalRating', Math.min(10, Math.round((base + 0.5) * 2) / 2));
+                  }}
+                  className="tactile-press w-8 h-8 rounded-lg bg-[#151922] border border-white/[0.09] flex items-center justify-center text-[#F1EEE8] hover:border-[#C89A48]"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              {draft.personalRating !== null && (
+                <button
+                  type="button"
+                  onClick={() => updateField('personalRating', null)}
+                  className="text-[11px] text-[#9296A1] hover:text-[#F1EEE8]"
+                >
+                  Clear rating
+                </button>
+              )}
+            </div>
+
+            <div className="md:col-span-3 space-y-2">
+              <label htmlFor={`review-date-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+                Review Date
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id={`review-date-${fragranceId}`}
+                  type="date"
+                  value={draft.reviewDate}
+                  onChange={(e) => updateField('reviewDate', e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg font-mono text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => updateField('reviewDate', new Date().toISOString().slice(0, 10))}
+                className="inline-flex items-center gap-1 text-[11px] text-[#83B9AE] hover:underline"
+              >
+                <Calendar className="w-3 h-3" />
+                <span>Set today</span>
+              </button>
+            </div>
+
+            <div className="md:col-span-4 space-y-2">
+              <label htmlFor={`personal-notes-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+                Batch / Layering Notes
+              </label>
+              <textarea
+                id={`personal-notes-${fragranceId}`}
+                rows={2}
+                value={draft.personalNotes}
+                onChange={(e) => updateField('personalNotes', e.target.value)}
+                placeholder="Batch code, maceration progress, layering pairings..."
+                className="w-full p-3 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Stage Footer Navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/[0.08]">
+        <button
+          type="button"
+          disabled={stage === 1}
+          onClick={() => {
+            triggerHaptic('subtle');
+            setStage((prev) => (prev > 1 ? ((prev - 1) as StageId) : 1));
+          }}
+          className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] rounded-lg hover:border-white/25 disabled:opacity-40 disabled:pointer-events-none"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Previous Stage</span>
+        </button>
+
+        <div className="flex items-center gap-2.5">
+          {stage < 4 ? (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('tap');
+                setStage((prev) => (prev < 4 ? ((prev + 1) as StageId) : 4));
+              }}
+              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2 bg-[#1B202B] border border-[#C89A48]/50 text-xs font-semibold text-[#C89A48] rounded-lg hover:bg-[#C89A48] hover:text-[#0B0D12]"
+            >
+              <span>Next: {STAGES[stage].title}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleManualSave}
+              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2 bg-[#64A995] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#77BAA6]"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Complete &amp; Save Verdict</span>
+            </button>
+          )}
         </div>
       </div>
     </section>

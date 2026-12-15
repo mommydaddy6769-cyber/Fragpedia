@@ -3,20 +3,18 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Droplets, Heart, Scale, Star } from 'lucide-react';
 import { CollectionStatus, FragranceEntry } from '../types';
 import {
   formatInr,
-  getBestSeasonsList,
   getCollectionStatusLabel,
   getOlfactoryTheme,
-  getSoldOutRetailers,
+  getPriceTrustMeta,
   getStatusAccentText,
-  getStockLabel,
-  isFragranceReviewed,
 } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
+import { BottleImage } from './BottleImage';
 
 interface FragranceCardProps {
   fragrance: FragranceEntry;
@@ -37,50 +35,73 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
   onToggleCompare,
 }) => {
   const [imgError, setImgError] = useState(false);
-  const reviewed = isFragranceReviewed(fragrance.review);
-  const bestSeasons = getBestSeasonsList(fragrance);
-  const soldOutRetailers = getSoldOutRetailers(fragrance);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [fragrance.imageUrl, fragrance.id]);
+
   const theme = getOlfactoryTheme(fragrance);
   const statusAccent = getStatusAccentText(fragrance.collectionStatus);
+  const priceTrust = getPriceTrustMeta(fragrance.pricing);
 
   return (
     <article
-      className="group atelier-card-surface border border-[#E4D8C7] rounded-xl overflow-hidden flex flex-col transition-all duration-150 ease-out hover:-translate-y-0.5 hover:border-[#B5A088]"
+      className={`group atelier-card-surface border rounded-xl overflow-hidden flex flex-col transition-all duration-150 ease-out hover:-translate-y-0.5 ${
+        isSelectedForCompare ? 'border-[#C89A48]/70 ring-1 ring-[#C89A48]/30' : 'border-white/[0.09]'
+      }`}
     >
-      {/* Bottle Studio Showcase */}
-      <div
-        onClick={() => {
-          triggerHaptic('tap');
-          onSelect(fragrance);
-        }}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
+      {/* Standardized 4:5 Bottle Stage */}
+      <div className="relative aspect-[4/5] w-full studio-bottle-stage overflow-hidden border-b border-white/[0.08]">
+        <button
+          type="button"
+          onClick={() => {
             triggerHaptic('tap');
             onSelect(fragrance);
-          }
-        }}
-        className="relative aspect-square w-full studio-bottle-stage overflow-hidden cursor-pointer border-b border-[#E4D8C7] flex items-center justify-center"
-      >
-        {fragrance.imageUrl && !imgError ? (
-          <img
-            src={fragrance.imageUrl}
-            alt={`${fragrance.brand} ${fragrance.name} bottle`}
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-contain p-3 mix-blend-multiply drop-shadow-[0_14px_22px_rgba(20,18,16,0.14)] transition-transform duration-200 ease-out group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#F3ECE1] to-[#E4D8C7]">
-            <Droplets className="w-8 h-8 mb-2 opacity-80" style={{ color: theme.barHex }} />
-            <span className="font-serif text-lg text-[#141210]">{fragrance.name}</span>
-            <span className="text-xs text-[#6B5F52] mt-1">{fragrance.brand}</span>
-          </div>
-        )}
+          }}
+          aria-label={`Open ${fragrance.brand} ${fragrance.name}`}
+          className="w-full h-full flex items-center justify-center focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#C89A48]"
+        >
+          {fragrance.imageUrl && !imgError ? (
+            <BottleImage
+              src={fragrance.imageUrl}
+              alt={`${fragrance.brand} ${fragrance.name} bottle`}
+              paddingClassName="p-5"
+              onError={() => setImgError(true)}
+              className="transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#10141C]">
+              <Droplets className="w-7 h-7 mb-2.5 text-[#C89A48]/80" />
+              <span className="font-serif text-lg font-medium text-[#F1EEE8] leading-snug">
+                {fragrance.name}
+              </span>
+              <span className="text-xs text-[#9296A1] mt-1">{fragrance.brand}</span>
+            </div>
+          )}
+        </button>
 
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+        {/* Ownership Indicator (top-left) */}
+        <div className="absolute top-3 left-3">
+          <select
+            aria-label={`Ownership status for ${fragrance.name}`}
+            value={fragrance.collectionStatus}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => {
+              e.stopPropagation();
+              triggerHaptic('subtle');
+              onChangeStatus(fragrance.id, e.target.value as CollectionStatus);
+            }}
+            className={`px-2.5 py-1 rounded-md bg-[#0B0D12]/80 backdrop-blur-sm border border-white/10 text-[11px] font-medium focus:outline-none focus:border-[#C89A48] cursor-pointer ${statusAccent}`}
+          >
+            <option value="owned">Owned</option>
+            <option value="wishlist">Wishlist</option>
+            <option value="tested">Tested</option>
+            <option value="sampled">Sampled</option>
+          </select>
+        </div>
+
+        {/* Compact Compare & Favorite Controls (top-right) */}
+        <div className="absolute top-3 right-3 flex items-center gap-1.5">
           <button
             type="button"
             onClick={(e) => {
@@ -89,15 +110,15 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
               onToggleCompare(fragrance.id);
             }}
             aria-label={isSelectedForCompare ? 'Remove from comparison' : 'Select for comparison'}
+            aria-pressed={isSelectedForCompare}
             title={isSelectedForCompare ? 'Selected for comparison' : 'Compare fragrance'}
-            className={`tactile-press h-9 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${
+            className={`tactile-press w-8 h-8 rounded-lg border flex items-center justify-center backdrop-blur-sm ${
               isSelectedForCompare
-                ? 'bg-[#0C0B0A] text-[#E5A93C] border-[#0C0B0A]'
-                : 'bg-[#FAF7F2] text-[#141210] border-[#D4C3AD] hover:border-[#141210]'
+                ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48]'
+                : 'bg-[#0B0D12]/75 text-[#F1EEE8]/85 border-white/10 hover:text-[#C89A48] hover:border-[#C89A48]/60'
             }`}
           >
             {isSelectedForCompare ? <Check className="w-3.5 h-3.5" /> : <Scale className="w-3.5 h-3.5" />}
-            <span>{isSelectedForCompare ? 'Compared' : 'Compare'}</span>
           </button>
 
           <button
@@ -107,144 +128,81 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
               triggerHaptic('select');
               onToggleFavorite(fragrance.id);
             }}
-            aria-label={fragrance.isFavorite ? 'Remove from favorites' : 'Mark as favorite'}
-            className={`tactile-press w-9 h-9 rounded-lg border flex items-center justify-center ${
+            aria-label={fragrance.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+            aria-pressed={fragrance.isFavorite}
+            title={fragrance.isFavorite ? 'Favorited' : 'Favorite'}
+            className={`tactile-press w-8 h-8 rounded-lg border flex items-center justify-center backdrop-blur-sm ${
               fragrance.isFavorite
-                ? 'bg-[#9F1239] text-[#FAF7F2] border-[#9F1239]'
-                : 'bg-[#FAF7F2] text-[#6B5F52] border-[#D4C3AD] hover:text-[#9F1239]'
+                ? 'bg-[#D96B70] text-[#0B0D12] border-[#D96B70]'
+                : 'bg-[#0B0D12]/75 text-[#F1EEE8]/85 border-white/10 hover:text-[#D96B70] hover:border-[#D96B70]/60'
             }`}
           >
-            <Heart className={`w-4 h-4 ${fragrance.isFavorite ? 'fill-[#FAF7F2]' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-[#0B0D12]' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* Card Content */}
-      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div className="space-y-2">
-          {/* Unboxed Color-Coded Metadata Line */}
-          <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] text-[#6B5F52]">
-            <span className={`font-semibold uppercase tracking-[0.06em] ${theme.accentText}`}>
-              {fragrance.brand}
+      {/* Scannable Card Body */}
+      <button
+        type="button"
+        onClick={() => {
+          triggerHaptic('tap');
+          onSelect(fragrance);
+        }}
+        className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5 text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#C89A48]"
+      >
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-medium text-[#C89A48] truncate">{fragrance.brand}</span>
+            <span className="text-[11px] text-[#9296A1] tabular-nums shrink-0">
+              {fragrance.bottleSize}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{theme.label}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{fragrance.bottleSize}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('tap');
-              onSelect(fragrance);
-            }}
-            className="text-left w-full focus-visible:outline-2 focus-visible:outline-[#B45309] rounded"
-          >
-            <h3 className="font-serif text-2xl font-semibold text-[#141210] leading-snug group-hover:text-[#B45309] transition-colors">
-              {fragrance.name}
-            </h3>
-          </button>
+          <h3 className="font-serif text-[1.26rem] font-semibold text-[#F1EEE8] leading-snug line-clamp-2 group-hover:text-[#C89A48] transition-colors">
+            {fragrance.name}
+          </h3>
 
-          <p className="text-xs text-[#5A5046] leading-relaxed line-clamp-2">
-            {fragrance.notes.top.slice(0, 3).join(', ')}
-            {fragrance.notes.heart.length > 0 ? ` · ${fragrance.notes.heart.slice(0, 2).join(', ')}` : ''}
-            {fragrance.notes.base.length > 0 ? ` · ${fragrance.notes.base.slice(0, 2).join(', ')}` : ''}
+          <p className="text-xs text-[#9296A1] truncate">
+            {fragrance.category || theme.label}
           </p>
         </div>
 
-        <div className="pt-3 border-t border-[#E4D8C7] space-y-3">
-          {/* Season & Status row */}
-          <div className="flex items-center justify-between gap-3 text-xs">
-            <span className="text-[#5A5046] truncate">
-              Best: <strong className="font-medium text-[#141210]">{bestSeasons.join(', ') || 'Unrated'}</strong>
-            </span>
-
-            <select
-              aria-label={`Collection status for ${fragrance.name}`}
-              value={fragrance.collectionStatus}
-              onChange={(e) => {
-                triggerHaptic('subtle');
-                onChangeStatus(fragrance.id, e.target.value as CollectionStatus);
-              }}
-              className={`bg-[#FAF7F2] border border-[#D4C3AD] rounded-md px-2 py-1 text-xs font-semibold focus:outline-none focus:border-[#B45309] ${statusAccent}`}
-            >
-              <option value="owned">Owned</option>
-              <option value="tested">Tested</option>
-              <option value="sampled">Sampled</option>
-              <option value="wishlist">Wishlist</option>
-            </select>
+        {/* Price & Personal Rating Footer */}
+        <div className="pt-3 border-t border-white/[0.08] flex items-end justify-between gap-3 w-full">
+          <div className="min-w-0">
+            <p className="font-mono text-sm font-medium text-[#F1EEE8] tabular-nums truncate">
+              {fragrance.pricing.sellingPriceInr !== null && fragrance.pricing.sellingPriceInr > 0
+                ? formatInr(fragrance.pricing.sellingPriceInr)
+                : 'Price unavailable'}
+            </p>
+            <p className={`text-[11px] truncate mt-0.5 ${priceTrust.toneClass}`}>
+              {fragrance.pricing.sellingPriceInr !== null && fragrance.pricing.sellingPriceInr > 0
+                ? `${fragrance.pricing.retailerName} · ${
+                    priceTrust.kind === 'live_verified'
+                      ? 'Verified'
+                      : priceTrust.kind === 'sold_out'
+                        ? 'Sold Out'
+                        : fragrance.pricing.stockStatus === 'unavailable'
+                          ? 'Unconfirmed'
+                          : 'Checked'
+                  }`
+                : getCollectionStatusLabel(fragrance.collectionStatus)}
+            </p>
           </div>
 
-          {/* Indian Price & Personal Rating */}
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[11px] text-[#6B5F52]">
-                <span className={fragrance.pricing.stockStatus === 'in_stock' ? 'text-[#0F766E] font-medium' : ''}>
-                  {fragrance.pricing.stockStatus === 'in_stock' ? 'Best · ' : ''}
-                  {fragrance.pricing.retailerName || 'Indian Retail'}
-                </span>
-                {' · '}
-                <span
-                  className={
-                    fragrance.pricing.stockStatus === 'in_stock'
-                      ? 'text-[#0F766E] font-medium'
-                      : fragrance.pricing.stockStatus === 'sold_out'
-                        ? 'text-[#9F1239] font-medium'
-                        : ''
-                  }
-                >
-                  {getStockLabel(fragrance.pricing.stockStatus)}
-                </span>
-              </p>
-              <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="font-mono text-base font-medium text-[#141210] tabular-nums">
-                  {formatInr(fragrance.pricing.sellingPriceInr)}
-                </span>
-                {fragrance.pricing.originalPriceInr &&
-                  fragrance.pricing.sellingPriceInr &&
-                  fragrance.pricing.originalPriceInr > fragrance.pricing.sellingPriceInr && (
-                    <span className="font-mono text-xs text-[#8D8174] line-through tabular-nums">
-                      {formatInr(fragrance.pricing.originalPriceInr)}
-                    </span>
-                  )}
-              </div>
-              {soldOutRetailers.length > 0 && (
-                <p className="text-[11px] text-[#9F1239] mt-0.5">
-                  Sold out: {soldOutRetailers.join(', ')}
-                </p>
-              )}
-            </div>
-
-            <div className="text-right">
-              <p className="text-[11px] text-[#6B5F52]">My Rating</p>
-              <p className="font-mono text-sm font-medium text-[#141210] tabular-nums inline-flex items-center gap-1">
-                {fragrance.review.personalRating !== null ? (
-                  <>
-                    <Star className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" />
-                    <span>{fragrance.review.personalRating.toFixed(1)} / 10</span>
-                  </>
-                ) : (
-                  <span className="text-[#8D8174] font-sans text-xs">
-                    {reviewed ? 'Drafted' : `${getCollectionStatusLabel(fragrance.collectionStatus)} · Unrated`}
-                  </span>
-                )}
-              </p>
-            </div>
+          <div className="text-right shrink-0">
+            {fragrance.review.personalRating !== null ? (
+              <span className="inline-flex items-center gap-1 font-mono text-sm font-semibold text-[#C89A48] tabular-nums">
+                <Star className="w-3.5 h-3.5 fill-[#C89A48] text-[#C89A48]" />
+                <span>{fragrance.review.personalRating.toFixed(1)}</span>
+              </span>
+            ) : (
+              <span className="text-[11px] text-[#9296A1]">Unrated</span>
+            )}
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('tap');
-              onSelect(fragrance);
-            }}
-            className="tactile-press w-full py-2.5 px-4 bg-[#FAF7F2] border border-[#D4C3AD] text-[#141210] text-xs font-medium rounded-lg hover:bg-[#0C0B0A] hover:text-[#FAF7F2] hover:border-[#0C0B0A]"
-          >
-            Open Notes &amp; Personal Journal
-          </button>
         </div>
-      </div>
+      </button>
     </article>
   );
 };

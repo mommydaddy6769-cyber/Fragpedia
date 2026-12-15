@@ -7,7 +7,14 @@ export type CollectionStatus = 'owned' | 'tested' | 'sampled' | 'wishlist';
 export type SeasonRating = 'ideal' | 'suitable' | 'avoid' | 'unrated';
 export type ProjectionLevel = '' | 'Weak' | 'Moderate' | 'Strong' | 'Very strong';
 export type StockStatus = 'in_stock' | 'sold_out' | 'unavailable';
-export type RetailerId = 'perfume_network' | 'whiff_culture' | 'second_theory' | 'fragdiction';
+export type RetailerId =
+  | 'belvish'
+  | 'perfume_palace'
+  | 'myntra'
+  | 'perfume_network'
+  | 'second_theory'
+  | 'fragdiction'
+  | 'web_seller';
 export type PriceSource = RetailerId | 'manual' | 'unavailable';
 
 export interface RetailerPriceQuote {
@@ -57,8 +64,10 @@ export interface IndianPricing {
 export interface FragranceSources {
   fragranticaUrl: string;
   fragranticaVerified: boolean;
+  belvishUrl?: string;
+  perfumePalaceUrl?: string;
+  myntraUrl?: string;
   perfumeNetworkUrl: string;
-  whiffCultureUrl: string;
   secondTheoryUrl?: string;
   fragdictionUrl?: string;
   noteSourceLabel: string;
