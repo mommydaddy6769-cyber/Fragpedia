@@ -3812,10 +3812,10 @@ Rules:
 
       const runGeminiResearch = async (storeCtx?: { vendor?: string; productTitle?: string; descriptionText?: string }) => {
         const prompt = buildResearchPrompt(storeCtx);
+        // Only use JSON mode (no googleSearch tool) as current providers don't support function calling
         const attempts: Array<{ model: string; useSearch: boolean; delayMs: number }> = [
-          { model: "kimi-k2-0711-preview", useSearch: true, delayMs: 0 },
-          { model: "kimi-k2-0711-preview", useSearch: true, delayMs: 900 },
-          { model: "kimi-k2-0711-preview", useSearch: false, delayMs: 500 },
+          { model: "kimi-k2-0711-preview", useSearch: false, delayMs: 0 },
+          { model: "kimi-k2-0711-preview", useSearch: false, delayMs: 900 },
         ];
 
         let lastErr: any = null;
@@ -3826,12 +3826,10 @@ Rules:
               ai.models.generateContent({
                 model: attempt.model,
                 contents: prompt,
-                config: attempt.useSearch
-                  ? { tools: [{ googleSearch: {} }] }
-                  : { responseMimeType: "application/json" },
+                config: { responseMimeType: "application/json" },
               })
             );
-            return { response, usedWebSearch: attempt.useSearch };
+            return { response, usedWebSearch: false };
           } catch (err: any) {
             lastErr = err;
             if (!isTransientKimiError(err)) {

@@ -315,7 +315,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
         <div className="flex gap-2">
           <input
             type="search"
-            placeholder="e.g., \"Baccarat Rouge 540\", \"Aventus\", \"Tobacco Vanille\"..."
+            placeholder='e.g., "Baccarat Rouge 540", "Aventus", "Tobacco Vanille"...'
             className="flex-1 px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-ash-400 focus-luxury"
             onKeyDown={e => {
               if (e.key === 'Enter') {

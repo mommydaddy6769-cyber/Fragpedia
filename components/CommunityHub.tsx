@@ -217,7 +217,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
               </article>
             );
           })}
-        )}
+        </div>
       </div>
     </div>
   );

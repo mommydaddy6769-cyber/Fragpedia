@@ -190,7 +190,7 @@ export const WardrobePlanner: React.FC<WardrobePlannerProps> = ({
           </div>
 
           <div className="flex items-center gap-2 px-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg">
-            <OCCASION_ICONS[selectedOccasion] />
+            {OCCASION_ICONS[selectedOccasion]}
             <select
               value={selectedOccasion}
               onChange={e => { triggerHaptic('select'); setSelectedOccasion(e.target.value as Occasion); }}
