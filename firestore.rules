@@ -1,0 +1,322 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isOptionalString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidNotes(notes) {
+      return notes is map
+        && notes.keys().hasAll(['top', 'heart', 'base'])
+        && notes.keys().hasOnly(['top', 'heart', 'base'])
+        && isStringList(notes.top, 20)
+        && isStringList(notes.heart, 20)
+        && isStringList(notes.base, 20);
+    }
+
+    function isValidSeasons(seasons) {
+      return seasons is map
+        && seasons.keys().hasAll(['summer', 'winter', 'spring', 'autumnMonsoon'])
+        && seasons.keys().hasOnly(['summer', 'winter', 'spring', 'autumnMonsoon'])
+        && seasons.summer in ['ideal', 'suitable', 'avoid', 'unrated']
+        && seasons.winter in ['ideal', 'suitable', 'avoid', 'unrated']
+        && seasons.spring in ['ideal', 'suitable', 'avoid', 'unrated']
+        && seasons.autumnMonsoon in ['ideal', 'suitable', 'avoid', 'unrated'];
+    }
+
+    function isValidWeather(w) {
+      return w is map
+        && w.keys().hasAll(['hotWeather', 'coldWeather', 'communityNote', 'editorialNote'])
+        && w.keys().hasOnly(['hotWeather', 'coldWeather', 'communityNote', 'editorialNote'])
+        && isOptionalString(w.hotWeather, 600)
+        && isOptionalString(w.coldWeather, 600)
+        && isOptionalString(w.communityNote, 1000)
+        && isOptionalString(w.editorialNote, 1000);
+    }
+
+    function isValidPricing(p) {
+      return p is map
+        && p.keys().hasAll([
+          'primarySource',
+          'retailerName',
+          'sellingPriceInr',
+          'originalPriceInr',
+          'bottleSize',
+          'stockStatus',
+          'productUrl',
+          'fallbackChecked',
+          'lastChecked'
+        ])
+        && p.keys().hasOnly([
+          'primarySource',
+          'retailerName',
+          'sellingPriceInr',
+          'originalPriceInr',
+          'bottleSize',
+          'stockStatus',
+          'productUrl',
+          'fallbackChecked',
+          'lastChecked',
+          'retailerQuotes'
+        ])
+        && p.primarySource in [
+          'belvish',
+          'perfume_palace',
+          'myntra',
+          'perfume_network',
+          'second_theory',
+          'fragdiction',
+          'web_seller',
+          'manual',
+          'unavailable'
+        ]
+        && isOptionalString(p.retailerName, 120)
+        && (p.sellingPriceInr == null || (p.sellingPriceInr is number && p.sellingPriceInr >= 0 && p.sellingPriceInr <= 1000000))
+        && (p.originalPriceInr == null || (p.originalPriceInr is number && p.originalPriceInr >= 0 && p.originalPriceInr <= 1000000))
+        && isOptionalString(p.bottleSize, 40)
+        && p.stockStatus in ['in_stock', 'sold_out', 'unavailable']
+        && isOptionalString(p.productUrl, 1000)
+        && p.fallbackChecked is bool
+        && isOptionalString(p.lastChecked, 40)
+        && (!('retailerQuotes' in p) || (p.retailerQuotes is list && p.retailerQuotes.size() <= 10 && (p.retailerQuotes.size() == 0 || p.retailerQuotes[0] is map)));
+    }
+
+    function isValidSources(s) {
+      return s is map
+        && s.keys().hasAll([
+          'fragranticaUrl',
+          'fragranticaVerified',
+          'perfumeNetworkUrl',
+          'noteSourceLabel'
+        ])
+        && s.keys().hasOnly([
+          'fragranticaUrl',
+          'fragranticaVerified',
+          'belvishUrl',
+          'perfumePalaceUrl',
+          'myntraUrl',
+          'perfumeNetworkUrl',
+          'secondTheoryUrl',
+          'fragdictionUrl',
+          'noteSourceLabel'
+        ])
+        && isOptionalString(s.fragranticaUrl, 1000)
+        && s.fragranticaVerified is bool
+        && (!('belvishUrl' in s) || isOptionalString(s.belvishUrl, 1000))
+        && (!('perfumePalaceUrl' in s) || isOptionalString(s.perfumePalaceUrl, 1000))
+        && (!('myntraUrl' in s) || isOptionalString(s.myntraUrl, 1000))
+        && isOptionalString(s.perfumeNetworkUrl, 1000)
+        && (!('secondTheoryUrl' in s) || isOptionalString(s.secondTheoryUrl, 1000))
+        && (!('fragdictionUrl' in s) || isOptionalString(s.fragdictionUrl, 1000))
+        && isOptionalString(s.noteSourceLabel, 160);
+    }
+
+    function isValidFinalThoughts(ft) {
+      return ft is map
+        && ft.keys().hasAll(['liked', 'disliked', 'wouldPurchase', 'wouldRecommend'])
+        && ft.keys().hasOnly(['liked', 'disliked', 'wouldPurchase', 'wouldRecommend'])
+        && isOptionalString(ft.liked, 1000)
+        && isOptionalString(ft.disliked, 1000)
+        && ft.wouldPurchase in ['', 'Yes', 'No', 'Decant First', 'Undecided']
+        && ft.wouldRecommend in ['', 'Yes', 'No', 'Situational', 'Undecided'];
+    }
+
+    function isValidReview(r) {
+      return r is map
+        && r.keys().hasAll([
+          'firstSprayImpression',
+          'dryDownExperience',
+          'overallFeeling',
+          'sweetnessLevel',
+          'freshnessLevel',
+          'projection',
+          'longevity',
+          'bestOccasionForMe',
+          'bestWeatherForMe',
+          'finalThoughts',
+          'personalRating',
+          'reviewDate',
+          'personalNotes'
+        ])
+        && r.keys().hasOnly([
+          'firstSprayImpression',
+          'dryDownExperience',
+          'overallFeeling',
+          'sweetnessLevel',
+          'freshnessLevel',
+          'projection',
+          'longevity',
+          'bestOccasionForMe',
+          'bestWeatherForMe',
+          'finalThoughts',
+          'personalRating',
+          'reviewDate',
+          'personalNotes'
+        ])
+        && isOptionalString(r.firstSprayImpression, 2000)
+        && isOptionalString(r.dryDownExperience, 2000)
+        && isOptionalString(r.overallFeeling, 2000)
+        && (r.sweetnessLevel == null || (r.sweetnessLevel is number && r.sweetnessLevel >= 1 && r.sweetnessLevel <= 10))
+        && (r.freshnessLevel == null || (r.freshnessLevel is number && r.freshnessLevel >= 1 && r.freshnessLevel <= 10))
+        && r.projection in ['', 'Weak', 'Moderate', 'Strong', 'Very strong']
+        && isOptionalString(r.longevity, 160)
+        && isOptionalString(r.bestOccasionForMe, 300)
+        && isOptionalString(r.bestWeatherForMe, 300)
+        && isValidFinalThoughts(r.finalThoughts)
+        && (r.personalRating == null || (r.personalRating is number && r.personalRating >= 0 && r.personalRating <= 10))
+        && isOptionalString(r.reviewDate, 40)
+        && isOptionalString(r.personalNotes, 2000);
+    }
+
+    function isValidFragranceEntry(data, userId, fragranceId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'brand',
+          'imageUrl',
+          'concentration',
+          'bottleSize',
+          'category',
+          'releaseInfo',
+          'collectionStatus',
+          'isFavorite',
+          'notes',
+          'seasons',
+          'bestTimeOfDay',
+          'occasions',
+          'weatherSuitability',
+          'pricing',
+          'sources',
+          'review',
+          'addedOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'brand',
+          'imageUrl',
+          'concentration',
+          'bottleSize',
+          'category',
+          'releaseInfo',
+          'collectionStatus',
+          'isFavorite',
+          'notes',
+          'seasons',
+          'bestTimeOfDay',
+          'occasions',
+          'weatherSuitability',
+          'pricing',
+          'sources',
+          'review',
+          'addedOrder',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == fragranceId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 120
+        && isOptionalString(data.imageUrl, 1000)
+        && isOptionalString(data.concentration, 80)
+        && isOptionalString(data.bottleSize, 40)
+        && isOptionalString(data.category, 80)
+        && isOptionalString(data.releaseInfo, 240)
+        && data.collectionStatus in ['owned', 'tested', 'sampled', 'wishlist']
+        && data.isFavorite is bool
+        && isValidNotes(data.notes)
+        && isValidSeasons(data.seasons)
+        && isStringList(data.bestTimeOfDay, 5)
+        && isStringList(data.occasions, 15)
+        && isValidWeather(data.weatherSuitability)
+        && isValidPricing(data.pricing)
+        && isValidSources(data.sources)
+        && isValidReview(data.review)
+        && data.addedOrder is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/fragrances/{fragranceId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && isValidId(fragranceId);
+      allow list: if isSignedIn() && request.auth.uid == userId && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(fragranceId)
+        && isValidFragranceEntry(incoming(), userId, fragranceId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidId(fragranceId)
+        && isValidFragranceEntry(incoming(), userId, fragranceId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['review', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['collectionStatus', 'isFavorite', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['pricing', 'sources', 'imageUrl', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'brand',
+            'imageUrl',
+            'concentration',
+            'bottleSize',
+            'category',
+            'releaseInfo',
+            'collectionStatus',
+            'isFavorite',
+            'notes',
+            'seasons',
+            'bestTimeOfDay',
+            'occasions',
+            'weatherSuitability',
+            'pricing',
+            'sources',
+            'review',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(fragranceId);
+    }
+  }
+}
