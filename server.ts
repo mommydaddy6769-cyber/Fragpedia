@@ -8,6 +8,7 @@ import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { KimiClient, createKimiClient } from "./kimiClient.js";
+import { getMultiProviderAI, AIRequest } from "./src/services/aiProviders.js";
 
 class BoundedMap<K, V> extends Map<K, V> {
   maxEntries: number;
@@ -148,8 +149,136 @@ function markModelRateLimited(model: string) {
   console.warn(`[AI Fallback] Model ${model} rate limited, will try next`);
 }
 
+// Multi-provider AI wrapper - uses resilient fallback across providers
 function createKimiClientWrapper(apiKey: string) {
-  return createKimiClient(apiKey, process.env.KIMI_API_BASE_URL);
+  // Return a wrapper that uses the multi-provider system
+  const multiProvider = getMultiProviderAI();
+
+  return {
+    models: {
+      generateContent: async (params: any): Promise<any> => {
+        const request: AIRequest = {
+          model: params.model,
+          contents: params.contents,
+          config: params.config,
+        };
+        const response = await multiProvider.generateContent(request);
+        // Convert back to KimiClient response format
+        return {
+          candidates: response.candidates,
+          promptFeedback: response.promptFeedback,
+          usageMetadata: response.usageMetadata,
+          modelVersion: response.modelVersion,
+          responseId: response.provider ? `${response.provider}/${response.modelUsed}` : undefined,
+          text: response.text,
+          functionCalls: response.candidates?.[0]?.content?.parts?.[0]?.text ? [] : undefined,
+          data: response.text ? safeJsonParse(response.text) : undefined,
+        };
+      },
+      generateContentStream: async (params: any): Promise<AsyncGenerator<any>> => {
+        const request: AIRequest = {
+          model: params.model,
+          contents: params.contents,
+          config: params.config,
+        };
+        const stream = multiProvider.generateContentStream(request);
+        // Convert stream format
+        return (async function* () {
+          for await (const chunk of stream) {
+            yield {
+              candidates: chunk.candidates,
+              promptFeedback: {},
+              usageMetadata: chunk.usageMetadata,
+              modelVersion: chunk.modelVersion,
+              responseId: chunk.provider ? `${chunk.provider}/${chunk.modelUsed}` : undefined,
+              text: chunk.text,
+              functionCalls: undefined,
+              data: undefined,
+            };
+          }
+        })();
+      },
+      generateImages: async (params: any): Promise<any> => {
+        return { generatedImages: [] };
+      },
+      generateVideos: async (params: any): Promise<any> => {
+        return { name: "", done: false };
+      },
+    },
+    operations: {
+      getVideosOperation: async (params: any): Promise<any> => {
+        return { name: params.operation?.name, done: false };
+      },
+    },
+    chats: {
+      create: (chatParams: any) => {
+        const { model, config, history } = chatParams || {};
+        const systemInstruction = config?.systemInstruction;
+
+        return {
+          sendMessage: async (msgParams: any): Promise<any> => {
+            const request: AIRequest = {
+              model,
+              contents: [{ role: "user", content: msgParams?.message || "" }],
+              config: {
+                ...config,
+                maxTokens: config?.maxTokens,
+                temperature: config?.temperature,
+                responseMimeType: msgParams?.msgConfig?.responseMimeType,
+              },
+            };
+            const response = await multiProvider.generateContent(request);
+            return {
+              candidates: response.candidates,
+              promptFeedback: response.promptFeedback,
+              usageMetadata: response.usageMetadata,
+              modelVersion: response.modelVersion,
+              responseId: response.provider ? `${response.provider}/${response.modelUsed}` : undefined,
+              text: response.text,
+              functionCalls: undefined,
+              data: response.text ? safeJsonParse(response.text) : undefined,
+            };
+          },
+          sendMessageStream: async (msgParams: any): Promise<AsyncGenerator<any>> => {
+            const request: AIRequest = {
+              model,
+              contents: [{ role: "user", content: msgParams?.message || "" }],
+              config: {
+                ...config,
+                maxTokens: config?.maxTokens,
+                temperature: config?.temperature,
+                responseMimeType: msgParams?.msgConfig?.responseMimeType,
+              },
+            };
+            const stream = multiProvider.generateContentStream(request);
+            return (async function* () {
+              for await (const chunk of stream) {
+                yield {
+                  candidates: chunk.candidates,
+                  promptFeedback: {},
+                  usageMetadata: chunk.usageMetadata,
+                  modelVersion: chunk.modelVersion,
+                  responseId: chunk.provider ? `${chunk.provider}/${chunk.modelUsed}` : undefined,
+                  text: chunk.text,
+                  functionCalls: undefined,
+                  data: undefined,
+                };
+              }
+            })();
+          },
+        };
+      },
+    },
+  };
+}
+
+function safeJsonParse(text: string): any {
+  try {
+    const cleaned = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+    return JSON.parse(cleaned);
+  } catch {
+    return undefined;
+  }
 }
 
 function isQuotaOrRateLimitError(err: any): boolean {
@@ -314,6 +443,49 @@ async function startServer() {
 
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok" });
+  });
+
+  // AI Provider health check endpoint
+  app.get("/api/ai/health", async (_req, res) => {
+    try {
+      const multiProvider = getMultiProviderAI();
+      const health = await multiProvider.checkHealth();
+      const preferred = multiProvider.getPreferred();
+      const available = multiProvider.getAvailableProviders();
+
+      res.json({
+        status: "ok",
+        availableProviders: available,
+        preferredProvider: preferred.provider,
+        preferredModel: preferred.model,
+        providers: health,
+        timestamp: Date.now(),
+      });
+    } catch (error: any) {
+      res.status(500).json({
+        status: "error",
+        error: error?.message || "Health check failed"
+      });
+    }
+  });
+
+  // AI Provider status endpoint (cached)
+  app.get("/api/ai/status", (_req, res) => {
+    try {
+      const multiProvider = getMultiProviderAI();
+      const health = multiProvider.getHealthStatus();
+      const preferred = multiProvider.getPreferred();
+      const available = multiProvider.getAvailableProviders();
+
+      res.json({
+        availableProviders: available,
+        preferredProvider: preferred.provider,
+        preferredModel: preferred.model,
+        providers: health,
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error?.message || "Status check failed" });
+    }
   });
 
   const noteImageCache = new BoundedMap<string, Buffer>(500);
