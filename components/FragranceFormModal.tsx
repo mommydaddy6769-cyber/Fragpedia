@@ -56,6 +56,7 @@ interface SearchCandidateOption {
   releaseYear: string;
   category: string;
   fragranticaVerified: boolean;
+  imageUrl?: string;
 }
 
 const CANONICAL_FRAGRANTICA_RE =
@@ -599,9 +600,19 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                             setSearchQuery(cand.query);
                             runResearchQuery(cand.query, true);
                           }}
-                          className="tactile-press text-left bg-[#151922] hover:bg-[#1B202B] border border-white/[0.09] hover:border-gold-500/50 rounded-xl p-3.5 transition-colors flex flex-col justify-between gap-2"
+                          className="tactile-press text-left bg-[#151922] hover:bg-[#1B202B] border border-white/[0.09] hover:border-gold-500/50 rounded-xl p-3.5 transition-colors flex flex-row items-center gap-3.5"
                         >
-                          <div>
+                          {cand.imageUrl && (
+                            <div className="w-16 h-20 rounded-lg border border-white/[0.09] overflow-hidden shrink-0 bg-[#10141C] relative">
+                              <img
+                                src={cand.imageUrl}
+                                alt={`${cand.brand} ${cand.name}`}
+                                className="w-full h-full object-cover object-center"
+                                loading="lazy"
+                              />
+                            </div>
+                          )}
+                          <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-[10px] uppercase tracking-[0.15em] font-semibold text-gold-500">
                                 {cand.brand}
@@ -612,14 +623,14 @@ export const FragranceFormModal: React.FC<FragranceFormModalProps> = ({
                                 </span>
                               )}
                             </div>
-                            <p className="font-serif text-base font-semibold text-[#F1EEE8] mt-0.5 leading-snug">
+                            <p className="font-serif text-base font-semibold text-[#F1EEE8] mt-0.5 leading-snug truncate">
                               {cand.name}
                             </p>
-                            <p className="text-[11px] text-ash-400 mt-1">
+                            <p className="text-[11px] text-ash-400 mt-1 truncate">
                               {[cand.concentration, cand.category].filter(Boolean).join(' · ')}
                             </p>
                           </div>
-                          <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.06] text-[11px]">
+                          <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.06] text-[11px] shrink-0">
                             <span
                               className={
                                 cand.fragranticaVerified ? 'text-[#64A995]' : 'text-ash-400'

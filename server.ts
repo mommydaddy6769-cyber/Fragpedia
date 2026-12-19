@@ -3595,16 +3595,45 @@ Return ONLY a single raw JSON object (no markdown commentary):
     const expanded = expandFragranceQuery(rawQuery);
     const norm = normalizeCatalogKey(expanded);
 
+    // Helper to get image URL for a fragrance using Fragrantica image proxy
+    const getFragranceImage = async (brand: string, name: string): Promise<string | null> => {
+      try {
+        // Try to get from Fragrantica first
+        const searchQuery = `${brand} ${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const candidates = [
+          `https://fimgs.net/mdimg/perfume/375x375.${searchQuery}.jpg`,
+          `https://fimgs.net/mdimg/perfume/300x300.${searchQuery}.jpg`,
+        ];
+        for (const url of candidates) {
+          const resp = await fetch(url, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(3000),
+            headers: { "User-Agent": "Mozilla/5.0 (compatible; Fragpedia/1.0)" }
+          });
+          if (resp.ok) return url;
+        }
+      } catch {}
+      return null;
+    };
+
     // 1. Check known ambiguous family triggers first
     for (const family of DISAMBIGUATION_FAMILIES) {
       if (family.triggers.some((t) => normalizeCatalogKey(t) === norm)) {
-        return res.json({ ambiguous: true, expandedQuery: expanded, candidates: family.candidates });
+        // Add images to family candidates
+        const candidatesWithImages = await Promise.all(
+          family.candidates.map(async (c) => {
+            const imageUrl = await getFragranceImage(c.brand, c.name);
+            return { ...c, imageUrl };
+          })
+        );
+        return res.json({ ambiguous: true, expandedQuery: expanded, candidates: candidatesWithImages });
       }
     }
 
     // 2. If it uniquely matches a single verified catalog record, skip candidate chooser
     const exactCatalog = findVerifiedFragranceRecord(undefined, expanded);
     if (exactCatalog) {
+      const imageUrl = await getFragranceImage(exactCatalog.brand, exactCatalog.name);
       return res.json({
         ambiguous: false,
         expandedQuery: `${exactCatalog.brand} ${exactCatalog.name}`,
@@ -3617,6 +3646,7 @@ Return ONLY a single raw JSON object (no markdown commentary):
             releaseYear: (exactCatalog.releaseInfo || "").match(/\b(19|20)\d{2}\b/)?.[0] || "",
             category: exactCatalog.category,
             fragranticaVerified: exactCatalog.fragranticaVerified,
+            imageUrl,
           },
         ],
       });
@@ -3668,7 +3698,14 @@ Return ONLY a raw JSON object:
                 }))
             : [];
           if (list.length > 1) {
-            return res.json({ ambiguous: true, expandedQuery: expanded, candidates: list });
+            // Add images to AI-generated candidates
+            const candidatesWithImages = await Promise.all(
+              list.map(async (c) => {
+                const imageUrl = await getFragranceImage(c.brand, c.name);
+                return { ...c, imageUrl };
+              })
+            );
+            return res.json({ ambiguous: true, expandedQuery: expanded, candidates: candidatesWithImages });
           }
         }
       } catch {

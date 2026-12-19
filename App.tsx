@@ -28,6 +28,12 @@ import { JournalView } from './components/JournalView';
 import { SourcesView } from './components/SourcesView';
 import { FragranceDetailView } from './components/FragranceDetailView';
 import { FragranceFormModal } from './components/FragranceFormModal';
+import { WardrobePlanner } from './components/WardrobePlanner';
+import { PriceAlerts } from './components/PriceAlerts';
+import { AnalyticsDashboard } from './components/AnalyticsDashboard';
+import { DupeFinder } from './components/DupeFinder';
+import { CommunityHub } from './components/CommunityHub';
+import { ScentDescriptionGenerator } from './components/ScentDescriptionGenerator';
 
 const STORAGE_KEY = 'scent_journal_fragrances_v1';
 const ONBOARDED_KEY = 'scent_journal_onboarded_v1';
@@ -1519,6 +1525,58 @@ export function App() {
                   setAutoResearchOnOpen(false);
                   setIsFormOpen(true);
                 }}
+              />
+            )}
+
+            {activeTab === 'wardrobe' && (
+              <WardrobePlanner
+                fragrances={fragrances}
+                onSelectFragrance={(f) => {
+                  setSelectedFragranceId(f.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {activeTab === 'alerts' && (
+              <PriceAlerts
+                fragrances={fragrances}
+                onSelectFragrance={(f) => {
+                  setSelectedFragranceId(f.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {activeTab === 'analytics' && (
+              <AnalyticsDashboard
+                fragrances={fragrances}
+              />
+            )}
+
+            {activeTab === 'community' && (
+              <CommunityHub
+                fragrances={fragrances}
+                onSelectFragrance={(f) => {
+                  setSelectedFragranceId(f.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {activeTab === 'dupes' && (
+              <DupeFinder
+                fragrances={fragrances}
+                onSelectFragrance={(f) => {
+                  setSelectedFragranceId(f.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {activeTab === 'descriptions' && (
+              <ScentDescriptionGenerator
+                fragrances={fragrances}
               />
             )}
           </>

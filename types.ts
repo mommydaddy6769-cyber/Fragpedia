@@ -121,4 +121,16 @@ export interface FragranceEntry {
   updatedAt?: any;
 }
 
-export type ActiveTab = 'dashboard' | 'collection' | 'compare' | 'journal' | 'sources';
+export type ActiveTab =
+  | 'dashboard'
+  | 'collection'
+  | 'compare'
+  | 'journal'
+  | 'sources'
+  | 'wardrobe'
+  | 'alerts'
+  | 'analytics'
+  | 'community'
+  | 'dupes'
+  | 'descriptions'
+  | 'detail';
