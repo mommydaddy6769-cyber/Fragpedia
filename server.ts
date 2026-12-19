@@ -3595,16 +3595,43 @@ Return ONLY a single raw JSON object (no markdown commentary):
     const expanded = expandFragranceQuery(rawQuery);
     const norm = normalizeCatalogKey(expanded);
 
+    // Helper to get Fragrantica ID from verified catalog
+    const getFragranticaId = (brand: string, name: string): string | null => {
+      const record = findVerifiedFragranceRecord(brand, name);
+      if (record?.fragranticaUrl) {
+        const idMatch = record.fragranticaUrl.match(/\/perfume\/[^/]+\/[^/]+-(\d{3,7})\.html/i);
+        if (idMatch?.[1]) return idMatch[1];
+      }
+      return null;
+    };
+
     // Helper to get image URL for a fragrance using Fragrantica image proxy
     const getFragranceImage = async (brand: string, name: string): Promise<string | null> => {
       try {
-        // Try to get from Fragrantica first
+        // First try to get Fragrantica ID from verified catalog
+        const fragranticaId = getFragranticaId(brand, name);
+        if (fragranticaId) {
+          const candidates = [
+            `https://fimgs.net/mdimg/perfume/375x375.${fragranticaId}.jpg`,
+            `https://fimgs.net/mdimg/perfume/300x300.${fragranticaId}.jpg`,
+            `https://fimgs.net/mdimg/perfume/o.${fragranticaId}.jpg`,
+          ];
+          for (const url of candidates) {
+            const resp = await fetch(url, {
+              method: 'HEAD',
+              signal: AbortSignal.timeout(3000),
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; Fragpedia/1.0)" }
+            });
+            if (resp.ok) return url;
+          }
+        }
+        // Fallback: try slugified search (less reliable)
         const searchQuery = `${brand} ${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const candidates = [
+        const fallbackCandidates = [
           `https://fimgs.net/mdimg/perfume/375x375.${searchQuery}.jpg`,
           `https://fimgs.net/mdimg/perfume/300x300.${searchQuery}.jpg`,
         ];
-        for (const url of candidates) {
+        for (const url of fallbackCandidates) {
           const resp = await fetch(url, {
             method: 'HEAD',
             signal: AbortSignal.timeout(3000),
