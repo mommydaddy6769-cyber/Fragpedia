@@ -15,42 +15,43 @@
   --color-teal-400: #83B9AE;
   --color-success-500: #64A995;
   --color-error-500: #D96B70;
+  --color-glass-border: rgba(255, 255, 255, 0.06);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0B0D12;
-    color: #F1EEE8;
+    background-color: var(--color-obsidian-950);
+    color: var(--color-ivory-100);
     font-family: var(--font-sans);
     color-scheme: dark;
   }
 
   body {
-    background-color: #0B0D12;
-    color: #F1EEE8;
+    background-color: var(--color-obsidian-950);
+    color: var(--color-ivory-100);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scrollbar-color: #2A3140 #0B0D12;
+    scrollbar-color: #2A3140 var(--color-obsidian-950);
     scrollbar-width: thin;
   }
 
   ::selection {
     background-color: rgba(200, 154, 72, 0.28);
-    color: #F1EEE8;
+    color: var(--color-ivory-100);
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
     letter-spacing: -0.015em;
     text-wrap: balance;
-    color: #F1EEE8;
+    color: var(--color-ivory-100);
   }
 
   select option {
-    background-color: #151922;
-    color: #F1EEE8;
+    background-color: var(--color-obsidian-850);
+    color: var(--color-ivory-100);
   }
 }
 
@@ -92,11 +93,11 @@
 }
 
 .studio-bottle-stage {
-  background: radial-gradient(circle at 50% 42%, rgba(200, 154, 72, 0.08) 0%, #10141C 72%);
+  background: radial-gradient(circle at 50% 42%, rgba(200, 154, 72, 0.08) 0%, var(--color-obsidian-900) 72%);
 }
 
 .atelier-card-surface {
-  background-color: #151922;
+  background-color: var(--color-obsidian-850);
   border-color: rgba(255, 255, 255, 0.09);
   box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.72);
 }
@@ -112,45 +113,72 @@ input[type="range"].atelier-slider {
   appearance: none;
   height: 6px;
   border-radius: 9999px;
-  background: #1B202B;
+  background: var(--color-obsidian-800);
+  border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.06));
   outline: none;
   cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
-
+input[type="range"].atelier-slider:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(200, 154, 72, 0.45);
+  border-color: var(--color-gold-500);
+}
+input[type="range"].atelier-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-obsidian-800);
+  border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.06));
+}
 input[type="range"].atelier-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #C89A48;
-  border: 2px solid #0B0D12;
+  background: var(--color-gold-500);
+  border: 2px solid var(--color-obsidian-950);
   box-shadow: 0 0 0 1px rgba(200, 154, 72, 0.5);
-  transition: transform 140ms ease, background-color 140ms ease;
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+  cursor: pointer;
 }
-
 input[type="range"].atelier-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+  transform: scale(1.15);
   background: #D8AD60;
+  box-shadow: 0 0 0 6px rgba(200, 154, 72, 0.35);
 }
-
+input[type="range"].atelier-slider::-webkit-slider-thumb:active {
+  transform: scale(0.92);
+}
+input[type="range"].atelier-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+input[type="range"].atelier-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-obsidian-800);
+  border: 1px solid var(--color-glass-border, rgba(255, 255, 255, 0.06));
+}
 input[type="range"].atelier-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #C89A48;
-  border: 2px solid #0B0D12;
+  background: var(--color-gold-500);
+  border: 2px solid var(--color-obsidian-950);
   box-shadow: 0 0 0 1px rgba(200, 154, 72, 0.5);
   transition: transform 140ms ease, background-color 140ms ease;
 }
-
+input[type="range"].atelier-slider::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  background: #D8AD60;
+}
 input[type="range"].atelier-slider.slider-teal::-webkit-slider-thumb {
-  background: #83B9AE;
+  background: var(--color-teal-400);
   box-shadow: 0 0 0 1px rgba(131, 185, 174, 0.5);
 }
-
 input[type="range"].atelier-slider.slider-teal::-moz-range-thumb {
-  background: #83B9AE;
+  background: var(--color-teal-400);
   box-shadow: 0 0 0 1px rgba(131, 185, 174, 0.5);
 }
 

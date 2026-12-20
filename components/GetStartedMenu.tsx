@@ -55,16 +55,16 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
       aria-label="Get started with Fragpedia"
       className="animate-atelier-reveal"
     >
-      <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-10 space-y-8">
+      <div className="bg-obsidian-850 border border-white/[0.09] rounded-xl p-6 sm:p-10 space-y-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/[0.09] pb-6">
           <div className="space-y-2 max-w-2xl">
-            <p className="text-xs font-medium text-[#C89A48]">
+            <p className="text-xs font-medium text-gold-500">
               Welcome to Fragpedia
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F1EEE8] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory-100 leading-tight">
               Begin your personal olfactory archive
             </h2>
-            <p className="text-sm text-[#9296A1] leading-relaxed">
+            <p className="text-sm text-ash-400 leading-relaxed">
               Your shelf starts uncluttered. Search any fragrance to pull verified Fragrantica note pyramids and Indian store pricing, load a curated starter shelf, or restore an existing archive.
             </p>
           </div>
@@ -75,7 +75,7 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
               triggerHaptic('subtle');
               onStartEmpty();
             }}
-            className="tactile-press self-start lg:self-end text-xs font-medium text-[#9296A1] hover:text-[#F1EEE8] underline underline-offset-4 whitespace-nowrap"
+            className="tactile-press self-start lg:self-end text-xs font-medium text-ash-400 hover:text-ivory-100 underline underline-offset-4 whitespace-nowrap"
           >
             Dismiss guide
           </button>
@@ -84,31 +84,31 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
         {/* First Bottle Lookup */}
         <form
           onSubmit={handleQuickSubmit}
-          className="bg-[#10141C] border border-white/[0.09] rounded-xl p-5 sm:p-6 flex flex-col md:flex-row items-stretch md:items-center gap-4"
+          className="bg-obsidian-900 border border-white/[0.09] rounded-xl p-5 sm:p-6 flex flex-col md:flex-row items-stretch md:items-center gap-4"
         >
           <div className="flex-1 min-w-0">
             <label
               htmlFor="get-started-search"
-              className="block text-xs font-medium text-[#C89A48] mb-2"
+              className="block text-xs font-medium text-gold-500 mb-2"
             >
               Quick Lookup · Any Fragrance or Shorthand
             </label>
             <div className="relative">
-              <Search className="w-4 h-4 text-[#C89A48] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-gold-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="get-started-search"
                 type="text"
                 value={quickQuery}
                 onChange={(e) => setQuickQuery(e.target.value)}
                 placeholder="Type a perfume or shorthand (e.g. Azzaro TMW, Azzaro Sport, Rasasi Hawas Ice)..."
-                className="w-full pl-10 pr-4 py-3 rounded-lg bg-[#1B202B] border border-white/[0.09] text-sm text-[#F1EEE8] placeholder-[#9296A1] focus:outline-none focus:border-[#C89A48]"
+                className="w-full pl-10 pr-4 py-3 rounded-lg bg-obsidian-800 border border-white/[0.09] text-sm text-ivory-100 placeholder-ash-400 focus:outline-none focus:border-gold-500"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="tactile-press md:mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B] whitespace-nowrap shrink-0"
+            className="tactile-press md:mt-6 inline-flex items-center justify-center gap-2 px-6 py-3 bg-gold-500 text-obsidian-950 text-xs font-semibold rounded-lg hover:bg-[#D6AA5B] whitespace-nowrap shrink-0"
           >
             <Globe className="w-4 h-4" />
             <span>{quickQuery.trim() ? `Search “${quickQuery.trim()}”` : 'Search & Add Bottle'}</span>
@@ -120,13 +120,13 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/[0.08] border-t border-white/[0.08] pt-6">
           <div className="pb-6 md:pb-0 md:pr-6 flex flex-col justify-between gap-5">
             <div className="space-y-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#10141C] border border-white/[0.08] text-[#C89A48] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-obsidian-900 border border-white/[0.08] text-gold-500 flex items-center justify-center">
                 <Plus className="w-4 h-4" />
               </div>
-              <h3 className="font-serif text-xl font-semibold text-[#F1EEE8]">
+              <h3 className="font-serif text-xl font-semibold text-ivory-100">
                 Log Bottles Myself
               </h3>
-              <p className="text-xs text-[#9296A1] leading-relaxed">
+              <p className="text-xs text-ash-400 leading-relaxed">
                 Start with a blank slate and document owned bottles, samples, wishlist targets, and detailed wear impressions.
               </p>
             </div>
@@ -137,23 +137,23 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
                   triggerHaptic('tap');
                   onStartManual();
                 }}
-                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#C89A48]/50"
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-obsidian-800 border border-white/[0.09] text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50"
               >
                 <span>Add Bottle Manually</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#C89A48]" />
+                <ArrowRight className="w-3.5 h-3.5 text-gold-500" />
               </button>
             </div>
           </div>
 
           <div className="py-6 md:py-0 md:px-6 flex flex-col justify-between gap-5">
             <div className="space-y-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#10141C] border border-white/[0.08] text-[#83B9AE] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-obsidian-900 border border-white/[0.08] text-teal-400 flex items-center justify-center">
                 <Compass className="w-4 h-4" />
               </div>
-              <h3 className="font-serif text-xl font-semibold text-[#F1EEE8]">
+              <h3 className="font-serif text-xl font-semibold text-ivory-100">
                 Try Curated Starter Shelf
               </h3>
-              <p className="text-xs text-[#9296A1] leading-relaxed">
+              <p className="text-xs text-ash-400 leading-relaxed">
                 Load 4 reference fragrances (Afnan Supremacy Collector&apos;s Edition, Khamrah Qahwa, Liquid Brun, Marwa) to explore notes and comparisons immediately.
               </p>
             </div>
@@ -164,7 +164,7 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
                   triggerHaptic('tap');
                   onLoadStarterShelf();
                 }}
-                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#83B9AE] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#97C7BD]"
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-teal-400 text-obsidian-950 text-xs font-semibold rounded-lg hover:bg-[#97C7BD]"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Load Starter Shelf (4)</span>
@@ -174,13 +174,13 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
 
           <div className="pt-6 md:pt-0 md:pl-6 flex flex-col justify-between gap-5">
             <div className="space-y-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#10141C] border border-white/[0.08] text-[#F1EEE8] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-lg bg-obsidian-900 border border-white/[0.08] text-ivory-100 flex items-center justify-center">
                 <Globe className="w-4 h-4" />
               </div>
-              <h3 className="font-serif text-xl font-semibold text-[#F1EEE8]">
+              <h3 className="font-serif text-xl font-semibold text-ivory-100">
                 Sync or Restore Progress
               </h3>
-              <p className="text-xs text-[#9296A1] leading-relaxed">
+              <p className="text-xs text-ash-400 leading-relaxed">
                 {userAccountLabel
                   ? `Connected as ${userAccountLabel}. Your cloud archive syncs automatically across devices.`
                   : 'Connect Google or GitHub to sync your fragrance journal across devices, or restore a saved JSON backup.'}
@@ -195,7 +195,7 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
                       triggerHaptic('tap');
                       onSignInGoogle();
                     }}
-                    className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#C89A48]/50"
+                    className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-obsidian-800 border border-white/[0.09] text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50"
                   >
                     <span>Google</span>
                   </button>
@@ -205,7 +205,7 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
                       triggerHaptic('tap');
                       onSignInGithub();
                     }}
-                    className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#C89A48]/50"
+                    className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-obsidian-800 border border-white/[0.09] text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50"
                   >
                     <GitHubMark className="w-3.5 h-3.5" />
                     <span>GitHub</span>
@@ -215,9 +215,9 @@ export const GetStartedMenu: React.FC<GetStartedMenuProps> = ({
 
               <label
                 onClick={() => triggerHaptic('subtle')}
-                className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-[#83B9AE]/50 cursor-pointer"
+                className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-obsidian-850 border border-white/[0.09] text-ivory-100 text-xs font-medium rounded-lg hover:border-teal-400/50 cursor-pointer"
               >
-                <Upload className="w-3.5 h-3.5 text-[#83B9AE]" />
+                <Upload className="w-3.5 h-3.5 text-teal-400" />
                 <span>Restore JSON</span>
                 <input
                   type="file"

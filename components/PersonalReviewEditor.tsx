@@ -219,32 +219,32 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
       className={
         embedded
           ? 'space-y-6'
-          : 'bg-[#151922] border border-white/[0.09] rounded-xl p-5 sm:p-8 space-y-7'
+          : 'bg-obsidian-850 border border-white/[0.09] rounded-xl p-5 sm:p-8 space-y-7'
       }
     >
       {/* Journal Header + Honest Save State */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <p className="text-xs font-medium text-[#C89A48] tabular-nums">
+          <p className="text-xs font-medium text-gold-500 tabular-nums">
             Personal Fragrance Journal · {completion.completedCount}/4 Stages Logged
           </p>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F1EEE8] mt-0.5">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ivory-100 mt-0.5">
             My Experience with {fragranceName}
           </h2>
-          <p className="text-xs text-[#9296A1] mt-1">
+          <p className="text-xs text-ash-400 mt-1">
             {brand} · Guided wear log saved privately to your archive.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           {saveState === 'dirty' && (
-            <span className="text-xs text-[#C89A48] font-medium">Unsaved changes</span>
+            <span className="text-xs text-gold-500 font-medium">Unsaved changes</span>
           )}
           {saveState === 'saving' && (
-            <span className="text-xs text-[#83B9AE] font-medium">Saving...</span>
+            <span className="text-xs text-teal-400 font-medium">Saving...</span>
           )}
           {saveState === 'saved' && !isDirty && (
-            <span className="inline-flex items-center gap-1 text-xs text-[#64A995] font-medium">
+            <span className="inline-flex items-center gap-1 text-xs text-success-500 font-medium">
               <Check className="w-3.5 h-3.5" />
               <span>Saved</span>
             </span>
@@ -257,7 +257,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 triggerHaptic('subtle');
                 setConfirmClear(true);
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 bg-[#10141C] border border-white/[0.09] text-[#9296A1] text-xs font-medium rounded-lg hover:text-[#D96B70] hover:border-[#D96B70]/40"
+              className="tactile-press inline-flex items-center gap-1.5 px-3 py-2 bg-obsidian-900 border border-white/[0.09] text-ash-400 text-xs font-medium rounded-lg hover:text-error-500 hover:border-error-500/40"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
@@ -266,13 +266,13 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
             <div
               role="alertdialog"
               aria-label="Confirm reset journal entry"
-              className="animate-atelier-reveal inline-flex items-center gap-2.5 bg-[#1B202B] border border-[#D96B70]/50 rounded-lg px-3 py-1.5"
+              className="animate-atelier-reveal inline-flex items-center gap-2.5 bg-obsidian-800 border border-error-500/50 rounded-lg px-3 py-1.5"
             >
-              <span className="text-xs text-[#F1EEE8]">Clear this entry?</span>
+              <span className="text-xs text-ivory-100">Clear this entry?</span>
               <button
                 type="button"
                 onClick={handleConfirmClear}
-                className="tactile-press text-xs font-semibold text-[#D96B70] hover:underline"
+                className="tactile-press text-xs font-semibold text-error-500 hover:underline"
               >
                 Confirm Reset
               </button>
@@ -282,7 +282,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                   triggerHaptic('subtle');
                   setConfirmClear(false);
                 }}
-                className="tactile-press text-xs text-[#9296A1] hover:text-[#F1EEE8]"
+                className="tactile-press text-xs text-ash-400 hover:text-ivory-100"
               >
                 Cancel
               </button>
@@ -292,7 +292,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
           <button
             type="button"
             onClick={handleManualSave}
-            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#C89A48] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D6AA5B]"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-gold-500 text-obsidian-950 text-xs font-semibold rounded-lg hover:bg-[#D6AA5B]"
           >
             <Save className="w-3.5 h-3.5" />
             <span>Save Journal Entry</span>
@@ -315,26 +315,26 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
               }}
               aria-current={isCurrent ? 'step' : undefined}
               className={`tactile-press relative pb-3.5 pt-1 text-left transition-colors ${
-                isCurrent ? 'text-[#F1EEE8]' : 'text-[#9296A1] hover:text-[#F1EEE8]'
+                isCurrent ? 'text-ivory-100' : 'text-ash-400 hover:text-ivory-100'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={`font-mono text-[11px] font-semibold tracking-wider ${
-                    isCurrent ? 'text-[#C89A48]' : isDone ? 'text-[#64A995]' : 'text-[#9296A1]'
+                    isCurrent ? 'text-gold-500' : isDone ? 'text-success-500' : 'text-ash-400'
                   }`}
                 >
                   0{s.id}
                 </span>
                 {isDone && (
-                  <Check className="w-3.5 h-3.5 text-[#64A995] shrink-0" aria-label="Stage completed" />
+                  <Check className="w-3.5 h-3.5 text-success-500 shrink-0" aria-label="Stage completed" />
                 )}
               </div>
-              <p className="text-sm font-semibold text-[#F1EEE8] mt-1">{s.title}</p>
-              <p className="text-[11px] text-[#9296A1] mt-0.5 truncate">{s.subtitle}</p>
+              <p className="text-sm font-semibold text-ivory-100 mt-1">{s.title}</p>
+              <p className="text-[11px] text-ash-400 mt-0.5 truncate">{s.subtitle}</p>
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#C89A48] transition-transform duration-150 origin-left ${
+                className={`absolute inset-x-0 bottom-0 h-[2px] bg-gold-500 transition-transform duration-150 origin-left ${
                   isCurrent ? 'scale-x-100' : 'scale-x-0'
                 }`}
               />
@@ -347,10 +347,10 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
       {stage === 1 && (
         <div className="animate-atelier-reveal space-y-6">
           <div className="space-y-2.5">
-            <label htmlFor={`first-spray-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+            <label htmlFor={`first-spray-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
               First spray &amp; opening experience
             </label>
-            <p className="text-xs text-[#9296A1]">
+            <p className="text-xs text-ash-400">
               Capture what hits in the first 5–10 minutes on skin or tester strip.
             </p>
             <div className="flex flex-wrap gap-2 pt-0.5">
@@ -359,7 +359,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                   key={tag}
                   type="button"
                   onClick={() => appendImpressionTag(tag)}
-                  className="tactile-press px-2.5 py-1 rounded-md bg-[#1B202B] border border-white/[0.08] text-[11px] text-[#9296A1] hover:text-[#C89A48] hover:border-[#C89A48]/40"
+                  className="tactile-press px-2.5 py-1 rounded-md bg-obsidian-800 border border-white/[0.08] text-[11px] text-ash-400 hover:text-gold-500 hover:border-gold-500/40"
                 >
                   + {tag}
                 </button>
@@ -371,15 +371,15 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
               value={draft.firstSprayImpression}
               onChange={(e) => updateField('firstSprayImpression', e.target.value)}
               placeholder="e.g. Crisp bergamot and spicy cardamom burst out cleanly before warming up..."
-              className="w-full p-4 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 leading-relaxed focus:outline-none focus:border-[#C89A48]"
+              className="w-full p-4 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 leading-relaxed focus:outline-none focus:border-gold-500"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor={`overall-feeling-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+            <label htmlFor={`overall-feeling-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
               Mood, personality &amp; overall feeling
             </label>
-            <p className="text-xs text-[#9296A1]">
+            <p className="text-xs text-ash-400">
               What atmosphere, confidence, or personal impression does wearing it create?
             </p>
             <textarea
@@ -388,7 +388,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
               value={draft.overallFeeling}
               onChange={(e) => updateField('overallFeeling', e.target.value)}
               placeholder="e.g. Effortlessly composed, clean, approachable yet polished..."
-              className="w-full p-4 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 leading-relaxed focus:outline-none focus:border-[#C89A48]"
+              className="w-full p-4 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 leading-relaxed focus:outline-none focus:border-gold-500"
             />
           </div>
         </div>
@@ -398,10 +398,10 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
       {stage === 2 && (
         <div className="animate-atelier-reveal space-y-6">
           <div className="space-y-2">
-            <label htmlFor={`dry-down-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+            <label htmlFor={`dry-down-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
               Dry-down evolution (30–60+ minutes)
             </label>
-            <p className="text-xs text-[#9296A1]">
+            <p className="text-xs text-ash-400">
               How did the heart and base settle on your skin over time?
             </p>
             <textarea
@@ -410,15 +410,15 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
               value={draft.dryDownExperience}
               onChange={(e) => updateField('dryDownExperience', e.target.value)}
               placeholder="e.g. Bright citrus softens into smoked tea and smooth ambroxan after 45 minutes..."
-              className="w-full p-4 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 leading-relaxed focus:outline-none focus:border-[#C89A48]"
+              className="w-full p-4 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 leading-relaxed focus:outline-none focus:border-gold-500"
             />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-3">
+            <div className="bg-obsidian-900 border border-white/[0.08] rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-[#F1EEE8]">Projection &amp; Sillage</span>
-                <span className="text-xs font-medium text-[#C89A48]">
+                <span className="text-sm font-medium text-ivory-100">Projection &amp; Sillage</span>
+                <span className="text-xs font-medium text-gold-500">
                   {draft.projection || 'Unset'}
                 </span>
               </div>
@@ -435,12 +435,12 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                       }}
                       className={`tactile-press p-2.5 rounded-lg border text-left transition-colors ${
                         active
-                          ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48]'
-                          : 'bg-[#151922] text-[#F1EEE8] border-white/[0.08] hover:border-white/25'
+                          ? 'bg-gold-500 text-obsidian-950 border-gold-500'
+                          : 'bg-obsidian-850 text-ivory-100 border-white/[0.08] hover:border-white/25'
                       }`}
                     >
                       <p className="text-xs font-semibold">{opt.label}</p>
-                      <p className={`text-[10px] mt-0.5 ${active ? 'text-[#0B0D12]/80' : 'text-[#9296A1]'}`}>
+                      <p className={`text-[10px] mt-0.5 ${active ? 'text-obsidian-950/80' : 'text-ash-400'}`}>
                         {opt.hint}
                       </p>
                     </button>
@@ -449,8 +449,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-3">
-              <label htmlFor={`longevity-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+            <div className="bg-obsidian-900 border border-white/[0.08] rounded-xl p-4 space-y-3">
+              <label htmlFor={`longevity-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
                 Observed Longevity
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -464,8 +464,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     }}
                     className={`tactile-press px-2.5 py-1 rounded-md border text-[11px] font-mono ${
                       draft.longevity === preset
-                        ? 'bg-[#83B9AE] text-[#0B0D12] border-[#83B9AE] font-semibold'
-                        : 'bg-[#151922] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                        ? 'bg-teal-400 text-obsidian-950 border-teal-400 font-semibold'
+                        : 'bg-obsidian-850 text-ash-400 border-white/[0.08] hover:text-ivory-100'
                     }`}
                   >
                     {preset}
@@ -478,7 +478,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 value={draft.longevity}
                 onChange={(e) => updateField('longevity', e.target.value)}
                 placeholder="Or enter exact observation (e.g. 7h on skin, 14h on shirt)"
-                className="w-full px-3.5 py-2.5 bg-[#151922] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+                className="w-full px-3.5 py-2.5 bg-obsidian-850 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 focus:outline-none focus:border-gold-500"
               />
             </div>
           </div>
@@ -490,20 +490,20 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
         <div className="animate-atelier-reveal space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Sweetness Slider */}
-            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-5 space-y-4">
+            <div className="bg-obsidian-900 border border-white/[0.08] rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor={`sweetness-range-${fragranceId}`} className="text-sm font-medium text-[#F1EEE8]">
+                <label htmlFor={`sweetness-range-${fragranceId}`} className="text-sm font-medium text-ivory-100">
                   Sweetness Balance
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#C89A48] tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-gold-500 tabular-nums">
                     {sweetnessLabel(draft.sweetnessLevel)}
                   </span>
                   {draft.sweetnessLevel !== null && (
                     <button
                       type="button"
                       onClick={() => updateField('sweetnessLevel', null)}
-                      className="text-[11px] text-[#9296A1] hover:text-[#F1EEE8]"
+                      className="text-[11px] text-ash-400 hover:text-ivory-100"
                     >
                       Clear
                     </button>
@@ -523,7 +523,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 }}
                 className="w-full atelier-slider"
               />
-              <div className="flex justify-between text-[11px] text-[#9296A1]">
+              <div className="flex justify-between text-[11px] text-ash-400">
                 <span>1 · Dry / Bone Crisp</span>
                 <span>5 · Balanced</span>
                 <span>10 · Syrupy Sweet</span>
@@ -531,20 +531,20 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
             </div>
 
             {/* Freshness Slider */}
-            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-5 space-y-4">
+            <div className="bg-obsidian-900 border border-white/[0.08] rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor={`freshness-range-${fragranceId}`} className="text-sm font-medium text-[#F1EEE8]">
+                <label htmlFor={`freshness-range-${fragranceId}`} className="text-sm font-medium text-ivory-100">
                   Freshness &amp; Airiness
                 </label>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[#83B9AE] tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-teal-400 tabular-nums">
                     {freshnessLabel(draft.freshnessLevel)}
                   </span>
                   {draft.freshnessLevel !== null && (
                     <button
                       type="button"
                       onClick={() => updateField('freshnessLevel', null)}
-                      className="text-[11px] text-[#9296A1] hover:text-[#F1EEE8]"
+                      className="text-[11px] text-ash-400 hover:text-ivory-100"
                     >
                       Clear
                     </button>
@@ -564,7 +564,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 }}
                 className="w-full atelier-slider slider-teal"
               />
-              <div className="flex justify-between text-[11px] text-[#9296A1]">
+              <div className="flex justify-between text-[11px] text-ash-400">
                 <span>1 · Dense / Resinous</span>
                 <span>5 · Versatile</span>
                 <span>10 · Ultra-Crisp</span>
@@ -574,7 +574,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2.5">
-              <label htmlFor={`best-weather-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              <label htmlFor={`best-weather-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
                 Preferred weather for me
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -588,8 +588,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     }}
                     className={`tactile-press px-2.5 py-1 rounded-md border text-[11px] ${
                       draft.bestWeatherForMe === chip
-                        ? 'bg-[#83B9AE] text-[#0B0D12] border-[#83B9AE] font-semibold'
-                        : 'bg-[#10141C] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                        ? 'bg-teal-400 text-obsidian-950 border-teal-400 font-semibold'
+                        : 'bg-obsidian-900 text-ash-400 border-white/[0.08] hover:text-ivory-100'
                     }`}
                   >
                     {chip}
@@ -602,12 +602,12 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 value={draft.bestWeatherForMe}
                 onChange={(e) => updateField('bestWeatherForMe', e.target.value)}
                 placeholder="e.g. Cool monsoon evening, 18°C winter night..."
-                className="w-full px-4 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+                className="w-full px-4 py-2.5 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 focus:outline-none focus:border-gold-500"
               />
             </div>
 
             <div className="space-y-2.5">
-              <label htmlFor={`best-occasion-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              <label htmlFor={`best-occasion-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
                 Preferred occasion for me
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -621,8 +621,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     }}
                     className={`tactile-press px-2.5 py-1 rounded-md border text-[11px] ${
                       draft.bestOccasionForMe === chip
-                        ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48] font-semibold'
-                        : 'bg-[#10141C] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                        ? 'bg-gold-500 text-obsidian-950 border-gold-500 font-semibold'
+                        : 'bg-obsidian-900 text-ash-400 border-white/[0.08] hover:text-ivory-100'
                     }`}
                   >
                     {chip}
@@ -635,7 +635,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 value={draft.bestOccasionForMe}
                 onChange={(e) => updateField('bestOccasionForMe', e.target.value)}
                 placeholder="e.g. Smart casual dinner, office AC..."
-                className="w-full px-4 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+                className="w-full px-4 py-2.5 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 focus:outline-none focus:border-gold-500"
               />
             </div>
           </div>
@@ -647,7 +647,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
         <div className="animate-atelier-reveal space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <label htmlFor={`liked-${fragranceId}`} className="block text-xs font-semibold uppercase tracking-wider text-[#64A995]">
+              <label htmlFor={`liked-${fragranceId}`} className="block text-xs font-semibold uppercase tracking-wider text-success-500">
                 What I Liked
               </label>
               <textarea
@@ -656,12 +656,12 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 value={draft.finalThoughts.liked}
                 onChange={(e) => updateFinalThought('liked', e.target.value)}
                 placeholder="Standout accords, bottle presentation, value, or compliment factor..."
-                className="w-full p-3.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#64A995]"
+                className="w-full p-3.5 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 focus:outline-none focus:border-success-500"
               />
             </div>
 
             <div className="space-y-2">
-              <label htmlFor={`disliked-${fragranceId}`} className="block text-xs font-semibold uppercase tracking-wider text-[#D96B70]">
+              <label htmlFor={`disliked-${fragranceId}`} className="block text-xs font-semibold uppercase tracking-wider text-error-500">
                 What I Disliked
               </label>
               <textarea
@@ -670,14 +670,14 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 value={draft.finalThoughts.disliked}
                 onChange={(e) => updateFinalThought('disliked', e.target.value)}
                 placeholder="Harsh opening, excessive sweetness, short longevity, or caveats..."
-                className="w-full p-3.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#D96B70]"
+                className="w-full p-3.5 bg-obsidian-900 border border-white/[0.09] rounded-lg text-sm text-ivory-100 placeholder-ash-400/65 focus:outline-none focus:border-error-500"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-2.5">
-              <span className="block text-xs font-medium text-[#F1EEE8]">Would I purchase a full bottle?</span>
+            <div className="bg-obsidian-900 border border-white/[0.08] rounded-xl p-4 space-y-2.5">
+              <span className="block text-xs font-medium text-ivory-100">Would I purchase a full bottle?</span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(['Yes', 'Decant First', 'Undecided', 'No'] as const).map((opt) => (
                   <button
@@ -689,8 +689,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     }}
                     className={`tactile-press py-2 px-2 rounded-lg border text-xs font-medium ${
                       draft.finalThoughts.wouldPurchase === opt
-                        ? 'bg-[#C89A48] text-[#0B0D12] border-[#C89A48] font-semibold'
-                        : 'bg-[#151922] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                        ? 'bg-gold-500 text-obsidian-950 border-gold-500 font-semibold'
+                        : 'bg-obsidian-850 text-ash-400 border-white/[0.08] hover:text-ivory-100'
                     }`}
                   >
                     {opt}
@@ -699,8 +699,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-2.5">
-              <span className="block text-xs font-medium text-[#F1EEE8]">Would I recommend it?</span>
+            <div className="bg-obsidian-900 border border-white/[0.08] rounded-xl p-4 space-y-2.5">
+              <span className="block text-xs font-medium text-ivory-100">Would I recommend it?</span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {(['Yes', 'Situational', 'Undecided', 'No'] as const).map((opt) => (
                   <button
@@ -712,8 +712,8 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     }}
                     className={`tactile-press py-2 px-2 rounded-lg border text-xs font-medium ${
                       draft.finalThoughts.wouldRecommend === opt
-                        ? 'bg-[#83B9AE] text-[#0B0D12] border-[#83B9AE] font-semibold'
-                        : 'bg-[#151922] text-[#9296A1] border-white/[0.08] hover:text-[#F1EEE8]'
+                        ? 'bg-teal-400 text-obsidian-950 border-teal-400 font-semibold'
+                        : 'bg-obsidian-850 text-ash-400 border-white/[0.08] hover:text-ivory-100'
                     }`}
                   >
                     {opt}
@@ -725,12 +725,12 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
 
           {/* Personal Rating Control + Review Date + Batch Notes */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 pt-2">
-            <div className="md:col-span-5 bg-[#10141C] border border-white/[0.08] rounded-xl p-4 space-y-3">
+            <div className="md:col-span-5 bg-obsidian-900 border border-white/[0.08] rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <label htmlFor={`rating-slider-${fragranceId}`} className="text-sm font-medium text-[#F1EEE8]">
+                <label htmlFor={`rating-slider-${fragranceId}`} className="text-sm font-medium text-ivory-100">
                   Personal Score (0–10)
                 </label>
-                <span className="font-mono text-lg font-semibold text-[#C89A48] tabular-nums">
+                <span className="font-mono text-lg font-semibold text-gold-500 tabular-nums">
                   {draft.personalRating !== null ? `${draft.personalRating.toFixed(1)} / 10` : 'Unrated'}
                 </span>
               </div>
@@ -744,7 +744,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     const base = draft.personalRating ?? 7.5;
                     updateField('personalRating', Math.max(0, Math.round((base - 0.5) * 2) / 2));
                   }}
-                  className="tactile-press w-8 h-8 rounded-lg bg-[#151922] border border-white/[0.09] flex items-center justify-center text-[#F1EEE8] hover:border-[#C89A48]"
+                  className="tactile-press w-8 h-8 rounded-lg bg-obsidian-850 border border-white/[0.09] flex items-center justify-center text-ivory-100 hover:border-gold-500"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -766,7 +766,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                     const base = draft.personalRating ?? 7.0;
                     updateField('personalRating', Math.min(10, Math.round((base + 0.5) * 2) / 2));
                   }}
-                  className="tactile-press w-8 h-8 rounded-lg bg-[#151922] border border-white/[0.09] flex items-center justify-center text-[#F1EEE8] hover:border-[#C89A48]"
+                  className="tactile-press w-8 h-8 rounded-lg bg-obsidian-850 border border-white/[0.09] flex items-center justify-center text-ivory-100 hover:border-gold-500"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -775,7 +775,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 <button
                   type="button"
                   onClick={() => updateField('personalRating', null)}
-                  className="text-[11px] text-[#9296A1] hover:text-[#F1EEE8]"
+                  className="text-[11px] text-ash-400 hover:text-ivory-100"
                 >
                   Clear rating
                 </button>
@@ -783,7 +783,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
             </div>
 
             <div className="md:col-span-3 space-y-2">
-              <label htmlFor={`review-date-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              <label htmlFor={`review-date-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
                 Review Date
               </label>
               <div className="flex items-center gap-2">
@@ -792,13 +792,13 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                   type="date"
                   value={draft.reviewDate}
                   onChange={(e) => updateField('reviewDate', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg font-mono text-xs text-[#F1EEE8] focus:outline-none focus:border-[#C89A48]"
+                  className="w-full px-3.5 py-2.5 bg-obsidian-900 border border-white/[0.09] rounded-lg font-mono text-xs text-ivory-100 focus:outline-none focus:border-gold-500"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => updateField('reviewDate', new Date().toISOString().slice(0, 10))}
-                className="inline-flex items-center gap-1 text-[11px] text-[#83B9AE] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] text-teal-400 hover:underline"
               >
                 <Calendar className="w-3 h-3" />
                 <span>Set today</span>
@@ -806,7 +806,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
             </div>
 
             <div className="md:col-span-4 space-y-2">
-              <label htmlFor={`personal-notes-${fragranceId}`} className="block text-sm font-medium text-[#F1EEE8]">
+              <label htmlFor={`personal-notes-${fragranceId}`} className="block text-sm font-medium text-ivory-100">
                 Batch / Layering Notes
               </label>
               <textarea
@@ -815,7 +815,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 value={draft.personalNotes}
                 onChange={(e) => updateField('personalNotes', e.target.value)}
                 placeholder="Batch code, maceration progress, layering pairings..."
-                className="w-full p-3 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-[#9296A1]/65 focus:outline-none focus:border-[#C89A48]"
+                className="w-full p-3 bg-obsidian-900 border border-white/[0.09] rounded-lg text-xs text-ivory-100 placeholder-ash-400/65 focus:outline-none focus:border-gold-500"
               />
             </div>
           </div>
@@ -831,7 +831,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
             triggerHaptic('subtle');
             setStage((prev) => (prev > 1 ? ((prev - 1) as StageId) : 1));
           }}
-          className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] rounded-lg hover:border-white/25 disabled:opacity-40 disabled:pointer-events-none"
+          className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-obsidian-900 border border-white/[0.09] text-xs font-medium text-ivory-100 rounded-lg hover:border-white/25 disabled:opacity-40 disabled:pointer-events-none"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Previous Stage</span>
@@ -845,7 +845,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
                 triggerHaptic('tap');
                 setStage((prev) => (prev < 4 ? ((prev + 1) as StageId) : 4));
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2 bg-[#1B202B] border border-[#C89A48]/50 text-xs font-semibold text-[#C89A48] rounded-lg hover:bg-[#C89A48] hover:text-[#0B0D12]"
+              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2 bg-obsidian-800 border border-gold-500/50 text-xs font-semibold text-gold-500 rounded-lg hover:bg-gold-500 hover:text-obsidian-950"
             >
               <span>Next: {STAGES[stage].title}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -854,7 +854,7 @@ export const PersonalReviewEditor: React.FC<PersonalReviewEditorProps> = ({
             <button
               type="button"
               onClick={handleManualSave}
-              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2 bg-[#64A995] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#77BAA6]"
+              className="tactile-press inline-flex items-center gap-1.5 px-5 py-2 bg-success-500 text-obsidian-950 text-xs font-semibold rounded-lg hover:bg-[#77BAA6]"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Complete &amp; Save Verdict</span>
