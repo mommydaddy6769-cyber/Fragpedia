@@ -23,6 +23,8 @@ export interface ProfileStats {
   following: number;
   helpfulVotes: number;
   badges: string[];
+  uniqueBrands: number;
+  uniqueCategories: number;
 }
 
 export interface PublicReview {
@@ -150,6 +152,8 @@ export function createAnonymousUser(): PublicProfile {
       following: 0,
       helpfulVotes: 0,
       badges: ['Newcomer'],
+      uniqueBrands: 0,
+      uniqueCategories: 0,
     },
     isPublic: true,
   };

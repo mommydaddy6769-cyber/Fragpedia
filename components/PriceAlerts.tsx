@@ -8,16 +8,15 @@ import {
   AlertTriangle, CheckCircle, Clock, DollarSign,
   ChevronDown, ChevronUp, Filter, X
 } from 'lucide-react';
-import { FragranceEntry, PricingInfo } from '../types';
+import { FragranceEntry, IndianPricing } from '../types';
 import {
-  addPriceAlert,
-  removePriceAlert,
+  createPriceAlert,
+  deletePriceAlert,
   updatePriceAlert,
-  getPriceAlerts,
+  getAllActiveAlerts,
   checkPriceAlerts,
   PriceAlert,
-  AlertType,
-  PriceHistoryEntry
+  PricePoint
 } from '../src/services/priceAlerts';
 import { formatInr } from '../src/utils/fragranceHelpers';
 import { triggerHaptic } from '../src/utils/haptics';
@@ -26,7 +25,7 @@ import { BottleImage } from './BottleImage';
 interface PriceAlertsProps {
   fragrances: FragranceEntry[];
   onSelectFragrance: (f: FragranceEntry) => void;
-  onFetchCurrentPrice?: (fragranceId: string) => Promise<PricingInfo | null>;
+  onFetchCurrentPrice?: (fragranceId: string) => Promise<IndianPricing | null>;
 }
 
 const ALERT_TYPE_CONFIG = {
@@ -48,19 +47,19 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
   onSelectFragrance,
   onFetchCurrentPrice
 }) => {
-  const [alerts, setAlerts] = useState<PriceAlert[]>(() => getPriceAlerts());
-  const [priceHistory, setPriceHistory] = useState<Record<string, PriceHistoryEntry[]>>({});
+  const [alerts, setAlerts] = useState<PriceAlert[]>(() => getAllActiveAlerts());
+  const [priceHistory, setPriceHistory] = useState<Record<string, PricePoint[]>>({});
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingAlert, setEditingAlert] = useState<PriceAlert | null>(null);
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'triggered'>('all');
-  const [filterType, setFilterType] = useState<'all' | AlertType>('all');
+  const [filterType, setFilterType] = useState<'all' | 'price_drop' | 'restock'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
   const [isChecking, setIsChecking] = useState(false);
 
   // Refresh alerts when fragrances change
   useEffect(() => {
-    setAlerts(getPriceAlerts());
+    setAlerts(getAllActiveAlerts());
   }, [fragrances]);
 
   const filteredAlerts = useMemo(() => {
@@ -84,15 +83,15 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
 
   const handleAddAlert = (fragrance: FragranceEntry, data: Partial<PriceAlert>) => {
     triggerHaptic('success');
-    const newAlert = addPriceAlert({
-      fragranceId: fragrance.id,
-      fragranceName: fragrance.name,
-      fragranceBrand: fragrance.brand,
-      fragranceImageUrl: fragrance.imageUrl,
-      alertType: data.alertType || 'price_drop',
-      targetPriceInr: data.targetPriceInr,
-      enabled: true,
-    });
+    const newAlert = createPriceAlert(
+      fragrance.id,
+      fragrance.name,
+      fragrance.brand,
+      data.targetPriceInr ?? 0,
+      'any',
+      'Any Retailer',
+      { notifyOnDrop: data.alertType === 'price_drop', notifyOnRestock: data.alertType === 'restock' }
+    );
     setAlerts(prev => [...prev, newAlert]);
     setShowAddModal(false);
     setEditingAlert(null);
@@ -101,28 +100,28 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
   const handleUpdateAlert = (alertId: string, data: Partial<PriceAlert>) => {
     triggerHaptic('tap');
     updatePriceAlert(alertId, data);
-    setAlerts(getPriceAlerts());
+    setAlerts(getAllActiveAlerts());
     setEditingAlert(null);
   };
 
   const handleRemoveAlert = (alertId: string) => {
     triggerHaptic('tap');
-    removePriceAlert(alertId);
-    setAlerts(getPriceAlerts());
+    deletePriceAlert(alertId);
+    setAlerts(getAllActiveAlerts());
   };
 
   const handleCheckPrices = async () => {
-    if (isChecking || !onFetchCurrentPrice) return;
+    if (isChecking) return;
 
     setIsChecking(true);
     triggerHaptic('tap');
 
-    const results = await checkPriceAlerts(alerts, onFetchCurrentPrice);
-    setAlerts(getPriceAlerts());
+    const results = await checkPriceAlerts(fragrances);
+    setAlerts(getAllActiveAlerts());
     setLastChecked(new Date());
 
     // Show toast/summary of triggered alerts
-    const triggered = results.filter(r => r.triggered);
+    const triggered = results.filter(r => r.triggeredAlerts.length > 0);
     if (triggered.length > 0) {
       console.log(`${triggered.length} alerts triggered!`);
     }
@@ -149,7 +148,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-gold-500">Price Alerts</p>
-          <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8]">
+          <h2 className="font-serif text-2xl font-semibold text-ivory-100">
             Never Miss a Deal
           </h2>
           <p className="text-sm text-ash-400 mt-1">
@@ -161,7 +160,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
           <button
             onClick={handleCheckPrices}
             disabled={isChecking || !onFetchCurrentPrice || activeAlerts.length === 0}
-            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] rounded-lg hover:bg-[#1B202B] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian-850 border border-glass-border text-xs font-medium text-ivory-100 rounded-lg hover:bg-obsidian-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RotateCcw className={`w-4 h-4 ${isChecking ? 'animate-spin' : ''}`} />
             {isChecking ? 'Checking...' : 'Check Now'}
@@ -169,7 +168,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
 
           <button
             onClick={() => handleOpenAddModal()}
-            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-gold-500 text-[#0B0D12] font-semibold rounded-lg hover:bg-[#D5AA5C]"
+            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-gold-500 text-obsidian-900 font-semibold rounded-lg hover:bg-[#D5AA5C]"
           >
             <Bell className="w-4 h-4" />
             Add Alert
@@ -179,19 +178,19 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
 
       {/* Stats Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4">
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4">
           <p className="text-[10px] uppercase tracking-wider text-ash-400 mb-1">Total Alerts</p>
-          <p className="font-mono text-2xl font-bold text-[#F1EEE8] tabular-nums">{alerts.length}</p>
+          <p className="font-mono text-2xl font-bold text-ivory-100 tabular-nums">{alerts.length}</p>
         </div>
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4">
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4">
           <p className="text-[10px] uppercase tracking-wider text-ash-400 mb-1">Active</p>
           <p className="font-mono text-2xl font-bold text-emerald-400 tabular-nums">{activeAlerts.length}</p>
         </div>
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4">
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4">
           <p className="text-[10px] uppercase tracking-wider text-ash-400 mb-1">Triggered</p>
           <p className="font-mono text-2xl font-bold text-gold-400 tabular-nums">{triggeredAlerts.length}</p>
         </div>
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4">
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4">
           <p className="text-[10px] uppercase tracking-wider text-ash-400 mb-1">Last Checked</p>
           <p className="font-mono text-sm font-bold text-ash-400">
             {lastChecked ? lastChecked.toLocaleTimeString() : 'Never'}
@@ -200,7 +199,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
       </div>
 
       {/* Filters */}
-      <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4 space-y-3">
+      <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[200px]">
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ash-500" />
@@ -209,14 +208,14 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search fragrance or brand..."
-              className="w-full pl-10 pr-4 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] placeholder-ash-500 focus-luxury"
+              className="w-full pl-10 pr-4 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-sm text-ivory-100 placeholder-ash-500 focus-luxury"
             />
           </div>
 
           <select
             value={filterStatus}
             onChange={e => setFilterStatus(e.target.value as any)}
-            className="px-4 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] focus-luxury"
+            className="px-4 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-sm text-ivory-100 focus-luxury"
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
@@ -228,7 +227,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
           <select
             value={filterType}
             onChange={e => setFilterType(e.target.value as any)}
-            className="px-4 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] focus-luxury"
+            className="px-4 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-sm text-ivory-100 focus-luxury"
           >
             <option value="all">All Types</option>
             <option value="price_drop">Price Drop</option>
@@ -241,9 +240,9 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
 
       {/* Alerts List */}
       {filteredAlerts.length === 0 ? (
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-8 text-center">
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-8 text-center">
           <Bell className="w-12 h-12 mx-auto text-ash-400 mb-4" />
-          <h3 className="font-serif text-xl text-[#F1EEE8] mb-2">No alerts yet</h3>
+          <h3 className="font-serif text-xl text-ivory-100 mb-2">No alerts yet</h3>
           <p className="text-ash-400 mb-4">
             {alerts.length === 0
               ? 'Add your first price alert to get notified when fragrances go on sale'
@@ -251,7 +250,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
           </p>
           <button
             onClick={() => handleOpenAddModal()}
-            className="tactile-press inline-flex items-center gap-2 px-5 py-2.5 bg-gold-500 text-[#0B0D12] font-semibold rounded-lg hover:bg-[#D5AA5C]"
+            className="tactile-press inline-flex items-center gap-2 px-5 py-2.5 bg-gold-500 text-obsidian-900 font-semibold rounded-lg hover:bg-[#D5AA5C]"
           >
             <Bell className="w-4 h-4" />
             Create Alert
@@ -274,13 +273,13 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
             return (
               <article
                 key={alert.id}
-                className={`bg-[#151922] border border-white/[0.09] rounded-xl p-4 space-y-3 transition-colors ${
+                className={`bg-obsidian-800 border border-glass-border rounded-xl p-4 space-y-3 transition-colors ${
                   alert.status === 'triggered' ? 'border-gold-500/30 bg-gold-500/5' : ''
                 }`}
                 role="listitem"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-14 h-16 rounded-lg overflow-hidden shrink-0 border border-white/[0.09] bg-[#10141C] relative">
+                  <div className="w-14 h-16 rounded-lg overflow-hidden shrink-0 border border-glass-border bg-obsidian-850 relative">
                     {fragrance.imageUrl ? (
                       <BottleImage src={fragrance.imageUrl} alt={fragrance.name} />
                     ) : (
@@ -297,12 +296,12 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="text-[10px] uppercase tracking-[0.14em] font-semibold text-gold-500 truncate">{fragrance.brand}</p>
-                        <h4 className="font-serif text-base font-semibold text-[#F1EEE8] truncate">{fragrance.name}</h4>
+                        <h4 className="font-serif text-base font-semibold text-ivory-100 truncate">{fragrance.name}</h4>
                         <p className="text-[11px] text-ash-400">{fragrance.category}</p>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${statusConfig.bg} ${statusConfig.color} ${statusConfig.border} text-xs font-medium`}>
+                        <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${statusConfig.bg} ${statusConfig.color} text-xs font-medium`}>
                           {statusConfig.icon}
                           {statusConfig.label}
                         </div>
@@ -331,7 +330,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.08]">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-glass-border">
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-ash-400">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
@@ -359,14 +358,14 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onSelectFragrance(fragrance)}
-                      className="tactile-press px-3 py-1.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] hover:bg-[#1B202B]"
+                      className="tactile-press px-3 py-1.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 hover:bg-obsidian-700"
                     >
                       View
                     </button>
                     {alert.status === 'active' && (
                       <button
                         onClick={() => handleUpdateAlert(alert.id, { status: 'dismissed' })}
-                        className="tactile-press px-3 py-1.5 bg-[#10141C] border border-red-500/30 rounded-lg text-xs text-red-400 hover:bg-red-500/10"
+                        className="tactile-press px-3 py-1.5 bg-obsidian-850 border border-red-500/30 rounded-lg text-xs text-red-400 hover:bg-red-500/10"
                       >
                         Dismiss
                       </button>
@@ -374,7 +373,7 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
                     {alert.status === 'triggered' && (
                       <button
                         onClick={() => handleUpdateAlert(alert.id, { status: 'active', triggeredAt: undefined, triggeredPriceInr: undefined })}
-                        className="tactile-press px-3 py-1.5 bg-[#10141C] border border-emerald-500/30 rounded-lg text-xs text-emerald-400 hover:bg-emerald-500/10"
+                        className="tactile-press px-3 py-1.5 bg-obsidian-850 border border-emerald-500/30 rounded-lg text-xs text-emerald-400 hover:bg-emerald-500/10"
                       >
                         Reactivate
                       </button>
@@ -404,14 +403,14 @@ export const PriceAlerts: React.FC<PriceAlertsProps> = ({
       {/* Add/Edit Modal */}
       {(showAddModal || editingAlert) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#151922] border border-white/[0.09] rounded-xl w-full max-w-md p-6 animate-slide-up">
+          <div className="bg-obsidian-800 border border-glass-border rounded-xl w-full max-w-md p-6 animate-slide-up">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-serif text-xl font-semibold text-[#F1EEE8]">
+              <h3 className="font-serif text-xl font-semibold text-ivory-100">
                 {editingAlert ? 'Edit Alert' : 'Create Price Alert'}
               </h3>
               <button
                 onClick={() => { triggerHaptic('tap'); setShowAddModal(false); setEditingAlert(null); }}
-                className="tactile-press p-1 text-ash-400 hover:text-[#F1EEE8]"
+                className="tactile-press p-1 text-ash-400 hover:text-ivory-100"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -451,7 +450,7 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
     fragranceId: initialAlert?.fragranceId || '',
     alertType: initialAlert?.alertType || 'price_drop',
     targetPriceInr: initialAlert?.targetPriceInr || undefined,
-    enabled: true,
+    isActive: true,
   });
 
   const [selectedFragrance, setSelectedFragrance] = useState<FragranceEntry | null>(
@@ -478,9 +477,9 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
           <button
             type="button"
             onClick={() => setSelectedFragrance(null)}
-            className="tactile-press w-full flex items-center gap-3 p-3 bg-[#10141C] border border-white/[0.09] rounded-lg text-left hover:border-gold-500/30"
+            className="tactile-press w-full flex items-center gap-3 p-3 bg-obsidian-850 border border-glass-border rounded-lg text-left hover:border-gold-500/30"
           >
-            <div className="w-10 h-12 rounded-lg overflow-hidden border border-white/[0.09] bg-[#10141C] relative">
+            <div className="w-10 h-12 rounded-lg overflow-hidden border border-glass-border bg-obsidian-850 relative">
               {selectedFragrance.imageUrl ? (
                 <BottleImage src={selectedFragrance.imageUrl} alt={selectedFragrance.name} />
               ) : (
@@ -491,7 +490,7 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[10px] uppercase tracking-[0.14em] font-semibold text-gold-500 truncate">{selectedFragrance.brand}</p>
-              <p className="font-serif text-sm font-semibold text-[#F1EEE8] truncate">{selectedFragrance.name}</p>
+              <p className="font-serif text-sm font-semibold text-ivory-100 truncate">{selectedFragrance.name}</p>
               <p className="text-[11px] text-ash-400">{formatInr(selectedFragrance.pricing.sellingPriceInr)}</p>
             </div>
             <ChevronDown className="w-4 h-4 text-ash-400" />
@@ -503,9 +502,9 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
                 key={f.id}
                 type="button"
                 onClick={() => handleFragranceSelect(f)}
-                className="tactile-press w-full flex items-center gap-3 p-3 bg-[#10141C] border border-white/[0.09] rounded-lg text-left hover:border-gold-500/30"
+                className="tactile-press w-full flex items-center gap-3 p-3 bg-obsidian-850 border border-glass-border rounded-lg text-left hover:border-gold-500/30"
               >
-                <div className="w-10 h-12 rounded-lg overflow-hidden border border-white/[0.09] bg-[#10141C] relative">
+                <div className="w-10 h-12 rounded-lg overflow-hidden border border-glass-border bg-obsidian-850 relative">
                   {f.imageUrl ? (
                     <BottleImage src={f.imageUrl} alt={f.name} />
                   ) : (
@@ -516,7 +515,7 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[10px] uppercase tracking-[0.14em] font-semibold text-gold-500 truncate">{f.brand}</p>
-                  <p className="font-serif text-sm font-semibold text-[#F1EEE8] truncate">{f.name}</p>
+                  <p className="font-serif text-sm font-semibold text-ivory-100 truncate">{f.name}</p>
                   <p className="text-[11px] text-ash-400">{formatInr(f.pricing.sellingPriceInr)}</p>
                 </div>
               </button>
@@ -533,22 +532,22 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
             <button
               key={key}
               type="button"
-              onClick={() => setFormData(prev => ({ ...prev, alertType: key as AlertType }))}
+              onClick={() => setFormData(prev => ({ ...prev, alertType: key as PriceAlert['alertType'] }))}
               className={`tactile-press flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-colors ${
                 formData.alertType === key
                   ? 'border-gold-500 bg-gold-500/10'
-                  : 'border-white/[0.09] bg-[#10141C] hover:border-white/[0.16]'
+                  : 'border-glass-border bg-obsidian-850 hover:border-white/[0.16]'
               }`}
             >
               {config.icon}
-              <span className="text-xs font-medium text-[#F1EEE8]">{config.label}</span>
+              <span className="text-xs font-medium text-ivory-100">{config.label}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Target Price */}
-      {(formData.alertType === 'price_drop' || formData.alertType === 'price_below') && (
+      {((formData.alertType as string) === 'price_drop' || (formData.alertType as string) === 'price_below') && (
         <div>
           <label className="block text-[10px] uppercase tracking-wider text-ash-400 mb-2">Target Price (₹)</label>
           <input
@@ -556,7 +555,7 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
             value={formData.targetPriceInr || ''}
             onChange={e => setFormData(prev => ({ ...prev, targetPriceInr: e.target.value ? parseInt(e.target.value) : undefined }))}
             placeholder="e.g., 3500"
-            className="w-full px-4 py-3 bg-[#10141C] border border-white/[0.09] rounded-lg text-sm text-[#F1EEE8] focus-luxury"
+            className="w-full px-4 py-3 bg-obsidian-850 border border-glass-border rounded-lg text-sm text-ivory-100 focus-luxury"
             min="1"
           />
           <p className="text-[10px] text-ash-500 mt-1">Alert when price drops below this amount</p>
@@ -568,14 +567,14 @@ const AlertForm: React.FC<AlertFormProps> = ({ fragrances, initialAlert, onSubmi
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 tactile-press py-3 bg-[#10141C] border border-white/[0.09] rounded-lg font-semibold text-[#F1EEE8] hover:bg-[#1B202B]"
+          className="flex-1 tactile-press py-3 bg-obsidian-850 border border-glass-border rounded-lg font-semibold text-ivory-100 hover:bg-obsidian-700"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={!formData.fragranceId || (formData.alertType !== 'restock' && !formData.targetPriceInr)}
-          className="flex-1 tactile-press py-3 bg-gold-500 text-[#0B0D12] font-semibold rounded-lg hover:bg-[#D5AA5C] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 tactile-press py-3 bg-gold-500 text-obsidian-900 font-semibold rounded-lg hover:bg-[#D5AA5C] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {initialAlert ? 'Save Changes' : 'Create Alert'}
         </button>

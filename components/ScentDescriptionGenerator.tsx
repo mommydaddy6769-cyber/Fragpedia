@@ -10,7 +10,7 @@ import {
   Loader2, X, ChevronDown, Check
 } from 'lucide-react';
 import { FragranceEntry } from '../types';
-import { generateScentDescription, DescriptionStyle, ScentDescription } from '../src/services/scentDescriptions';
+import { generateScentDescription, ScentDescriptionOptions, ScentDescriptionResult } from '../src/services/scentDescriptions';
 import { triggerHaptic } from '../src/utils/haptics';
 import { BottleImage } from './BottleImage';
 
@@ -20,7 +20,7 @@ interface ScentDescriptionGeneratorProps {
   onSelectFragrance: (f: FragranceEntry) => void;
 }
 
-const STYLES: { id: DescriptionStyle; label: string; icon: React.ReactNode; description: string }[] = [
+const STYLES: { id: ScentDescriptionOptions['style']; label: string; icon: React.ReactNode; description: string }[] = [
   { id: 'poetic', label: 'Poetic', icon: <Feather className="w-4 h-4" />, description: 'Evocative, sensory, literary prose' },
   { id: 'technical', label: 'Technical', icon: <Zap className="w-4 h-4" />, description: 'Note breakdown, performance, chemistry' },
   { id: 'marketing', label: 'Marketing', icon: <Megaphone className="w-4 h-4" />, description: 'Persuasive, sales-oriented copy' },
@@ -33,12 +33,12 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
   selectedFragrance,
   onSelectFragrance
 }) => {
-  const [style, setStyle] = useState<DescriptionStyle>('poetic');
-  const [generatedDescription, setGeneratedDescription] = useState<ScentDescription | null>(null);
+  const [style, setStyle] = useState<ScentDescriptionOptions['style']>('poetic');
+  const [generatedDescription, setGeneratedDescription] = useState<ScentDescriptionResult | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [customPrompt, setCustomPrompt] = useState('');
   const [showFragrancePicker, setShowFragrancePicker] = useState(false);
-  const [history, setHistory] = useState<ScentDescription[]>(() => {
+  const [history, setHistory] = useState<ScentDescriptionResult[]>(() => {
     const saved = localStorage.getItem('fragpedia_scent_descriptions');
     return saved ? JSON.parse(saved) : [];
   });
@@ -52,7 +52,7 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
     setIsGenerating(true);
 
     try {
-      const description = await generateScentDescription(selectedFragrance, style, customPrompt || undefined);
+      const description = await generateScentDescription(selectedFragrance, { style }, customPrompt || undefined);
       setGeneratedDescription(description);
       setHistory(prev => [description, ...prev.slice(0, 19)]);
       localStorage.setItem('fragpedia_scent_descriptions', JSON.stringify([description, ...history.slice(0, 19)]));
@@ -67,13 +67,13 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
   const handleCopy = () => {
     if (!generatedDescription) return;
     triggerHaptic('success');
-    navigator.clipboard.writeText(generatedDescription.content);
+    navigator.clipboard.writeText(generatedDescription.description);
   };
 
   const handleDownload = () => {
     if (!generatedDescription || !selectedFragrance) return;
     triggerHaptic('success');
-    const content = `${generatedDescription.content}\n\n---\nGenerated for ${selectedFragrance.brand} ${selectedFragrance.name}\nStyle: ${generatedDescription.style}\nDate: ${new Date().toLocaleDateString()}`;
+    const content = `${generatedDescription.description}\n\n---\nGenerated for ${selectedFragrance.brand} ${selectedFragrance.name}\nStyle: ${generatedDescription.style}\nDate: ${new Date().toLocaleDateString()}`;
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -88,7 +88,7 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
   const renderFragrancePicker = () => (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian-950/90 backdrop-blur-sm animate-fade-in">
       <div className="w-full max-w-2xl max-h-[80vh] card-surface rounded-2xl overflow-hidden animate-slide-up">
-        <div className="flex items-center justify-between p-4 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between p-4 border-b border-glass-border">
           <h3 className="font-serif text-lg font-medium text-ivory-100">Select Fragrance</h3>
           <button
             onClick={() => setShowFragrancePicker(false)}
@@ -150,7 +150,7 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
             <label className="text-xs font-medium text-ash-400 uppercase tracking-wide">Fragrance</label>
             <button
               onClick={() => { triggerHaptic('select'); setShowFragrancePicker(true); }}
-              className="w-full tactile-press card-surface rounded-xl p-4 flex items-center gap-4 hover:border-gold-500/30 border border-white/[0.06] transition-colors"
+              className="w-full tactile-press card-surface rounded-xl p-4 flex items-center gap-4 hover:border-gold-500/30 border border-glass-border transition-colors"
             >
               <div className="w-16 h-20 rounded-lg bg-obsidian-850 overflow-hidden shrink-0">
                 {selectedFragrance?.imageUrl && <BottleImage src={selectedFragrance.imageUrl} alt={selectedFragrance.name} />}
@@ -160,9 +160,7 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
                 <p className="font-serif text-lg font-medium text-ivory-100 truncate">{selectedFragrance?.name || 'Choose from your collection'}</p>
                 {selectedFragrance && (
                   <div className="flex flex-wrap gap-1 mt-2">
-                    {selectedFragrance.categories?.slice(0, 3).map(cat => (
-                      <span key={cat} className="badge badge-teal text-[10px]">{cat}</span>
-                    ))}
+                    <span className="badge badge-teal text-[10px]">{selectedFragrance.category}</span>
                   </div>
                 )}
               </div>
@@ -193,7 +191,7 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
                   className={`w-full tactile-press card-surface rounded-xl p-4 text-left flex items-start gap-3 transition-all ${
                     style === s.id
                       ? 'border-gold-500/50 bg-gold-500/5 ring-1 ring-gold-500/20'
-                      : 'border-white/[0.06] hover:border-gold-500/20'
+                      : 'border-glass-border hover:border-gold-500/20'
                   }`}
                   role="radio"
                   aria-checked={style === s.id}
@@ -271,14 +269,14 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
             </div>
 
             <div className="prose prose-invert max-w-none text-ivory-200 leading-relaxed">
-              <p className="whitespace-pre-wrap">{generatedDescription.content}</p>
+              <p className="whitespace-pre-wrap">{generatedDescription.description}</p>
             </div>
 
-            {generatedDescription.notes && generatedDescription.notes.length > 0 && (
-              <div className="mt-6 pt-6 border-t border-white/[0.06]">
+            {generatedDescription.keyPhrases && generatedDescription.keyPhrases.length > 0 && (
+              <div className="mt-6 pt-6 border-t border-glass-border">
                 <h4 className="text-xs font-medium text-ash-400 uppercase tracking-wide mb-3">Key Notes Referenced</h4>
                 <div className="flex flex-wrap gap-2">
-                  {generatedDescription.notes.map(note => (
+                  {generatedDescription.keyPhrases.map(note => (
                     <span key={note} className="badge badge-teal text-xs">{note}</span>
                   ))}
                 </div>
@@ -295,17 +293,6 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
                 </div>
               </div>
             )}
-
-            {generatedDescription.seasons && generatedDescription.seasons.length > 0 && (
-              <div className="mt-4">
-                <h4 className="text-xs font-medium text-ash-400 uppercase tracking-wide mb-3">Best Seasons</h4>
-                <div className="flex flex-wrap gap-2">
-                  {generatedDescription.seasons.map(season => (
-                    <span key={season} className="badge badge-gold text-xs">{season}</span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -318,20 +305,19 @@ export const ScentDescriptionGenerator: React.FC<ScentDescriptionGeneratorProps>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {history.map((desc, idx) => (
                 <button
-                  key={desc.id}
+                  key={idx}
                   onClick={() => setGeneratedDescription(desc)}
                   className={`w-full tactile-press card-surface rounded-lg p-3 text-left transition-colors ${
-                    generatedDescription?.id === desc.id ? 'ring-1 ring-gold-500/30 bg-gold-500/5' : 'hover:bg-obsidian-800/50'
+                    generatedDescription === desc ? 'ring-1 ring-gold-500/30 bg-gold-500/5' : 'hover:bg-obsidian-800/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <p className="font-serif text-sm font-medium text-ivory-100 truncate pr-2">
-                        {desc.fragranceName}
+                        {desc.description.slice(0, 60)}{desc.description.length > 60 ? '...' : ''}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
                         <span className={`badge badge-gold text-[10px]`}>{desc.style}</span>
-                        <span className="text-[11px] text-ash-500">{new Date(desc.generatedAt).toLocaleDateString()}</span>
                       </div>
                     </div>
                     <PenTool className="w-4 h-4 text-ash-500 shrink-0" />

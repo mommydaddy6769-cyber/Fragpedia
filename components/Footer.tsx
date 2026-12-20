@@ -46,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, totalCount, reviewe
   ] as const;
 
   return (
-    <footer className="no-print border-t border-white/[0.06] bg-obsidian-900/80 text-ivory-100 mt-20" style={{ backdropFilter: 'blur(20px)' }}>
+    <footer className="no-print border-t border-glass-border bg-obsidian-900/80 text-ivory-100 mt-20" style={{ backdropFilter: 'blur(20px)' }}>
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2">
@@ -93,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, totalCount, reviewe
             onClick={handleToggleHaptics}
             aria-pressed={hapticsOn}
             title="Toggle subtle touch feedback alongside press transitions"
-            className="tactile-press px-2.5 py-1 rounded-md border border-white/[0.06] bg-obsidian-800/50 text-[11px] font-medium text-ash-400 hover:text-gold-500 hover:border-gold-500/30 whitespace-nowrap shrink-0"
+            className="tactile-press px-2.5 py-1 rounded-md border border-glass-border bg-obsidian-800/50 text-[11px] font-medium text-ash-400 hover:text-gold-500 hover:border-gold-500/30 whitespace-nowrap shrink-0"
           >
             {hapticsOn ? 'Haptics: On' : 'Visual Only'}
           </button>

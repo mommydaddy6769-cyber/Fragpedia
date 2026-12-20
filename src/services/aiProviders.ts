@@ -432,7 +432,7 @@ class MultiProviderAI {
           const client = this.clients.get(provider.name)!;
           const openAIRequest = this.convertRequest(request);
 
-          const stream = await client.chat.completions.create({
+          const stream = await (client.chat.completions.create as any)({
             ...openAIRequest,
             model: model.id,
             stream: true,

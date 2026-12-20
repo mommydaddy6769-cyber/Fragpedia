@@ -243,7 +243,7 @@ export function generateCollectionAnalytics(fragrances: any[]): CollectionAnalyt
   const noteFrequency: NoteStat[] = Array.from(noteMap.entries())
     .filter(([, data]) => data.count >= 2) // Only notes appearing 2+ times
     .map(([note, data]) => {
-      const layer = data.layers.has('base') ? 'base' : data.layers.has('heart') ? 'heart' : 'top';
+      const layer: 'top' | 'heart' | 'base' = data.layers.has('base') ? 'base' : data.layers.has('heart') ? 'heart' : 'top';
       return {
         note,
         count: data.count,
@@ -344,7 +344,7 @@ export function generateCollectionAnalytics(fragrances: any[]): CollectionAnalyt
     distribution: priceDistribution,
     byCategory: priceByCategory,
     byBrand: priceByBrand,
-    valueTrend,
+    valueTrend: valueTrend.map(t => ({ month: t.date, value: t.cumulativeValue, count: t.cumulativeCount })),
     retailerComparison,
   };
 
@@ -401,7 +401,7 @@ export function generateCollectionAnalytics(fragrances: any[]): CollectionAnalyt
   }));
 
   // Dupe Analysis (simplified - would use dupeEngine)
-  const dupeAnalytics: DupeAnalytics = {
+  const dupeAnalysis: DupeAnalytics = {
     totalDupePairs: 0,
     potentialSavings: 0,
     dupePairs: [],
@@ -501,7 +501,7 @@ export function generateCollectionAnalytics(fragrances: any[]): CollectionAnalyt
     seasonCoverage: seasons,
     ratingDistribution,
     acquisitionTimeline,
-    dupeAnalytics,
+    dupeAnalysis,
     gaps: gaps.slice(0, 10), // Top 10 gaps
   };
 }

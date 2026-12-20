@@ -62,12 +62,12 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   return (
     <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.09] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-glass-border pb-6">
         <div>
           <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-gold-500">
             Provenance &amp; Indian Market Tracking
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F1EEE8] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory-100 mt-1">
             Sources &amp; References
           </h1>
           <p className="text-sm text-ash-400 mt-1.5 max-w-2xl">
@@ -84,9 +84,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 onVerifyAllNotes();
               }}
               disabled={isVerifyingAllNotes}
-              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] hover:border-white/[0.16] whitespace-nowrap disabled:opacity-50"
+              className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian-800 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 hover:border-white/[0.16] whitespace-nowrap disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#83B9AE] ${isVerifyingAllNotes ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-teal-500 ${isVerifyingAllNotes ? 'animate-spin' : ''}`} />
               <span>{isVerifyingAllNotes ? 'Verifying Notes...' : 'Verify All Notes'}</span>
             </button>
           )}
@@ -97,7 +97,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               onRefreshAllPrices();
             }}
             disabled={isRefreshingPrices}
-            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap disabled:opacity-50"
+            className="tactile-press inline-flex items-center gap-2 px-4 py-2.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingPrices ? 'animate-spin' : ''}`} />
             <span>{isRefreshingPrices ? 'Checking Indian Stores...' : 'Re-check Live Indian Prices'}</span>
@@ -107,8 +107,8 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
 
       {/* Reference Dossiers */}
       {fragrances.length === 0 ? (
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-10 text-center space-y-4">
-          <p className="font-serif text-2xl text-[#F1EEE8]">No source references yet</p>
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-10 text-center space-y-4">
+          <p className="font-serif text-2xl text-ivory-100">No source references yet</p>
           <p className="text-sm text-ash-400 max-w-md mx-auto">
             Add a fragrance to inspect verified Fragrantica references and live Indian store pricing.
           </p>
@@ -119,7 +119,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                 triggerHaptic('tap');
                 onAddFragrance();
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C]"
+              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-[#D5AA5C]"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add First Fragrance</span>
@@ -145,7 +145,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
             return (
               <article
                 key={f.id}
-                className="bg-[#151922] border border-white/[0.09] rounded-xl overflow-hidden flex flex-col justify-between transition-colors hover:border-white/[0.16]"
+                className="bg-obsidian-800 border border-glass-border rounded-xl overflow-hidden flex flex-col justify-between transition-colors hover:border-white/[0.16]"
               >
                 <div className="h-[2px] w-full" style={{ backgroundColor: theme.barHex }} />
                 <div className="p-6 flex flex-col justify-between gap-5 flex-1">
@@ -155,7 +155,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                         <p className={`text-[11px] uppercase tracking-[0.16em] font-semibold ${theme.accentText}`}>
                           {f.brand}
                         </p>
-                        <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5 leading-snug">
+                        <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-0.5 leading-snug">
                           {f.name}
                         </h2>
                       </div>
@@ -163,10 +163,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium border shrink-0 ${
                           f.sources.fragranticaVerified
-                            ? 'bg-[#10141C] border-[#64A995]/30 text-[#64A995]'
+                            ? 'bg-obsidian-850 border-success-500/30 text-success-500'
                             : f.sources.fragranticaUrl
-                              ? 'bg-[#10141C] border-gold-500/30 text-gold-500'
-                              : 'bg-[#10141C] border-white/[0.09] text-ash-400'
+                              ? 'bg-obsidian-850 border-gold-500/30 text-gold-500'
+                              : 'bg-obsidian-850 border-glass-border text-ash-400'
                         }`}
                       >
                         {f.sources.fragranticaVerified && <CheckCircle2 className="w-3 h-3" />}
@@ -181,9 +181,9 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                     </div>
 
                     {/* Best Price & Trust Summary */}
-                    <div className="py-3 border-y border-white/[0.08] space-y-1">
+                    <div className="py-3 border-y border-glass-border space-y-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="font-mono text-xl font-semibold text-[#F1EEE8] tabular-nums">
+                        <span className="font-mono text-xl font-semibold text-ivory-100 tabular-nums">
                           {formatInr(f.pricing.sellingPriceInr)}
                         </span>
                         <span className={`text-xs font-medium ${trust.toneClass}`}>
@@ -214,17 +214,17 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                               className="py-2 text-xs flex items-center justify-between gap-3"
                             >
                               <div className="flex items-center gap-2 min-w-0">
-                                <span className={isBest ? 'text-[#F1EEE8] font-medium truncate' : 'text-ash-400 truncate'}>
+                                <span className={isBest ? 'text-ivory-100 font-medium truncate' : 'text-ash-400 truncate'}>
                                   {q.retailerName.replace(' India', '')}
                                 </span>
                                 {isBest && (
-                                  <span className="text-[10px] font-semibold text-[#64A995] shrink-0">
+                                  <span className="text-[10px] font-semibold text-success-500 shrink-0">
                                     Best
                                   </span>
                                 )}
                               </div>
                               <div className="flex items-center gap-2.5 shrink-0 font-mono tabular-nums">
-                                <span className={q.stockStatus === 'sold_out' ? 'text-ash-400' : 'text-[#F1EEE8]'}>
+                                <span className={q.stockStatus === 'sold_out' ? 'text-ash-400' : 'text-ivory-100'}>
                                   {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
                                 </span>
                                 {q.stockStatus === 'sold_out' && (
@@ -246,7 +246,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                   </div>
 
                   {/* Consolidated External Links */}
-                  <div className="pt-4 border-t border-white/[0.09] flex flex-wrap items-center gap-2">
+                  <div className="pt-4 border-t border-glass-border flex flex-wrap items-center gap-2">
                     {f.sources.fragranticaUrl && (
                       <a
                         href={f.sources.fragranticaUrl}
@@ -255,8 +255,8 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                         onClick={() => triggerHaptic('tap')}
                         className={`tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap ${
                           f.sources.fragranticaVerified
-                            ? 'bg-gold-500 text-[#0B0D12] hover:bg-[#D5AA5C]'
-                            : 'bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] hover:bg-[#1B202B]'
+                            ? 'bg-gold-500 text-obsidian-900 hover:bg-[#D5AA5C]'
+                            : 'bg-obsidian-850 border border-glass-border text-ivory-100 hover:bg-obsidian-700'
                         }`}
                       >
                         <span>
@@ -273,10 +273,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => triggerHaptic('tap')}
-                        className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] hover:border-white/[0.2] whitespace-nowrap"
+                        className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 bg-obsidian-850 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 hover:border-white/[0.2] whitespace-nowrap"
                       >
                         <span>{link.label}</span>
-                        <ExternalLink className="w-3 h-3 text-[#83B9AE]" />
+                        <ExternalLink className="w-3 h-3 text-teal-500" />
                       </a>
                     ))}
                   </div>
@@ -288,14 +288,14 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
       )}
 
       {/* Data Ownership, Backup & Cloud Sync */}
-      <section className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.09] pb-5">
+      <section className="bg-obsidian-800 border border-glass-border rounded-xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-glass-border pb-5">
           <div>
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-semibold text-[#83B9AE]">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-semibold text-teal-500">
               <ShieldCheck className="w-4 h-4" />
               <span>Data Ownership &amp; Sync</span>
             </div>
-            <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-1">
+            <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-1">
               Export, Backup &amp; Cloud Sync
             </h2>
             <p className="text-xs text-ash-400 mt-1">{syncStatusMessage}</p>
@@ -303,14 +303,14 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
 
           {userAccountLabel ? (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-[#F1EEE8] font-medium">{userAccountLabel}</span>
+              <span className="text-xs text-ivory-100 font-medium">{userAccountLabel}</span>
               <button
                 type="button"
                 onClick={() => {
                   triggerHaptic('tap');
                   onSignOut();
                 }}
-                className="tactile-press px-4 py-2 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B]"
+                className="tactile-press px-4 py-2 bg-obsidian-850 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700"
               >
                 Sign Out
               </button>
@@ -323,7 +323,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                   triggerHaptic('tap');
                   onSignInGoogle();
                 }}
-                className="tactile-press px-4 py-2.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap"
+                className="tactile-press px-4 py-2.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap"
               >
                 Sync with Google
               </button>
@@ -333,7 +333,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                   triggerHaptic('tap');
                   onSignInGithub();
                 }}
-                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#10141C] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] whitespace-nowrap"
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-obsidian-850 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 whitespace-nowrap"
               >
                 <GitHubMark className="w-3.5 h-3.5" />
                 <span>Sync with GitHub</span>
@@ -349,10 +349,10 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               triggerHaptic('tap');
               exportFragrancesToCsv(fragrances);
             }}
-            className="tactile-press flex items-center justify-between p-4 bg-[#10141C] border border-white/[0.09] rounded-lg hover:border-gold-500/50 text-left"
+            className="tactile-press flex items-center justify-between p-4 bg-obsidian-850 border border-glass-border rounded-lg hover:border-gold-500/50 text-left"
           >
             <div>
-              <p className="text-sm font-medium text-[#F1EEE8]">Export to CSV / Excel</p>
+              <p className="text-sm font-medium text-ivory-100">Export to CSV / Excel</p>
               <p className="text-xs text-ash-400 mt-0.5">All notes, INR prices &amp; personal logs</p>
             </div>
             <Download className="w-4 h-4 text-gold-500 shrink-0" />
@@ -364,24 +364,24 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
               triggerHaptic('tap');
               exportBackupJson(fragrances);
             }}
-            className="tactile-press flex items-center justify-between p-4 bg-[#10141C] border border-white/[0.09] rounded-lg hover:border-[#83B9AE]/50 text-left"
+            className="tactile-press flex items-center justify-between p-4 bg-obsidian-850 border border-glass-border rounded-lg hover:border-teal-500/50 text-left"
           >
             <div>
-              <p className="text-sm font-medium text-[#F1EEE8]">Download JSON Backup</p>
+              <p className="text-sm font-medium text-ivory-100">Download JSON Backup</p>
               <p className="text-xs text-ash-400 mt-0.5">Full archive snapshot for safekeeping</p>
             </div>
-            <Download className="w-4 h-4 text-[#83B9AE] shrink-0" />
+            <Download className="w-4 h-4 text-teal-500 shrink-0" />
           </button>
 
           <label
             onClick={() => triggerHaptic('subtle')}
-            className="tactile-press flex items-center justify-between p-4 bg-[#10141C] border border-white/[0.09] rounded-lg hover:border-[#64A995]/50 cursor-pointer"
+            className="tactile-press flex items-center justify-between p-4 bg-obsidian-850 border border-glass-border rounded-lg hover:border-success-500/50 cursor-pointer"
           >
             <div>
-              <p className="text-sm font-medium text-[#F1EEE8]">Restore from JSON Backup</p>
+              <p className="text-sm font-medium text-ivory-100">Restore from JSON Backup</p>
               <p className="text-xs text-ash-400 mt-0.5">Import previously exported archive</p>
             </div>
-            <Upload className="w-4 h-4 text-[#64A995] shrink-0" />
+            <Upload className="w-4 h-4 text-success-500 shrink-0" />
             <input
               type="file"
               accept=".json,application/json"

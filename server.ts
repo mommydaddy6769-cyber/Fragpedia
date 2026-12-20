@@ -166,7 +166,7 @@ function createKimiClientWrapper(apiKey: string) {
         // Convert back to KimiClient response format
         return {
           candidates: response.candidates,
-          promptFeedback: response.promptFeedback,
+          promptFeedback: {},
           usageMetadata: response.usageMetadata,
           modelVersion: response.modelVersion,
           responseId: response.provider ? `${response.provider}/${response.modelUsed}` : undefined,
@@ -230,7 +230,7 @@ function createKimiClientWrapper(apiKey: string) {
             const response = await multiProvider.generateContent(request);
             return {
               candidates: response.candidates,
-              promptFeedback: response.promptFeedback,
+              promptFeedback: {},
               usageMetadata: response.usageMetadata,
               modelVersion: response.modelVersion,
               responseId: response.provider ? `${response.provider}/${response.modelUsed}` : undefined,
@@ -602,7 +602,7 @@ async function startServer() {
     return next;
   }
 
-  async function generateContentWithRetry(ai: KimiClient, params: any, maxAttempts = 2) {
+  async function generateContentWithRetry(ai: { models: { generateContent: (params: any) => Promise<any> } }, params: any, maxAttempts = 2) {
     let lastErr: any = null;
     for (let i = 0; i < maxAttempts; i++) {
       if (i > 0) await sleep(1800 * i);
@@ -617,7 +617,7 @@ async function startServer() {
   }
 
   // Multi-model fallback: tries each free model until one works
-  async function generateContentWithFallback(ai: KimiClient, params: any): Promise<any> {
+  async function generateContentWithFallback(ai: { models: { generateContent: (params: any) => Promise<any> } }, params: any): Promise<any> {
     let currentModel = params.model;
     const triedModels = new Set<string>();
 

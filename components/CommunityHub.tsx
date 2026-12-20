@@ -4,20 +4,21 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  Users, MessageSquare, Heart, Award, Star,
+  Users, MessageSquare, Heart, Award, Star, Trophy,
   Search, Filter, ChevronDown, Globe, BookOpen,
   TrendingUp, Crown, Coffee
 } from 'lucide-react';
 import { FragranceEntry } from '../types';
 import {
-  getCommunityProfiles,
-  getCommunityPosts,
+  getPublicProfiles,
+  getPosts,
   getLeaderboard,
-  createProfile,
+  createAnonymousUser,
   createPost,
   likePost,
   followUser,
-  CommunityProfile,
+  isFollowing,
+  PublicProfile,
   CommunityPost,
   LeaderboardEntry
 } from '../src/services/community';
@@ -41,10 +42,10 @@ type TabId = typeof TABS[number]['id'];
 
 export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelectFragrance }) => {
   const [activeTab, setActiveTab] = useState<TabId>('feed');
-  const [posts, setPosts] = useState(() => getCommunityPosts());
-  const [profiles] = useState(() => getCommunityProfiles());
-  const [leaderboard] = useState(() => getLeaderboard(fragrances, profiles));
-  const [currentUser, setCurrentUser] = useState<CommunityProfile | null>(() => {
+  const [posts, setPosts] = useState(() => getPosts());
+  const [profiles] = useState(() => getPublicProfiles());
+  const [leaderboard] = useState(() => getLeaderboard('collection_value'));
+  const [currentUser, setCurrentUser] = useState<PublicProfile | null>(() => {
     const saved = localStorage.getItem('fragpedia_community_user');
     return saved ? JSON.parse(saved) : null;
   });
@@ -57,7 +58,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
   React.useEffect(() => {
     if (!currentUser && fragrances.length > 0) {
       const ownedFragrances = fragrances.filter(f => f.collectionStatus !== 'wishlist');
-      const profile = createProfile('Anonymous Collector', ownedFragrances.map(f => f.id));
+      const profile = createAnonymousUser();
       setCurrentUser(profile);
       localStorage.setItem('fragpedia_community_user', JSON.stringify(profile));
     }
@@ -66,7 +67,18 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
   const handleCreatePost = () => {
     if (!newPostContent.trim() || !currentUser) return;
     triggerHaptic('success');
-    const post = createPost(currentUser.id, newPostContent.trim(), newPostFragrance?.id);
+    const post = createPost({
+      userId: currentUser.userId,
+      username: currentUser.username,
+      displayName: currentUser.displayName,
+      content: newPostContent.trim(),
+      type: newPostFragrance ? 'haul' : 'sotd',
+      title: newPostContent.trim().slice(0, 60),
+      fragranceIds: newPostFragrance ? [newPostFragrance.id] : [],
+      images: [],
+      tags: [],
+      isPinned: false,
+    });
     setPosts(prev => [post, ...prev]);
     setNewPostContent('');
     setNewPostFragrance(null);
@@ -75,20 +87,20 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
 
   const handleLike = (postId: string) => {
     triggerHaptic('tap');
-    likePost(postId, currentUser?.id || 'anon');
-    setPosts(prev => prev.map(p => p.id === postId ? { ...p, likes: p.likes + 1, likedByCurrentUser: true } : p));
+    likePost(postId);
+    setPosts(prev => prev.map(p => p.id === postId ? { ...p, likes: p.likes + 1 } : p));
   };
 
   const handleFollow = (userId: string) => {
     triggerHaptic('tap');
-    followUser(currentUser?.id || 'anon', userId);
+    followUser(userId);
     // Update local state would need profile refetch
   };
 
   const filteredPosts = useMemo(() => {
     return posts.filter(post => {
       if (!searchQuery.trim()) return true;
-      const profile = profiles.find(p => p.id === post.authorId);
+      const profile = profiles.find(p => p.userId === post.userId);
       return post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
              profile?.username.toLowerCase().includes(searchQuery.toLowerCase());
     });
@@ -162,8 +174,8 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
           </div>
         ) : (
           filteredPosts.map(post => {
-            const author = profiles.find(p => p.id === post.authorId);
-            const fragrance = post.fragranceId ? fragrances.find(f => f.id === post.fragranceId) : null;
+            const author = profiles.find(p => p.userId === post.userId);
+            const fragrance = post.fragranceIds?.[0] ? fragrances.find(f => f.id === post.fragranceIds?.[0]) : null;
             return (
               <article key={post.id} className="card-surface rounded-xl p-4 space-y-3 animate-atelier-reveal">
                 <div className="flex items-start gap-3">
@@ -174,7 +186,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
                     <div className="flex items-center gap-2">
                       <p className="font-semibold text-ivory-100">{author?.username || 'Anonymous'}</p>
                       <span className="text-ash-500 text-xs">{new Date(post.createdAt).toLocaleDateString()}</span>
-                      {author?.badges?.map(badge => (
+                      {author?.stats.badges?.map(badge => (
                         <span key={badge} className="badge badge-gold text-[10px]">{badge}</span>
                       ))}
                     </div>
@@ -193,18 +205,18 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
                     <div className="flex items-center gap-4 mt-2 pt-2 border-t border-white/[0.06]">
                       <button
                         onClick={() => handleLike(post.id)}
-                        className={`btn-ghost text-xs flex items-center gap-1 ${post.likedByCurrentUser ? 'text-error-500' : ''}`}
+                        className="btn-ghost text-xs flex items-center gap-1"
                       >
-                        <Heart className={`w-3.5 h-3.5 ${post.likedByCurrentUser ? 'fill-current' : ''}`} />
+                        <Heart className="w-3.5 h-3.5" />
                         <span>{post.likes}</span>
                       </button>
                       <button className="btn-ghost text-xs flex items-center gap-1">
                         <MessageSquare className="w-3.5 h-3.5" />
-                        <span>{post.comments?.length || 0}</span>
+                        <span>{post.comments || 0}</span>
                       </button>
-                      {author && author.id !== currentUser?.id && (
+                      {author && author.userId !== currentUser?.userId && (
                         <button
-                          onClick={() => handleFollow(author.id)}
+                          onClick={() => handleFollow(author.userId)}
                           className="btn-ghost text-xs flex items-center gap-1"
                         >
                           <Users className="w-3.5 h-3.5" />
@@ -216,10 +228,10 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
                 </div>
               </article>
             );
-          })}
+          })
+        )}
         </div>
       </div>
-    </div>
   );
 
   const renderLeaderboard = () => (
@@ -237,7 +249,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-ivory-100 truncate">{entry.username}</p>
-                <p className="text-ash-400 text-xs">{entry.totalFragrances} fragrances · {entry.totalValue} value</p>
+                <p className="text-ash-400 text-xs">{entry.score} points</p>
               </div>
               <div className="flex items-center gap-1 text-gold-500">
                 <Crown className="w-4 h-4" />
@@ -269,8 +281,8 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
             .slice(0, 20)
             .map(profile => (
               <button
-                key={profile.id}
-                onClick={() => handleFollow(profile.id)}
+                key={profile.userId}
+                onClick={() => handleFollow(profile.userId)}
                 className="w-full tactile-press flex items-center gap-3 p-3 bg-obsidian-850 rounded-lg hover:bg-obsidian-800 transition-colors text-left"
               >
                 <div className="w-12 h-12 rounded-full bg-gold-500/20 flex items-center justify-center shrink-0">
@@ -278,10 +290,10 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-ivory-100 truncate">{profile.username}</p>
-                  <p className="text-ash-400 text-xs truncate">{profile.totalFragrances} fragrances · {profile.favoriteCategories?.slice(0, 3).join(', ') || 'No categories'}</p>
+                  <p className="text-ash-400 text-xs truncate">{profile.stats.totalFragrances} fragrances · {profile.stats.uniqueBrands} brands</p>
                 </div>
-                <span className={`badge badge-teal ${profile.isFollowing ? 'bg-teal-500/20 text-teal-400' : ''}`}>
-                  {profile.isFollowing ? 'Following' : 'Follow'}
+                <span className={`badge badge-teal ${isFollowing(profile.userId) ? 'bg-teal-500/20 text-teal-400' : ''}`}>
+                  {isFollowing(profile.userId) ? 'Following' : 'Follow'}
                 </span>
               </button>
             ))}
@@ -292,7 +304,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
 
   const renderProfile = () => {
     if (!currentUser) return null;
-    const userFragrances = fragrances.filter(f => currentUser.collectionIds.includes(f.id));
+    const userFragrances = fragrances.filter(f => f.collectionStatus !== 'wishlist');
     return (
       <div className="space-y-4">
         <div className="card-surface rounded-xl p-6 animate-atelier-reveal">
@@ -302,7 +314,7 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
             </div>
             <div>
               <h3 className="font-serif text-xl font-medium text-ivory-100">{currentUser.username}</h3>
-              <p className="text-ash-400 text-sm">Member since {new Date(currentUser.createdAt).toLocaleDateString()}</p>
+              <p className="text-ash-400 text-sm">Member since {new Date(currentUser.joinedAt).toLocaleDateString()}</p>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4 text-center">
@@ -311,11 +323,11 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
               <p className="text-ash-400 text-xs">Fragrances</p>
             </div>
             <div className="p-4 bg-obsidian-850 rounded-lg">
-              <p className="font-mono text-2xl font-bold text-gold-500">{currentUser.badges?.length || 0}</p>
+              <p className="font-mono text-2xl font-bold text-gold-500">{currentUser.stats.badges.length}</p>
               <p className="text-ash-400 text-xs">Badges</p>
             </div>
             <div className="p-4 bg-obsidian-850 rounded-lg">
-              <p className="font-mono text-2xl font-bold text-gold-500">{currentUser.following?.length || 0}</p>
+              <p className="font-mono text-2xl font-bold text-gold-500">{currentUser.stats.following}</p>
               <p className="text-ash-400 text-xs">Following</p>
             </div>
           </div>
@@ -391,6 +403,3 @@ export const CommunityHub: React.FC<CommunityHubProps> = ({ fragrances, onSelect
     </div>
   );
 };
-
-// Need to import Trophy
-import { Trophy } from 'lucide-react';

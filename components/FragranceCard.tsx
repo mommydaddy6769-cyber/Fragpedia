@@ -38,12 +38,10 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
   isLoading = false,
 }) => {
   const [imgError, setImgError] = useState(false);
-  const [imgLoaded, setImgLoaded] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setImgError(false);
-    setImgLoaded(false);
   }, [fragrance.imageUrl, fragrance.id]);
 
   const theme = getOlfactoryTheme(fragrance);
@@ -57,8 +55,8 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
   };
 
   const SkeletonLoader = () => (
-    <div className="w-full h-full flex items-center justify-center bg-[#10141C]">
-      <div className="w-3/4 h-3/4 animate-pulse bg-gradient-to-r from-[#1B202B] via-[#151922] to-[#1B202B] rounded-lg" />
+    <div className="w-full h-full flex items-center justify-center bg-obsidian-850">
+      <div className="w-3/4 h-3/4 animate-pulse bg-gradient-to-r from-obsidian-700 via-obsidian-800 to-obsidian-700 rounded-lg" />
     </div>
   );
 
@@ -66,12 +64,12 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
     <article
       ref={cardRef}
       className={`group atelier-card-surface border rounded-xl overflow-hidden flex flex-col magnetic-hover stagger-enter ${
-        isSelectedForCompare ? 'border-gold-500/70 ring-1 ring-gold-500/30' : 'border-white/[0.09]'
+        isSelectedForCompare ? 'border-gold-500/70 ring-1 ring-gold-500/30' : 'border-glass-border'
       }`}
       style={{ animationDelay: `${Math.min(index * 40, 360)}ms` }}
     >
       {/* Standardized 4:5 Bottle Stage */}
-      <div className="relative aspect-[4/5] w-full studio-bottle-stage overflow-hidden border-b border-white/[0.08]">
+      <div className="relative aspect-[4/5] w-full studio-bottle-stage overflow-hidden border-b border-glass-border">
         <button
           type="button"
           onClick={handleCardClick}
@@ -86,15 +84,12 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
               alt={`${fragrance.brand} ${fragrance.name} bottle`}
               paddingClassName="p-5"
               onError={() => setImgError(true)}
-              onLoad={() => setImgLoaded(true)}
               className="transition-transform duration-200 ease-out group-hover:scale-[1.03]"
             />
-          ) : !imgLoaded && fragrance.imageUrl ? (
-            <SkeletonLoader />
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#10141C]">
+            <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-obsidian-850">
               <Droplets className="w-7 h-7 mb-2.5 text-gold-500/80" />
-              <span className="font-serif text-lg font-medium text-[#F1EEE8] leading-snug">
+              <span className="font-serif text-lg font-medium text-ivory-100 leading-snug">
                 {fragrance.name}
               </span>
               <span className="text-xs text-ash-400 mt-1">{fragrance.brand}</span>
@@ -113,7 +108,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
               triggerHaptic('subtle');
               onChangeStatus(fragrance.id, e.target.value as CollectionStatus);
             }}
-            className={`px-2.5 py-1 rounded-md bg-[#0B0D12]/80 backdrop-blur-sm border border-white/10 text-[11px] font-medium focus-luxury cursor-pointer ${statusAccent}`}
+            className={`px-2.5 py-1 rounded-md bg-obsidian-900/80 backdrop-blur-sm border border-white/10 text-[11px] font-medium focus-luxury cursor-pointer ${statusAccent}`}
           >
             <option value="owned">Owned</option>
             <option value="wishlist">Wishlist</option>
@@ -136,8 +131,8 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
             title={isSelectedForCompare ? 'Selected for comparison' : 'Compare fragrance'}
             className={`tactile-press w-8 h-8 rounded-lg border flex items-center justify-center backdrop-blur-sm ${
               isSelectedForCompare
-                ? 'bg-gold-500 text-[#0B0D12] border-gold-500'
-                : 'bg-[#0B0D12]/75 text-[#F1EEE8]/85 border-white/10 hover:text-gold-500 hover:border-gold-500/60'
+                ? 'bg-gold-500 text-obsidian-900 border-gold-500'
+                : 'bg-obsidian-900/75 text-ivory-100/85 border-white/10 hover:text-gold-500 hover:border-gold-500/60'
             }`}
           >
             {isSelectedForCompare ? <Check className="w-3.5 h-3.5" /> : <Scale className="w-3.5 h-3.5" />}
@@ -155,11 +150,11 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
             title={fragrance.isFavorite ? 'Favorited' : 'Favorite'}
             className={`tactile-press w-8 h-8 rounded-lg border flex items-center justify-center backdrop-blur-sm ${
               fragrance.isFavorite
-                ? 'bg-[#D96B70] text-[#0B0D12] border-[#D96B70]'
-                : 'bg-[#0B0D12]/75 text-[#F1EEE8]/85 border-white/10 hover:text-error-500 hover:border-[#D96B70]/60'
+                ? 'bg-error-500 text-obsidian-900 border-error-500'
+                : 'bg-obsidian-900/75 text-ivory-100/85 border-white/10 hover:text-error-500 hover:border-error-500/60'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-[#0B0D12]' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-obsidian-900' : ''}`} />
           </button>
         </div>
       </div>
@@ -178,7 +173,7 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
             </span>
           </div>
 
-          <h3 className="font-serif text-[1.26rem] font-semibold text-[#F1EEE8] leading-snug line-clamp-2 group-hover:text-gold-500 transition-colors">
+          <h3 className="font-serif text-[1.26rem] font-semibold text-ivory-100 leading-snug line-clamp-2 group-hover:text-gold-500 transition-colors">
             {fragrance.name}
           </h3>
 
@@ -188,9 +183,9 @@ export const FragranceCard: React.FC<FragranceCardProps> = ({
         </div>
 
         {/* Price & Personal Rating Footer */}
-        <div className="pt-3 border-t border-white/[0.08] flex items-end justify-between gap-3 w-full">
+        <div className="pt-3 border-t border-glass-border flex items-end justify-between gap-3 w-full">
           <div className="min-w-0">
-            <p className="font-mono text-sm font-medium text-[#F1EEE8] tabular-nums truncate">
+            <p className="font-mono text-sm font-medium text-ivory-100 tabular-nums truncate">
               {fragrance.pricing.sellingPriceInr !== null && fragrance.pricing.sellingPriceInr > 0
                 ? formatInr(fragrance.pricing.sellingPriceInr)
                 : 'Price unavailable'}

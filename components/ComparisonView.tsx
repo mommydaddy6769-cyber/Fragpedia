@@ -127,12 +127,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       </div>
 
       {/* Screen Header */}
-      <div className="no-print flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.09] pb-6">
+      <div className="no-print flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-glass-border pb-6">
         <div>
           <p className="text-xs font-medium text-gold-500">
             Side-by-Side Matrix
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#F1EEE8] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ivory-100 mt-1">
             Compare Fragrances
           </h1>
           <p className="text-sm text-ash-400 mt-1.5">
@@ -158,9 +158,9 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               triggerHaptic('tap');
               exportFragrancesToCsv(rows);
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] hover:border-white/[0.16] whitespace-nowrap"
+            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-obsidian-800 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 hover:border-white/[0.16] whitespace-nowrap"
           >
-            <Download className="w-3.5 h-3.5 text-[#83B9AE]" />
+            <Download className="w-3.5 h-3.5 text-teal-500" />
             <span>Export CSV</span>
           </button>
 
@@ -170,7 +170,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               triggerHaptic('tap');
               window.print();
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-[#D5AA5C] whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print Matrix</span>
@@ -179,7 +179,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       </div>
 
       {/* Filters & Selection Toolbar */}
-      <div className="no-print bg-[#151922] border border-white/[0.09] rounded-xl p-5 space-y-4">
+      <div className="no-print bg-obsidian-800 border border-glass-border rounded-xl p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <div className="relative lg:col-span-2">
             <Search className="w-4 h-4 text-ash-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -188,7 +188,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter by fragrance, shorthand (TMW), or note..."
-              className="w-full pl-9 pr-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-ash-400 focus-luxury"
+              className="w-full pl-9 pr-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 placeholder-ash-400 focus-luxury"
             />
           </div>
 
@@ -196,7 +196,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             aria-label="Filter by brand"
             value={brandFilter}
             onChange={(e) => setBrandFilter(e.target.value)}
-            className="px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+            className="px-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
           >
             <option value="all">All Houses</option>
             {brands.map((b) => (
@@ -210,7 +210,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             aria-label="Filter by season"
             value={seasonFilter}
             onChange={(e) => setSeasonFilter(e.target.value as any)}
-            className="px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+            className="px-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
           >
             <option value="all">All Seasons</option>
             <option value="spring">Spring</option>
@@ -223,7 +223,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             aria-label="Filter by fragrance family"
             value={familyFilter}
             onChange={(e) => setFamilyFilter(e.target.value)}
-            className="px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+            className="px-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
           >
             <option value="all">All Families</option>
             {families.map((fam) => (
@@ -238,7 +238,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               aria-label="Sort comparison rows"
               value={sortField}
               onChange={(e) => handleSort(e.target.value as SortField)}
-              className="flex-1 min-w-0 px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+              className="flex-1 min-w-0 px-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
             >
               <option value="order">Sort: Added</option>
               <option value="name">Sort: Name</option>
@@ -254,7 +254,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
               }}
               aria-label={sortAsc ? 'Ascending order' : 'Descending order'}
               title={sortAsc ? 'Ascending order' : 'Descending order'}
-              className="tactile-press p-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-ash-400 hover:text-[#F1EEE8]"
+              className="tactile-press p-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-ash-400 hover:text-ivory-100"
             >
               <ArrowUpDown className="w-3.5 h-3.5" />
             </button>
@@ -262,12 +262,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
         </div>
 
         {/* Selected Queue Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.09] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-glass-border text-xs">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 text-ash-400">
               <Scale className="w-3.5 h-3.5 text-gold-500" />
               <span>
-                Selected to compare: <strong className="text-[#F1EEE8] font-mono tabular-nums">{compareIds.length}</strong>
+                Selected to compare: <strong className="text-ivory-100 font-mono tabular-nums">{compareIds.length}</strong>
               </span>
             </span>
 
@@ -279,7 +279,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                   triggerHaptic('select');
                   onToggleCompare(f.id);
                 }}
-                className="tactile-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1B202B] border border-gold-500/35 text-[11px] text-[#F1EEE8] hover:border-[#D96B70]/60"
+                className="tactile-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-obsidian-700 border border-gold-500/35 text-[11px] text-ivory-100 hover:border-error-500/60"
                 title={`Remove ${f.name} from comparison`}
               >
                 <span className="truncate max-w-[140px]">{f.name}</span>
@@ -297,8 +297,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                   }}
                   className={`tactile-press px-2.5 py-1 rounded-md border font-medium transition-colors ${
                     showSelectedOnly
-                      ? 'bg-gold-500 text-[#0B0D12] border-gold-500'
-                      : 'bg-[#10141C] text-[#F1EEE8] border-white/[0.09] hover:border-white/[0.2]'
+                      ? 'bg-gold-500 text-obsidian-900 border-gold-500'
+                      : 'bg-obsidian-850 text-ivory-100 border-glass-border hover:border-white/[0.2]'
                   }`}
                 >
                   {showSelectedOnly ? 'Showing Selected Only' : 'Show Selected Only'}
@@ -326,13 +326,13 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
 
       {/* Focused Comparison Section */}
       {selectedFragrances.length >= 2 && (
-        <section className="animate-atelier-reveal bg-[#151922] border border-white/[0.09] rounded-xl p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.09] pb-4">
+        <section className="animate-atelier-reveal bg-obsidian-800 border border-glass-border rounded-xl p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-glass-border pb-4">
             <div>
               <p className="text-[11px] uppercase tracking-[0.2em] font-semibold text-gold-500">
                 Focused Comparison
               </p>
-              <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+              <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-0.5">
                 Comparing {selectedFragrances.length} Selected Bottles
               </h2>
             </div>
@@ -343,7 +343,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 triggerHaptic('subtle');
                 setShowRetailerBreakdown((prev) => !prev);
               }}
-              className="no-print tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] hover:border-gold-500/40"
+              className="no-print tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-850 border border-glass-border text-xs font-medium text-ivory-100 hover:border-gold-500/40"
             >
               <span>{showRetailerBreakdown ? 'Hide Store Breakdowns' : 'Expand Store Breakdowns'}</span>
               {showRetailerBreakdown ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -351,11 +351,11 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
           </div>
 
           {/* Desktop/Tablet Transposed Sticky Matrix */}
-          <div className="hidden md:block overflow-x-auto rounded-lg border border-white/[0.09]">
+          <div className="hidden md:block overflow-x-auto rounded-lg border border-glass-border">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#10141C] border-b border-white/[0.09]">
-                  <th className="sticky left-0 z-10 bg-[#10141C] py-4 px-4 w-44 min-w-[176px] text-[11px] uppercase tracking-[0.16em] font-semibold text-ash-400 border-r border-white/[0.09]">
+                <tr className="bg-obsidian-850 border-b border-glass-border">
+                  <th className="sticky left-0 z-10 bg-obsidian-850 py-4 px-4 w-44 min-w-[176px] text-[11px] uppercase tracking-[0.16em] font-semibold text-ash-400 border-r border-glass-border">
                     Attribute
                   </th>
                   {selectedFragrances.map((f) => {
@@ -363,7 +363,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                     return (
                       <th
                         key={f.id}
-                        className="py-4 px-4 min-w-[210px] align-top border-r last:border-r-0 border-white/[0.06]"
+                        className="py-4 px-4 min-w-[210px] align-top border-r last:border-r-0 border-glass-border"
                       >
                         <div className="flex items-start gap-3">
                           <button
@@ -372,7 +372,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                               triggerHaptic('tap');
                               onSelectFragrance(f);
                             }}
-                            className="w-12 h-14 rounded-md overflow-hidden shrink-0 border border-white/[0.09] bg-[#10141C]"
+                            className="w-12 h-14 rounded-md overflow-hidden shrink-0 border border-glass-border bg-obsidian-850"
                           >
                             {f.imageUrl ? (
                               <BottleImage src={f.imageUrl} alt={f.name} paddingClassName="p-1.5" />
@@ -392,7 +392,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                                 triggerHaptic('tap');
                                 onSelectFragrance(f);
                               }}
-                              className="font-serif text-base font-semibold text-[#F1EEE8] hover:text-gold-500 text-left leading-snug transition-colors"
+                              className="font-serif text-base font-semibold text-ivory-100 hover:text-gold-500 text-left leading-snug transition-colors"
                             >
                               {f.name}
                             </button>
@@ -409,16 +409,16 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
 
               <tbody className="divide-y divide-white/[0.07] text-xs">
                 {/* Best Indian Price */}
-                <tr className="bg-[#151922]">
-                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-ash-400 border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-800">
+                  <th className="sticky left-0 z-10 bg-obsidian-800 py-3.5 px-4 font-medium text-ash-400 border-r border-glass-border align-top">
                     Indian Retail Price
                   </th>
                   {selectedFragrances.map((f) => {
                     const trust = getPriceTrustMeta(f.pricing);
                     const quotes = cleanQuotes(f);
                     return (
-                      <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06]">
-                        <p className="font-mono text-sm font-semibold tabular-nums text-[#F1EEE8]">
+                      <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-glass-border">
+                        <p className="font-mono text-sm font-semibold tabular-nums text-ivory-100">
                           {formatInr(f.pricing.sellingPriceInr)}
                         </p>
                         <p className={`text-[11px] font-medium mt-0.5 ${trust.toneClass}`}>
@@ -426,11 +426,11 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                           {f.pricing.sellingPriceInr !== null ? ` · ${f.pricing.retailerName}` : ''}
                         </p>
                         {showRetailerBreakdown && quotes.length > 0 && (
-                          <div className="mt-2.5 pt-2 border-t border-white/[0.08] space-y-1 text-[11px] text-ash-400">
+                          <div className="mt-2.5 pt-2 border-t border-glass-border space-y-1 text-[11px] text-ash-400">
                             {quotes.map((q) => (
                               <div key={`${q.retailerId}-${q.retailerName}`} className="flex items-center justify-between gap-2">
                                 <span className="truncate">{q.retailerName.replace(' India', '')}</span>
-                                <span className="font-mono tabular-nums text-[#F1EEE8]">
+                                <span className="font-mono tabular-nums text-ivory-100">
                                   {q.sellingPriceInr !== null ? formatInr(q.sellingPriceInr) : '—'}
                                   {q.stockStatus === 'sold_out' && (
                                     <span className="font-sans text-error-500 ml-1">Sold Out</span>
@@ -446,13 +446,13 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 </tr>
 
                 {/* Family & Status */}
-                <tr className="bg-[#10141C]/50">
-                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-ash-400 border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-850/50">
+                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-ash-400 border-r border-glass-border align-top">
                     Family &amp; Shelf
                   </th>
                   {selectedFragrances.map((f) => (
-                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06]">
-                      <p className="text-[#F1EEE8] font-medium">{f.category}</p>
+                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-glass-border">
+                      <p className="text-ivory-100 font-medium">{f.category}</p>
                       <p className="text-[11px] text-ash-400 mt-0.5">
                         Status: {getCollectionStatusLabel(f.collectionStatus)}
                       </p>
@@ -461,49 +461,49 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 </tr>
 
                 {/* Top Notes */}
-                <tr className="bg-[#151922]">
-                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-gold-500 border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-800">
+                  <th className="sticky left-0 z-10 bg-obsidian-800 py-3.5 px-4 font-medium text-gold-500 border-r border-glass-border align-top">
                     Top Notes
                   </th>
                   {selectedFragrances.map((f) => (
-                    <td key={f.id} className="py-3.5 px-4 text-[#F1EEE8]/90 leading-relaxed align-top border-r last:border-r-0 border-white/[0.06]">
+                    <td key={f.id} className="py-3.5 px-4 text-ivory-100/90 leading-relaxed align-top border-r last:border-r-0 border-glass-border">
                       {f.notes.top.join(', ') || 'Unavailable'}
                     </td>
                   ))}
                 </tr>
 
                 {/* Heart Notes */}
-                <tr className="bg-[#10141C]/50">
-                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-[#83B9AE] border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-850/50">
+                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-teal-500 border-r border-glass-border align-top">
                     Heart Notes
                   </th>
                   {selectedFragrances.map((f) => (
-                    <td key={f.id} className="py-3.5 px-4 text-[#F1EEE8]/90 leading-relaxed align-top border-r last:border-r-0 border-white/[0.06]">
+                    <td key={f.id} className="py-3.5 px-4 text-ivory-100/90 leading-relaxed align-top border-r last:border-r-0 border-glass-border">
                       {f.notes.heart.join(', ') || 'Unavailable'}
                     </td>
                   ))}
                 </tr>
 
                 {/* Base Notes */}
-                <tr className="bg-[#151922]">
-                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-gold-500 border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-800">
+                  <th className="sticky left-0 z-10 bg-obsidian-800 py-3.5 px-4 font-medium text-gold-500 border-r border-glass-border align-top">
                     Base Notes
                   </th>
                   {selectedFragrances.map((f) => (
-                    <td key={f.id} className="py-3.5 px-4 text-[#F1EEE8]/90 leading-relaxed align-top border-r last:border-r-0 border-white/[0.06]">
+                    <td key={f.id} className="py-3.5 px-4 text-ivory-100/90 leading-relaxed align-top border-r last:border-r-0 border-glass-border">
                       {f.notes.base.join(', ') || 'Unavailable'}
                     </td>
                   ))}
                 </tr>
 
                 {/* Seasons & Occasions */}
-                <tr className="bg-[#10141C]/50">
-                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-ash-400 border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-850/50">
+                  <th className="sticky left-0 z-10 bg-[#131720] py-3.5 px-4 font-medium text-ash-400 border-r border-glass-border align-top">
                     Seasons &amp; Setting
                   </th>
                   {selectedFragrances.map((f) => (
-                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06] space-y-1">
-                      <p className="text-[#F1EEE8] font-medium">
+                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-glass-border space-y-1">
+                      <p className="text-ivory-100 font-medium">
                         {getBestSeasonsList(f).join(', ') || 'Unrated'}
                       </p>
                       <p className="text-[11px] text-ash-400">
@@ -514,12 +514,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 </tr>
 
                 {/* Personal Experience */}
-                <tr className="bg-[#151922]">
-                  <th className="sticky left-0 z-10 bg-[#151922] py-3.5 px-4 font-medium text-ash-400 border-r border-white/[0.09] align-top">
+                <tr className="bg-obsidian-800">
+                  <th className="sticky left-0 z-10 bg-obsidian-800 py-3.5 px-4 font-medium text-ash-400 border-r border-glass-border align-top">
                     My Rating &amp; Wear
                   </th>
                   {selectedFragrances.map((f) => (
-                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-white/[0.06] space-y-1">
+                    <td key={f.id} className="py-3.5 px-4 align-top border-r last:border-r-0 border-glass-border space-y-1">
                       <p className="font-mono text-sm font-semibold tabular-nums text-gold-500">
                         {f.review.personalRating !== null ? `${f.review.personalRating.toFixed(1)} / 10` : 'Unrated'}
                       </p>
@@ -541,12 +541,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
 
       {/* Dedicated Mobile Head-to-Head Comparison (< 768px) */}
       {fragrances.length >= 2 && mobileBottleA && mobileBottleB && (
-        <section className="md:hidden no-print bg-[#151922] border border-white/[0.09] rounded-xl p-4 space-y-4">
+        <section className="md:hidden no-print bg-obsidian-800 border border-glass-border rounded-xl p-4 space-y-4">
           <div>
             <p className="text-xs font-medium text-gold-500">
               Head-to-Head Comparison
             </p>
-            <h2 className="font-serif text-xl font-semibold text-[#F1EEE8] mt-0.5">
+            <h2 className="font-serif text-xl font-semibold text-ivory-100 mt-0.5">
               Compare Two Bottles
             </h2>
           </div>
@@ -560,7 +560,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 id="mobile-compare-a"
                 value={mobileBottleA.id}
                 onChange={(e) => setMobilePairIds([e.target.value, mobileBottleB.id])}
-                className="w-full px-2.5 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+                className="w-full px-2.5 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
               >
                 {fragrances.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -577,7 +577,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 id="mobile-compare-b"
                 value={mobileBottleB.id}
                 onChange={(e) => setMobilePairIds([mobileBottleA.id, e.target.value])}
-                className="w-full px-2.5 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+                className="w-full px-2.5 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
               >
                 {fragrances.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -588,7 +588,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             </div>
           </div>
 
-          <div className="divide-y divide-white/[0.08] border-t border-white/[0.08] text-xs">
+          <div className="divide-y divide-white/[0.08] border-t border-glass-border text-xs">
             {[
               {
                 label: 'House & Family',
@@ -633,10 +633,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                   {row.label}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  <p className={`${row.mono ? 'font-mono tabular-nums' : ''} text-[#F1EEE8] leading-relaxed`}>
+                  <p className={`${row.mono ? 'font-mono tabular-nums' : ''} text-ivory-100 leading-relaxed`}>
                     {row.a}
                   </p>
-                  <p className={`${row.mono ? 'font-mono tabular-nums' : ''} text-[#F1EEE8] leading-relaxed border-l border-white/[0.08] pl-3`}>
+                  <p className={`${row.mono ? 'font-mono tabular-nums' : ''} text-ivory-100 leading-relaxed border-l border-glass-border pl-3`}>
                     {row.b}
                   </p>
                 </div>
@@ -647,11 +647,11 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
       )}
 
       {/* Desktop Archive Matrix (Fit-to-width without clipping) */}
-      <div className="hidden md:block bg-[#151922] border border-white/[0.09] rounded-xl overflow-hidden">
+      <div className="hidden md:block bg-obsidian-800 border border-glass-border rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#10141C] border-b border-white/[0.09] text-ash-400 text-[11px] uppercase tracking-[0.12em] font-semibold">
+              <tr className="bg-obsidian-850 border-b border-glass-border text-ash-400 text-[11px] uppercase tracking-[0.12em] font-semibold">
                 <th className="no-print py-3.5 px-3 w-12 text-center">Select</th>
                 <th className="py-3.5 px-4 min-w-[200px]">
                   <button
@@ -696,7 +696,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                   <tr
                     key={f.id}
                     className={`transition-colors align-top ${
-                      isChecked ? 'bg-[#1B202B]/80' : 'hover:bg-[#1B202B]/40'
+                      isChecked ? 'bg-obsidian-700/80' : 'hover:bg-obsidian-700/40'
                     }`}
                   >
                     <td className="no-print py-4 px-3 text-center">
@@ -725,7 +725,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                             {f.brand}
                           </span>
                         </div>
-                        <p className="font-serif text-base font-semibold text-[#F1EEE8] group-hover:text-gold-500 transition-colors">
+                        <p className="font-serif text-base font-semibold text-ivory-100 group-hover:text-gold-500 transition-colors">
                           {f.name}
                         </p>
                         <p className="text-[11px] text-ash-400 mt-0.5">
@@ -736,19 +736,19 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                     <td className="py-4 px-4 text-ash-400 leading-relaxed space-y-1">
                       <p>
                         <span className="text-gold-500 font-medium">Top:</span>{' '}
-                        <span className="text-[#F1EEE8]/90">{f.notes.top.join(', ') || 'Unavailable'}</span>
+                        <span className="text-ivory-100/90">{f.notes.top.join(', ') || 'Unavailable'}</span>
                       </p>
                       <p>
-                        <span className="text-[#83B9AE] font-medium">Heart:</span>{' '}
-                        <span className="text-[#F1EEE8]/90">{f.notes.heart.join(', ') || 'Unavailable'}</span>
+                        <span className="text-teal-500 font-medium">Heart:</span>{' '}
+                        <span className="text-ivory-100/90">{f.notes.heart.join(', ') || 'Unavailable'}</span>
                       </p>
                       <p>
                         <span className="text-gold-500 font-medium">Base:</span>{' '}
-                        <span className="text-[#F1EEE8]/90">{f.notes.base.join(', ') || 'Unavailable'}</span>
+                        <span className="text-ivory-100/90">{f.notes.base.join(', ') || 'Unavailable'}</span>
                       </p>
                     </td>
                     <td className="py-4 px-4 leading-relaxed space-y-1">
-                      <p className="text-[#F1EEE8] font-medium">
+                      <p className="text-ivory-100 font-medium">
                         {getBestSeasonsList(f).join(', ') || 'Unrated'}
                       </p>
                       <p className="text-[11px] text-ash-400">
@@ -756,7 +756,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                       </p>
                     </td>
                     <td className="py-4 px-4">
-                      <p className="font-mono text-sm font-semibold text-[#F1EEE8] tabular-nums">
+                      <p className="font-mono text-sm font-semibold text-ivory-100 tabular-nums">
                         {formatInr(f.pricing.sellingPriceInr)}
                       </p>
                       <p className={`text-[11px] font-medium mt-0.5 ${trust.toneClass}`}>
@@ -799,8 +799,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
           return (
             <article
               key={f.id}
-              className={`bg-[#151922] border rounded-xl p-4 space-y-3 ${
-                isChecked ? 'border-gold-500/50' : 'border-white/[0.09]'
+              className={`bg-obsidian-800 border rounded-xl p-4 space-y-3 ${
+                isChecked ? 'border-gold-500/50' : 'border-glass-border'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -815,7 +815,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                   <p className="text-[10px] uppercase tracking-[0.16em] font-semibold text-gold-500">
                     {f.brand}
                   </p>
-                  <h3 className="font-serif text-lg font-semibold text-[#F1EEE8] truncate">
+                  <h3 className="font-serif text-lg font-semibold text-ivory-100 truncate">
                     {f.name}
                   </h3>
                   <p className="text-[11px] text-ash-400">
@@ -831,8 +831,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                   }}
                   className={`tactile-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border shrink-0 ${
                     isChecked
-                      ? 'bg-gold-500 text-[#0B0D12] border-gold-500'
-                      : 'bg-[#10141C] text-[#F1EEE8] border-white/[0.09]'
+                      ? 'bg-gold-500 text-obsidian-900 border-gold-500'
+                      : 'bg-obsidian-850 text-ivory-100 border-glass-border'
                   }`}
                 >
                   {isChecked ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
@@ -840,10 +840,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-white/[0.08] text-xs">
+              <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-glass-border text-xs">
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-ash-400">Price</p>
-                  <p className="font-mono font-semibold text-[#F1EEE8] tabular-nums">
+                  <p className="font-mono font-semibold text-ivory-100 tabular-nums">
                     {formatInr(f.pricing.sellingPriceInr)}
                   </p>
                   <p className={`text-[10px] ${trust.toneClass}`}>{trust.label}</p>
@@ -861,7 +861,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
         })}
 
         {rows.length === 0 && (
-          <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-8 text-center text-sm text-ash-400">
+          <div className="bg-obsidian-800 border border-glass-border rounded-xl p-8 text-center text-sm text-ash-400">
             No fragrances match your current comparison filters.
           </div>
         )}

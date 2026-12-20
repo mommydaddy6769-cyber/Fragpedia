@@ -28,8 +28,8 @@ export interface WardrobeRecommendation {
 }
 
 export interface UserPreferences {
-  preferredProjection: 'intimate' | 'moderate' | 'strong' | 'any';
-  preferredLongevity: 'moderate' | 'good' | 'excellent' | 'any';
+  preferredProjection?: 'intimate' | 'moderate' | 'strong' | 'any';
+  preferredLongevity?: 'moderate' | 'good' | 'excellent' | 'any';
   avoidNotes: string[];
   favoriteNotes: string[];
   maxPriceInr?: number;
@@ -299,7 +299,7 @@ function scorePreferences(fragrance: any, prefs: UserPreferences): { delta: numb
     .map(n => n.toLowerCase());
 
   // Projection preference
-  if (prefs.preferredProjection !== 'any' && fragrance.review?.projection) {
+  if (prefs.preferredProjection && prefs.preferredProjection !== 'any' && fragrance.review?.projection) {
     const projOrder = { intimate: 0, moderate: 1, strong: 2, beast: 3 };
     const userPref = projOrder[prefs.preferredProjection];
     const fragProj = projOrder[fragrance.review.projection as keyof typeof projOrder] || 1;
@@ -310,7 +310,7 @@ function scorePreferences(fragrance: any, prefs: UserPreferences): { delta: numb
   }
 
   // Longevity preference
-  if (prefs.preferredLongevity !== 'any' && fragrance.review?.longevity) {
+  if (prefs.preferredLongevity && prefs.preferredLongevity !== 'any' && fragrance.review?.longevity) {
     const longOrder = { poor: 0, moderate: 1, good: 2, excellent: 3 };
     const userPref = longOrder[prefs.preferredLongevity];
     const fragLong = longOrder[fragrance.review.longevity as keyof typeof longOrder] || 1;

@@ -13,11 +13,16 @@ export interface PriceAlert {
   retailerId: string; // 'any' or specific retailer
   retailerName: string;
   isActive: boolean;
+  status: 'active' | 'triggered' | 'dismissed';
+  alertType: 'price_drop' | 'restock';
   createdAt: number;
   lastChecked: number;
+  lastCheckedAt: number;
   lastNotified: number | null;
   notifyOnDrop: boolean;
   notifyOnRestock: boolean;
+  triggeredAt: number | null;
+  triggeredPriceInr: number | null;
   priceHistory: PricePoint[];
 }
 
@@ -124,11 +129,16 @@ export function createPriceAlert(
     retailerId,
     retailerName,
     isActive: true,
+    status: 'active',
+    alertType: options.notifyOnDrop ? 'price_drop' : 'restock',
     createdAt: Date.now(),
     lastChecked: 0,
+    lastCheckedAt: 0,
     lastNotified: null,
     notifyOnDrop: options.notifyOnDrop ?? true,
     notifyOnRestock: options.notifyOnRestock ?? true,
+    triggeredAt: null,
+    triggeredPriceInr: null,
     priceHistory: [],
   };
 

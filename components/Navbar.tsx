@@ -41,7 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="no-print sticky top-0 z-40 glass-surface border-b border-white/[0.06] text-ivory-100" style={{ backdropFilter: 'blur(20px)' }}>
+    <header className="no-print sticky top-0 z-40 glass-surface border-b border-glass-border text-ivory-100" style={{ backdropFilter: 'blur(20px)' }}>
       <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <button
@@ -119,7 +119,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="tactile-press md:hidden p-2 text-ivory-100 rounded-lg border border-white/[0.06] bg-obsidian-800/50 hover:bg-obsidian-700/50"
+            className="tactile-press md:hidden p-2 text-ivory-100 rounded-lg border border-glass-border bg-obsidian-800/50 hover:bg-obsidian-700/50"
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -129,7 +129,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="animate-atelier-reveal md:hidden border-t border-white/[0.06] bg-obsidian-800/50 px-4 py-3 flex flex-col gap-1"
+          className="animate-atelier-reveal md:hidden border-t border-glass-border bg-obsidian-800/50 px-4 py-3 flex flex-col gap-1"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;

@@ -37,7 +37,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
   onClose,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<'all' | 'confirmed' | 'likely' | 'owned' | 'wishlist'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'confirmed_dupe' | 'likely_dupe' | 'owned' | 'wishlist'>('all');
   const [sortBy, setSortBy] = useState<'similarity' | 'price_ratio' | 'savings'>('similarity');
 
   const ownedFragrances = useMemo(() =>
@@ -73,7 +73,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
           fragrances.some(f => f.name === d.dupe && f.brand === d.dupeBrand && f.collectionStatus === 'wishlist')
         );
       } else {
-        result = result.filter(d => d.matchType === filterType);
+        result = result.filter(d => d.matchType === filterType as DupeMatch['matchType']);
       }
     }
 
@@ -96,9 +96,9 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
 
   if (!selectedFragrance) {
     return (
-      <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-8 text-center">
+      <div className="bg-obsidian-800 border border-glass-border rounded-xl p-8 text-center">
         <Sparkles className="w-12 h-12 mx-auto text-ash-400 mb-4" />
-        <h3 className="font-serif text-xl text-[#F1EEE8] mb-2">Find Your Dupes</h3>
+        <h3 className="font-serif text-xl text-ivory-100 mb-2">Find Your Dupes</h3>
         <p className="text-ash-400 mb-4">Select a fragrance from your collection to discover affordable alternatives and clones</p>
         <p className="text-xs text-ash-500">Data sourced from CloneSpreadsheet.com + AI note analysis</p>
       </div>
@@ -111,7 +111,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-gold-500">Dupe Finder</p>
-          <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8]">
+          <h2 className="font-serif text-2xl font-semibold text-ivory-100">
             Alternatives for <span className="text-gold-500">{selectedFragrance.brand} {selectedFragrance.name}</span>
           </h2>
           <p className="text-sm text-ash-400 mt-1">
@@ -123,11 +123,11 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
           <select
             value={filterType}
             onChange={e => setFilterType(e.target.value as any)}
-            className="px-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+            className="px-3 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
           >
             <option value="all">All Matches</option>
-            <option value="confirmed">Confirmed Dupes</option>
-            <option value="likely">Likely Dupes</option>
+            <option value="confirmed_dupe">Confirmed Dupes</option>
+            <option value="likely_dupe">Likely Dupes</option>
             <option value="note_overlap">Note Overlap</option>
             <option value="owned">In My Collection</option>
             <option value="wishlist">On Wishlist</option>
@@ -136,7 +136,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
           <select
             value={sortBy}
             onChange={e => setSortBy(e.target.value as any)}
-            className="px-3 py-2 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] focus-luxury"
+            className="px-3 py-2 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 focus-luxury"
           >
             <option value="similarity">Sort: Similarity</option>
             <option value="price_ratio">Sort: Price Ratio</option>
@@ -153,16 +153,16 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           placeholder="Search dupes by name, brand, or note..."
-          className="w-full pl-10 pr-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-ash-400 focus-luxury"
+          className="w-full pl-10 pr-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 placeholder-ash-400 focus-luxury"
         />
       </div>
 
       {/* Original Fragrance Card */}
-      <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4">
+      <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4">
         <div className="flex items-start gap-4">
           <button
             onClick={() => onSelectFragrance(selectedFragrance)}
-            className="w-20 h-24 rounded-lg overflow-hidden shrink-0 border border-white/[0.09] bg-[#10141C] tactile-press"
+            className="w-20 h-24 rounded-lg overflow-hidden shrink-0 border border-glass-border bg-obsidian-850 tactile-press"
           >
             {selectedFragrance.imageUrl ? (
               <BottleImage src={selectedFragrance.imageUrl} alt={selectedFragrance.name} />
@@ -174,9 +174,9 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
           </button>
           <div className="flex-1 min-w-0">
             <p className="text-[10px] uppercase tracking-[0.14em] font-semibold text-gold-500">Original</p>
-            <h3 className="font-serif text-lg font-semibold text-[#F1EEE8] truncate">{selectedFragrance.name}</h3>
+            <h3 className="font-serif text-lg font-semibold text-ivory-100 truncate">{selectedFragrance.name}</h3>
             <p className="text-[11px] text-ash-400">{selectedFragrance.brand} · {selectedFragrance.category}</p>
-            <p className="font-mono text-sm font-semibold text-[#F1EEE8] mt-1 tabular-nums">
+            <p className="font-mono text-sm font-semibold text-ivory-100 mt-1 tabular-nums">
               {formatInr(selectedFragrance.pricing.sellingPriceInr)}
             </p>
           </div>
@@ -191,9 +191,9 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
 
       {/* Results */}
       {filteredDupes.length === 0 ? (
-        <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-8 text-center">
+        <div className="bg-obsidian-800 border border-glass-border rounded-xl p-8 text-center">
           <Tag className="w-12 h-12 mx-auto text-ash-400 mb-4 opacity-50" />
-          <h3 className="font-serif text-lg text-[#F1EEE8] mb-2">No dupes found</h3>
+          <h3 className="font-serif text-lg text-ivory-100 mb-2">No dupes found</h3>
           <p className="text-ash-400">Try adjusting your filters or search query</p>
         </div>
       ) : (
@@ -215,13 +215,13 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
             return (
               <article
                 key={`${dupe.dupeBrand}-${dupe.dupe}-${index}`}
-                className={`bg-[#151922] border rounded-xl p-4 transition-all ${isOwned ? 'border-emerald-500/30' : isWishlist ? 'border-blue-500/30' : 'border-white/[0.09] hover:border-gold-500/20'}`}
+                className={`bg-obsidian-800 border rounded-xl p-4 transition-all ${isOwned ? 'border-emerald-500/30' : isWishlist ? 'border-blue-500/30' : 'border-glass-border hover:border-gold-500/20'}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                   {/* Dupe Bottle */}
                   <button
                     onClick={() => ownedFragrance && onSelectFragrance(ownedFragrance)}
-                    className="w-16 h-20 rounded-lg overflow-hidden shrink-0 border border-white/[0.09] bg-[#10141C] tactile-press"
+                    className="w-16 h-20 rounded-lg overflow-hidden shrink-0 border border-glass-border bg-obsidian-850 tactile-press"
                   >
                     {ownedFragrance?.imageUrl ? (
                       <BottleImage src={ownedFragrance.imageUrl} alt={ownedFragrance.name} />
@@ -239,7 +239,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
                       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded ${style.bg} ${style.text} ${style.border} text-[10px] font-medium`}>
                         {style.icon} {dupe.matchType.replace('_', ' ')}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#10141C] border border-white/[0.09] text-[10px] text-ash-400">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-obsidian-850 border border-glass-border text-[10px] text-ash-400">
                         {SOURCE_LABELS[dupe.source]}
                       </span>
                       {isOwned && (
@@ -253,7 +253,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="font-serif text-base font-semibold text-[#F1EEE8] truncate">{dupe.dupe}</h3>
+                    <h3 className="font-serif text-base font-semibold text-ivory-100 truncate">{dupe.dupe}</h3>
                     <p className="text-[11px] text-ash-400">{dupe.dupeBrand} · {dupe.similarity}% similar</p>
                     {dupe.notes && <p className="text-[11px] text-ash-500 mt-1 line-clamp-1">{dupe.notes}</p>}
                   </div>
@@ -261,7 +261,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
                   {/* Price & Action */}
                   <div className="flex flex-col items-end gap-2 sm:w-48">
                     <div className="text-right">
-                      <p className="font-mono text-sm font-semibold text-[#F1EEE8] tabular-nums">
+                      <p className="font-mono text-sm font-semibold text-ivory-100 tabular-nums">
                         {ownedFragrance?.pricing.sellingPriceInr ? formatInr(ownedFragrance.pricing.sellingPriceInr) : '—'}
                       </p>
                       <p className="text-[11px] text-ash-400">Your price</p>
@@ -291,8 +291,8 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
                       disabled={!ownedFragrance}
                       className={`tactile-press w-full px-3 py-2 rounded-lg text-[11px] font-medium transition-colors ${
                         ownedFragrance
-                          ? 'bg-gold-500 text-[#0B0D12] hover:bg-[#D5AA5C]'
-                          : 'bg-[#10141C] text-ash-400 border border-white/[0.09] cursor-not-allowed'
+                          ? 'bg-gold-500 text-obsidian-900 hover:bg-[#D5AA5C]'
+                          : 'bg-obsidian-850 text-ash-400 border border-glass-border cursor-not-allowed'
                       }`}
                     >
                       {ownedFragrance ? 'View Details' : 'Not in Collection'}
@@ -306,8 +306,8 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
       )}
 
       {/* Global Search - Find dupes for any fragrance */}
-      <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-4 mt-4">
-        <h3 className="font-serif text-lg font-semibold text-[#F1EEE8] mb-3 flex items-center gap-2">
+      <div className="bg-obsidian-800 border border-glass-border rounded-xl p-4 mt-4">
+        <h3 className="font-serif text-lg font-semibold text-ivory-100 mb-3 flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-gold-500" />
           Search All Known Dupes
         </h3>
@@ -316,7 +316,7 @@ export const DupeFinder: React.FC<DupeFinderProps> = ({
           <input
             type="search"
             placeholder='e.g., "Baccarat Rouge 540", "Aventus", "Tobacco Vanille"...'
-            className="flex-1 px-3 py-2.5 bg-[#10141C] border border-white/[0.09] rounded-lg text-xs text-[#F1EEE8] placeholder-ash-400 focus-luxury"
+            className="flex-1 px-3 py-2.5 bg-obsidian-850 border border-glass-border rounded-lg text-xs text-ivory-100 placeholder-ash-400 focus-luxury"
             onKeyDown={e => {
               if (e.key === 'Enter') {
                 const results = searchDupes(e.currentTarget.value);

@@ -106,13 +106,13 @@ const NotePhotoTile: React.FC<{ note: string }> = ({ note }) => {
     <div className="group flex flex-col items-center gap-2 w-[86px] sm:w-[96px]">
       <div
         className={`relative w-20 h-20 sm:w-22 sm:h-22 rounded-xl overflow-hidden border border-white/10 flex items-center justify-center transition-transform duration-150 group-hover:-translate-y-0.5 ${
-          !showFallback && isLoaded ? 'bg-[#F5F2EC]' : 'bg-[#1B202B]'
+          !showFallback && isLoaded ? 'bg-ivory-100' : 'bg-obsidian-700'
         }`}
       >
         {!showFallback && !isLoaded && (
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#1B202B] animate-pulse"
+            className="absolute inset-0 bg-obsidian-700 animate-pulse"
           />
         )}
         {!showFallback ? (
@@ -134,12 +134,12 @@ const NotePhotoTile: React.FC<{ note: string }> = ({ note }) => {
             } transition-opacity duration-200 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
           />
         ) : (
-          <div className="w-full h-full bg-[#1B202B] flex items-center justify-center">
+          <div className="w-full h-full bg-obsidian-700 flex items-center justify-center">
             <NoteIcon note={note} className="w-6 h-6 text-gold-500" />
           </div>
         )}
       </div>
-      <span className="text-xs font-medium text-[#F1EEE8] text-center leading-snug">
+      <span className="text-xs font-medium text-ivory-100 text-center leading-snug">
         {note}
       </span>
     </div>
@@ -182,15 +182,15 @@ const NotePyramidTier: React.FC<NotePyramidTierProps> = ({
 
 const seasonTone = (rating: SeasonRating) => {
   if (rating === 'ideal') {
-    return 'bg-[#64A995]/15 text-[#64A995] border-[#64A995]/40';
+    return 'bg-success-500/15 text-success-500 border-success-500/40';
   }
   if (rating === 'suitable') {
-    return 'bg-[#83B9AE]/10 text-[#83B9AE] border-[#83B9AE]/25';
+    return 'bg-teal-500/10 text-teal-500 border-teal-500/25';
   }
   if (rating === 'avoid') {
-    return 'bg-[#D96B70]/10 text-error-500 border-[#D96B70]/25';
+    return 'bg-error-500/10 text-error-500 border-error-500/25';
   }
-  return 'bg-[#10141C] text-ash-400 border-white/[0.08]';
+  return 'bg-obsidian-850 text-ash-400 border-glass-border';
 };
 
 export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
@@ -250,12 +250,12 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
   const renderNotePyramidSection = (showProfileLink = false) => (
     <section
       aria-label="Olfactory Note Pyramid"
-      className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-8 space-y-7"
+      className="bg-obsidian-800 border border-glass-border rounded-xl p-6 sm:p-8 space-y-7"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-glass-border pb-4">
         <div>
           <p className="text-xs font-medium text-gold-500">Sourced Reference Pyramid</p>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#F1EEE8] mt-0.5">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ivory-100 mt-0.5">
             Olfactory Note Pyramid
           </h2>
         </div>
@@ -270,7 +270,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 triggerHaptic('tap');
                 onVerifyNotes(fragrance);
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] hover:border-gold-500/50 disabled:opacity-50"
+              className="tactile-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-700 border border-glass-border text-ivory-100 hover:border-gold-500/50 disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 text-gold-500 ${isVerifyingNotes ? 'animate-spin' : ''}`} />
               <span>{isVerifyingNotes ? 'Verifying...' : 'Verify on Fragrantica'}</span>
@@ -283,7 +283,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               rel="noopener noreferrer"
               onClick={() => triggerHaptic('tap')}
               className={`inline-flex items-center gap-1 font-medium hover:underline ${
-                fragrance.sources.fragranticaVerified ? 'text-[#64A995]' : 'text-gold-500'
+                fragrance.sources.fragranticaVerified ? 'text-success-500' : 'text-gold-500'
               }`}
             >
               {fragrance.sources.fragranticaVerified && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -298,7 +298,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onEditFragrance(fragrance)}
-              className="text-xs text-ash-400 hover:text-[#F1EEE8] underline underline-offset-4"
+              className="text-xs text-ash-400 hover:text-ivory-100 underline underline-offset-4"
             >
               Fragrantica Unavailable · Add URL
             </button>
@@ -317,18 +317,18 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
           title="Middle / Heart Notes"
           notes={fragrance.notes.heart}
           emptyText="Heart notes unavailable"
-          tierColorClass="text-[#83B9AE]"
+          tierColorClass="text-teal-500"
         />
         <NotePyramidTier
           title="Base Notes"
           notes={fragrance.notes.base}
           emptyText="Base notes unavailable"
-          tierColorClass="text-[#F1EEE8]"
+          tierColorClass="text-ivory-100"
         />
       </div>
 
       {showProfileLink && (
-        <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="pt-4 border-t border-glass-border flex flex-wrap items-center justify-between gap-3 text-xs">
           <span className="text-ash-400">
             Explore seasonal suitability, occasions, and your personal performance log.
           </span>
@@ -340,7 +340,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               document.documentElement.scrollTop = 0;
               window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
             }}
-            className="text-[#83B9AE] font-medium hover:underline whitespace-nowrap"
+            className="text-teal-500 font-medium hover:underline whitespace-nowrap"
           >
             View Performance &amp; Seasons →
           </button>
@@ -352,14 +352,14 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
   return (
     <div className="animate-atelier-reveal max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Breadcrumb & Management Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.09] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-glass-border pb-4">
         <button
           type="button"
           onClick={() => {
             triggerHaptic('tap');
             onBack();
           }}
-          className="tactile-press inline-flex items-center gap-2 text-sm font-medium text-ash-400 hover:text-[#F1EEE8]"
+          className="tactile-press inline-flex items-center gap-2 text-sm font-medium text-ash-400 hover:text-ivory-100"
         >
           <ArrowLeft className="w-4 h-4 text-gold-500" />
           <span>{backLabel}</span>
@@ -374,8 +374,8 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             }}
             className={`tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${
               isSelectedForCompare
-                ? 'bg-gold-500 text-[#0B0D12] border-gold-500 font-semibold'
-                : 'bg-[#151922] text-[#F1EEE8] border-white/[0.09] hover:border-gold-500/50'
+                ? 'bg-gold-500 text-obsidian-900 border-gold-500 font-semibold'
+                : 'bg-obsidian-800 text-ivory-100 border-glass-border hover:border-gold-500/50'
             }`}
           >
             <Scale className="w-3.5 h-3.5" />
@@ -390,11 +390,11 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             }}
             className={`tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-medium ${
               fragrance.isFavorite
-                ? 'bg-[#D96B70] text-[#0B0D12] border-[#D96B70] font-semibold'
-                : 'bg-[#151922] text-[#F1EEE8] border-white/[0.09] hover:border-[#D96B70]/50'
+                ? 'bg-error-500 text-obsidian-900 border-error-500 font-semibold'
+                : 'bg-obsidian-800 text-ivory-100 border-glass-border hover:border-error-500/50'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-[#0B0D12]' : ''}`} />
+            <Heart className={`w-3.5 h-3.5 ${fragrance.isFavorite ? 'fill-obsidian-900' : ''}`} />
             <span>{fragrance.isFavorite ? 'Favorited' : 'Favorite'}</span>
           </button>
 
@@ -404,7 +404,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               triggerHaptic('tap');
               onEditFragrance(fragrance);
             }}
-            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-gold-500/50"
+            className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-obsidian-800 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50"
           >
             <Edit3 className="w-3.5 h-3.5" />
             <span>Edit Info</span>
@@ -417,7 +417,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 triggerHaptic('subtle');
                 setConfirmDelete(true);
               }}
-              className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#151922] border border-white/[0.09] text-error-500 text-xs font-medium rounded-lg hover:border-[#D96B70]/50"
+              className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 bg-obsidian-800 border border-glass-border text-error-500 text-xs font-medium rounded-lg hover:border-error-500/50"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove</span>
@@ -426,9 +426,9 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             <div
               role="alertdialog"
               aria-label="Confirm fragrance deletion"
-              className="inline-flex items-center gap-2.5 bg-[#1B202B] border border-[#D96B70]/50 rounded-lg px-3 py-1.5"
+              className="inline-flex items-center gap-2.5 bg-obsidian-700 border border-error-500/50 rounded-lg px-3 py-1.5"
             >
-              <span className="text-xs text-[#F1EEE8]">Delete bottle?</span>
+              <span className="text-xs text-ivory-100">Delete bottle?</span>
               <button
                 type="button"
                 onClick={() => {
@@ -442,7 +442,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="text-xs text-ash-400 hover:text-[#F1EEE8]"
+                className="text-xs text-ash-400 hover:text-ivory-100"
               >
                 Cancel
               </button>
@@ -455,7 +455,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
       <div
         role="tablist"
         aria-label="Fragrance dossier sections"
-        className="flex items-center gap-6 overflow-x-auto border-b border-white/[0.09]"
+        className="flex items-center gap-6 overflow-x-auto border-b border-glass-border"
       >
         {(
           [
@@ -477,7 +477,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 setActiveSection(tab.id);
               }}
               className={`tactile-press relative pb-3 text-xs sm:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
-                isCurrent ? 'text-[#F1EEE8]' : 'text-ash-400 hover:text-[#F1EEE8]'
+                isCurrent ? 'text-ivory-100' : 'text-ash-400 hover:text-ivory-100'
               }`}
             >
               <span>{tab.label}</span>
@@ -498,7 +498,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Standardized Bottle Showcase */}
             <div className="lg:col-span-5">
-              <div className="aspect-[4/5] w-full studio-bottle-stage border border-white/[0.09] rounded-xl overflow-hidden flex items-center justify-center">
+              <div className="aspect-[4/5] w-full studio-bottle-stage border border-glass-border rounded-xl overflow-hidden flex items-center justify-center">
                 {fragrance.imageUrl && !imgError ? (
                   <BottleImage
                     src={fragrance.imageUrl}
@@ -507,9 +507,9 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                     onError={() => setImgError(true)}
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#10141C]">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-obsidian-850">
                     <Droplets className="w-10 h-10 text-gold-500 mb-3" />
-                    <p className="font-serif text-2xl font-semibold text-[#F1EEE8]">{fragrance.name}</p>
+                    <p className="font-serif text-2xl font-semibold text-ivory-100">{fragrance.name}</p>
                     <p className="text-sm text-ash-400 mt-1">{fragrance.brand}</p>
                   </div>
                 )}
@@ -518,7 +518,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
 
             {/* Right: Editorial Identity & Key Summaries */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-4 border-b border-white/[0.09] pb-6">
+              <div className="space-y-4 border-b border-glass-border pb-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center flex-wrap gap-2 text-xs text-ash-400">
                     <span className="font-semibold tracking-[0.08em] text-gold-500">
@@ -539,7 +539,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                       triggerHaptic('subtle');
                       onChangeStatus(fragrance.id, e.target.value as CollectionStatus);
                     }}
-                    className="bg-[#151922] border border-white/[0.12] rounded-lg px-3 py-1.5 text-xs font-medium text-[#F1EEE8] focus-luxury"
+                    className="bg-obsidian-800 border border-white/[0.12] rounded-lg px-3 py-1.5 text-xs font-medium text-ivory-100 focus-luxury"
                   >
                     <option value="owned">Status: Owned</option>
                     <option value="wishlist">Status: Wishlist</option>
@@ -548,7 +548,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                   </select>
                 </div>
 
-                <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-[#F1EEE8] leading-tight">
+                <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-ivory-100 leading-tight">
                   {fragrance.name}
                 </h1>
 
@@ -560,7 +560,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => triggerHaptic('tap')}
-                      className="inline-flex items-center gap-1 text-[#64A995] hover:underline font-medium"
+                      className="inline-flex items-center gap-1 text-success-500 hover:underline font-medium"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Fragrantica Verified</span>
@@ -581,7 +581,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onEditFragrance(fragrance)}
-                      className="text-xs text-ash-400 hover:text-[#F1EEE8] underline underline-offset-4"
+                      className="text-xs text-ash-400 hover:text-ivory-100 underline underline-offset-4"
                     >
                       Add Fragrantica URL
                     </button>
@@ -590,14 +590,14 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               </div>
 
               {/* Clean Two-Column Summary Band */}
-              <div className="bg-[#151922] border border-white/[0.09] rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] grid grid-cols-1 sm:grid-cols-2">
+              <div className="bg-obsidian-800 border border-glass-border rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] grid grid-cols-1 sm:grid-cols-2">
                 {/* Best Price Snapshot */}
                 <div className="p-5 flex flex-col justify-between gap-4">
                   <div>
                     <p className={`text-xs font-semibold ${priceTrust.toneClass}`}>
                       {priceTrust.label}
                     </p>
-                    <p className="font-mono text-2xl font-semibold text-[#F1EEE8] tabular-nums mt-1">
+                    <p className="font-mono text-2xl font-semibold text-ivory-100 tabular-nums mt-1">
                       {formatInr(fragrance.pricing.sellingPriceInr)}
                     </p>
                     <p className="text-xs text-ash-400 mt-1">
@@ -610,7 +610,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                       triggerHaptic('tap');
                       setActiveSection('prices');
                     }}
-                    className="text-left text-xs font-medium text-[#83B9AE] hover:underline"
+                    className="text-left text-xs font-medium text-teal-500 hover:underline"
                   >
                     View all Indian retailer prices →
                   </button>
@@ -622,7 +622,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                     <p className="text-xs font-semibold text-gold-500">
                       My Personal Evaluation
                     </p>
-                    <p className="font-mono text-2xl font-semibold text-[#F1EEE8] tabular-nums mt-1 inline-flex items-center gap-2">
+                    <p className="font-mono text-2xl font-semibold text-ivory-100 tabular-nums mt-1 inline-flex items-center gap-2">
                       {fragrance.review.personalRating !== null ? (
                         <>
                           <Star className="w-5 h-5 fill-gold-500 text-gold-500" />
@@ -656,13 +656,13 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-ash-400 pt-1">
                   {fragrance.bestTimeOfDay.length > 0 && (
                     <span>
-                      <strong className="font-medium text-[#F1EEE8]">Wear Time:</strong>{' '}
+                      <strong className="font-medium text-ivory-100">Wear Time:</strong>{' '}
                       {fragrance.bestTimeOfDay.join(' · ')}
                     </span>
                   )}
                   {fragrance.occasions.length > 0 && (
                     <span>
-                      <strong className="font-medium text-[#F1EEE8]">Occasions:</strong>{' '}
+                      <strong className="font-medium text-ivory-100">Occasions:</strong>{' '}
                       {fragrance.occasions.join(' · ')}
                     </span>
                   )}
@@ -684,12 +684,12 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
           {/* Editorial Suitability vs Personal Performance Metrics */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Editorial & Community Guidance */}
-            <section className="lg:col-span-7 bg-[#151922] border border-white/[0.09] rounded-xl p-6 space-y-6">
+            <section className="lg:col-span-7 bg-obsidian-800 border border-glass-border rounded-xl p-6 space-y-6">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-[#83B9AE]">
+                <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-teal-500">
                   Editorial &amp; Community Profile
                 </p>
-                <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+                <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-0.5">
                   Seasonality, Climate &amp; Occasions
                 </h2>
               </div>
@@ -714,23 +714,23 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/[0.08]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-glass-border">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-gold-500">
                     <Clock className="w-3.5 h-3.5" />
                     <span>Recommended Time</span>
                   </div>
-                  <p className="text-sm text-[#F1EEE8]">
+                  <p className="text-sm text-ivory-100">
                     {fragrance.bestTimeOfDay.length > 0 ? fragrance.bestTimeOfDay.join(' · ') : 'Unavailable'}
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#83B9AE]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-500">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>Suitable Occasions</span>
                   </div>
-                  <p className="text-sm text-[#F1EEE8]">
+                  <p className="text-sm text-ivory-100">
                     {fragrance.occasions.length > 0 ? fragrance.occasions.join(' · ') : 'Unavailable'}
                   </p>
                 </div>
@@ -746,7 +746,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#83B9AE]">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-500">
                     <Snowflake className="w-3.5 h-3.5" />
                     <span>Cold Weather Note</span>
                   </div>
@@ -756,9 +756,9 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/[0.08]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-glass-border">
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold text-[#83B9AE]">Sourced Community Consensus</p>
+                  <p className="text-xs font-semibold text-teal-500">Sourced Community Consensus</p>
                   <p className="text-xs text-ash-400 leading-relaxed">
                     {fragrance.weatherSuitability.communityNote || 'Unavailable'}
                   </p>
@@ -773,11 +773,11 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
             </section>
 
             {/* Personal Logged Performance (strictly user-observed, never invented) */}
-            <section className="lg:col-span-5 bg-[#151922] border border-white/[0.09] rounded-xl p-6 space-y-5">
-              <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-3.5">
+            <section className="lg:col-span-5 bg-obsidian-800 border border-glass-border rounded-xl p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3 border-b border-glass-border pb-3.5">
                 <div>
                   <p className="text-xs font-medium text-gold-500">Your Observed Metrics</p>
-                  <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+                  <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-0.5">
                     Personal Performance Log
                   </h2>
                 </div>
@@ -794,33 +794,33 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               </div>
 
               <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between py-2 border-b border-glass-border">
                   <span className="text-xs text-ash-400">Observed Longevity</span>
-                  <span className="font-mono text-xs font-medium text-[#F1EEE8]">
+                  <span className="font-mono text-xs font-medium text-ivory-100">
                     {fragrance.review.longevity || 'Not recorded'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between py-2 border-b border-glass-border">
                   <span className="text-xs text-ash-400">Projection &amp; Sillage</span>
-                  <span className="font-mono text-xs font-medium text-[#F1EEE8]">
+                  <span className="font-mono text-xs font-medium text-ivory-100">
                     {fragrance.review.projection || 'Not recorded'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between py-2 border-b border-glass-border">
                   <span className="text-xs text-ash-400">Sweetness (Your Rating)</span>
                   <span className="font-mono text-xs font-medium text-gold-500 tabular-nums">
                     {fragrance.review.sweetnessLevel !== null ? `${fragrance.review.sweetnessLevel} / 10` : 'Unset'}
                   </span>
                 </div>
-                <div className="flex items-center justify-between py-2 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between py-2 border-b border-glass-border">
                   <span className="text-xs text-ash-400">Freshness (Your Rating)</span>
-                  <span className="font-mono text-xs font-medium text-[#83B9AE] tabular-nums">
+                  <span className="font-mono text-xs font-medium text-teal-500 tabular-nums">
                     {fragrance.review.freshnessLevel !== null ? `${fragrance.review.freshnessLevel} / 10` : 'Unset'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-2">
                   <span className="text-xs text-ash-400">Best Personal Occasion</span>
-                  <span className="text-xs font-medium text-[#F1EEE8]">
+                  <span className="text-xs font-medium text-ivory-100">
                     {fragrance.review.bestOccasionForMe || 'Not recorded'}
                   </span>
                 </div>
@@ -833,14 +833,14 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
       {/* SECTION 3: PRICES */}
       {activeSection === 'prices' && (
         <div className="animate-atelier-reveal space-y-6">
-          <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+          <div className="bg-obsidian-800 border border-glass-border rounded-xl p-6 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-glass-border pb-5">
               <div>
                 <p className={`text-[11px] uppercase tracking-[0.16em] font-semibold ${priceTrust.toneClass}`}>
                   {priceTrust.label}
                 </p>
                 <div className="flex items-baseline gap-3 mt-1">
-                  <span className="font-mono text-3xl sm:text-4xl font-semibold text-[#F1EEE8] tabular-nums">
+                  <span className="font-mono text-3xl sm:text-4xl font-semibold text-ivory-100 tabular-nums">
                     {formatInr(fragrance.pricing.sellingPriceInr)}
                   </span>
                   {fragrance.pricing.originalPriceInr &&
@@ -864,7 +864,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                     onRefreshPrice(fragrance);
                   }}
                   disabled={isRefreshingPrice}
-                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B202B] border border-white/[0.09] text-xs font-medium text-gold-500 rounded-lg hover:border-gold-500/50 disabled:opacity-50"
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-obsidian-700 border border-glass-border text-xs font-medium text-gold-500 rounded-lg hover:border-gold-500/50 disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingPrice ? 'animate-spin' : ''}`} />
                   <span>{isRefreshingPrice ? 'Checking Indian Stores...' : 'Re-check Live Prices'}</span>
@@ -876,10 +876,10 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                     triggerHaptic('tap');
                     onOpenSources();
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#10141C] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] rounded-lg hover:border-white/25"
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-obsidian-850 border border-glass-border text-xs font-medium text-ivory-100 rounded-lg hover:border-white/25"
                 >
                   <span>All Sources</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#83B9AE]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-teal-500" />
                 </button>
               </div>
             </div>
@@ -897,11 +897,11 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                       className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="text-sm font-medium text-[#F1EEE8] truncate">
+                        <span className="text-sm font-medium text-ivory-100 truncate">
                           {quote.retailerName}
                         </span>
                         {isBest && (
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64A995]">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-success-500">
                             Best Price
                           </span>
                         )}
@@ -916,14 +916,14 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
                             quote.stockStatus === 'sold_out'
                               ? 'text-error-500'
                               : quote.stockStatus === 'in_stock'
-                                ? 'text-[#64A995]'
+                                ? 'text-success-500'
                                 : 'text-ash-400'
                           }`}
                         >
                           {getStockLabel(quote.stockStatus)}
                         </span>
 
-                        <span className="font-mono text-sm font-semibold text-[#F1EEE8] tabular-nums w-24 text-right">
+                        <span className="font-mono text-sm font-semibold text-ivory-100 tabular-nums w-24 text-right">
                           {quote.sellingPriceInr !== null ? formatInr(quote.sellingPriceInr) : '—'}
                         </span>
 
@@ -952,7 +952,7 @@ export const FragranceDetailView: React.FC<FragranceDetailViewProps> = ({
               </div>
             ) : (
               <p className="text-sm text-ash-400 py-4">
-                No individual Indian retailer quotes stored yet. Click <strong className="text-[#F1EEE8]">Re-check Live Prices</strong> above to query Belvish, Perfume Palace, Parcos, Scentoria, and other sellers.
+                No individual Indian retailer quotes stored yet. Click <strong className="text-ivory-100">Re-check Live Prices</strong> above to query Belvish, Perfume Palace, Parcos, Scentoria, and other sellers.
               </p>
             )}
           </div>

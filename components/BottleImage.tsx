@@ -159,7 +159,7 @@ export const BottleImage: React.FC<BottleImageProps> = ({
   }
 
   return (
-    <div className="w-full h-full bg-[#F5F2EC] flex items-center justify-center overflow-hidden">
+    <div className="w-full h-full bg-ivory-100 flex items-center justify-center overflow-hidden">
       <img
         src={resolvedSrc}
         alt={alt}

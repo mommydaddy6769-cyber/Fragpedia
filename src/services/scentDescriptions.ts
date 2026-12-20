@@ -236,7 +236,7 @@ function suggestOccasions(fragrance: any): string[] {
   const category = fragrance.category?.toLowerCase() || '';
   const projection = fragrance.review?.projection || 'moderate';
 
-  const suggested = new Set(occasions);
+  const suggested = new Set<string>(occasions);
 
   if (category.includes('fresh') || category.includes('citrus') || category.includes('aromatic')) {
     suggested.add('work');

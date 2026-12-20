@@ -1353,7 +1353,7 @@ export function App() {
             : 'Back to Dashboard';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0D12] text-[#F1EEE8]">
+    <div className="min-h-screen flex flex-col bg-obsidian-900 text-ivory-100">
       <Navbar
         activeTab={activeTab}
         compareCount={compareIds.length}
@@ -1577,6 +1577,11 @@ export function App() {
             {activeTab === 'descriptions' && (
               <ScentDescriptionGenerator
                 fragrances={fragrances}
+                selectedFragrance={selectedFragrance}
+                onSelectFragrance={(f) => {
+                  setSelectedFragranceId(f.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
           </>
@@ -1614,7 +1619,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="no-print animate-atelier-toast fixed bottom-5 right-5 z-50 bg-[#151922] text-[#F1EEE8] border border-gold-500/45 px-4 py-3 rounded-lg shadow-[0_18px_42px_-12px_rgba(0,0,0,0.75)] text-xs font-medium"
+          className="no-print animate-atelier-toast fixed bottom-5 right-5 z-50 bg-obsidian-800 text-ivory-100 border border-gold-500/45 px-4 py-3 rounded-lg shadow-[0_18px_42px_-12px_rgba(0,0,0,0.75)] text-xs font-medium"
         >
           {toastMessage}
         </div>

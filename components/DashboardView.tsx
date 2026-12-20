@@ -238,7 +238,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        className="relative bg-[#0B0D12] text-[#F1EEE8] border-b border-white/[0.08]"
+        className="relative bg-obsidian-900 text-ivory-100 border-b border-glass-border"
       >
         {/* Full-Bleed Atmospheric Background Layer (contained overflow-hidden so search dropdown is never clipped) */}
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -263,8 +263,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             ))
           )}
           {/* Directional Editorial Obsidian Scrim: readable left text, clearly visible portrait */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/90 via-[#0B0D12]/58 to-[#0B0D12]/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/95 via-[#0B0D12]/15 to-[#0B0D12]/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-obsidian-900/90 via-obsidian-900/58 to-obsidian-900/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-obsidian-900/95 via-obsidian-900/15 to-obsidian-900/40" />
         </div>
 
         <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 lg:pt-20 lg:pb-12 space-y-12">
@@ -275,10 +275,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <p className="text-xs font-medium tracking-[0.16em] text-gold-500">
                   Fragpedia · Olfactory Publication &amp; Personal Archive
                 </p>
-                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[4rem] font-semibold leading-[1.03] tracking-tight text-[#F1EEE8]">
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-[4rem] font-semibold leading-[1.03] tracking-tight text-ivory-100">
                   Explore. <em className="italic font-medium text-gold-500">Experience.</em> Remember.
                 </h1>
-                <p className="text-sm sm:text-[15px] text-[#F1EEE8]/80 max-w-xl leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-ivory-100/80 max-w-xl leading-relaxed">
                   Verified Fragrantica note pyramids, Indian retail price tracking, and a guided 4-stage tasting journal for every bottle you test or collect.
                 </p>
               </div>
@@ -319,7 +319,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       }}
                       placeholder="Search perfume, shorthand (Azzaro TMW), or notes..."
                       aria-label="Search fragrances by name, shorthand, brand, or notes"
-                      className="w-full pl-11 pr-10 py-3.5 rounded-lg bg-[#10141C]/90 backdrop-blur-md border border-white/[0.14] text-sm text-[#F1EEE8] placeholder-ash-400 focus-luxury transition-colors"
+                      className="w-full pl-11 pr-10 py-3.5 rounded-lg bg-obsidian-850/90 backdrop-blur-md border border-white/[0.14] text-sm text-ivory-100 placeholder-ash-400 focus-luxury transition-colors"
                     />
                     {searchQuery && (
                       <button
@@ -330,7 +330,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           setIsSearchOpen(false);
                         }}
                         aria-label="Clear search"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-ash-400 hover:text-[#F1EEE8] hover:bg-white/10 transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-ash-400 hover:text-ivory-100 hover:bg-white/10 transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -339,7 +339,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
                   <button
                     type="submit"
-                    className="tactile-press inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-gold-400 whitespace-nowrap shrink-0"
+                    className="tactile-press inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-gold-400 whitespace-nowrap shrink-0"
                   >
                     <span>Search</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -350,9 +350,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div
                     role="region"
                     aria-label="Instant fragrance search results"
-                    className="animate-atelier-reveal absolute left-0 right-0 top-full mt-2 z-40 rounded-xl bg-[#151922] border border-gold-500/40 shadow-[0_24px_50px_-14px_rgba(0,0,0,0.9)] overflow-hidden text-left"
+                    className="animate-atelier-reveal absolute left-0 right-0 top-full mt-2 z-40 rounded-xl bg-obsidian-800 border border-gold-500/40 shadow-[0_24px_50px_-14px_rgba(0,0,0,0.9)] overflow-hidden text-left"
                   >
-                    <div className="px-4 py-2.5 border-b border-white/[0.09] flex items-center justify-between gap-2 text-xs text-ash-400">
+                    <div className="px-4 py-2.5 border-b border-glass-border flex items-center justify-between gap-2 text-xs text-ash-400">
                       <span className="tabular-nums">
                         {filteredMatches.length} {filteredMatches.length === 1 ? 'Match' : 'Matches'} in Archive
                       </span>
@@ -383,9 +383,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   setIsSearchOpen(false);
                                   onSelectFragrance(f);
                                 }}
-                                className="w-full px-4 py-3 flex items-center gap-3.5 hover:bg-[#1B202B] transition-colors text-left"
+                                className="w-full px-4 py-3 flex items-center gap-3.5 hover:bg-obsidian-700 transition-colors text-left"
                               >
-                                <div className="w-10 h-10 rounded-lg studio-bottle-stage border border-white/[0.09] shrink-0 flex items-center justify-center overflow-hidden">
+                                <div className="w-10 h-10 rounded-lg studio-bottle-stage border border-glass-border shrink-0 flex items-center justify-center overflow-hidden">
                                   {f.imageUrl ? (
                                     <BottleImage
                                       src={f.imageUrl}
@@ -400,7 +400,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   <p className="text-[11px] text-gold-500 font-medium truncate">
                                     {f.brand} · {theme.label}
                                   </p>
-                                  <p className="font-serif text-base font-medium text-[#F1EEE8] truncate">
+                                  <p className="font-serif text-base font-medium text-ivory-100 truncate">
                                     {f.name}
                                   </p>
                                   <p className="text-[11px] text-ash-400 truncate">
@@ -408,10 +408,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                   </p>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <p className="font-mono text-xs font-medium text-[#F1EEE8] tabular-nums">
+                                  <p className="font-mono text-xs font-medium text-ivory-100 tabular-nums">
                                     {formatInr(f.pricing.sellingPriceInr)}
                                   </p>
-                                  <p className="text-[10px] text-[#83B9AE] mt-0.5">Open dossier</p>
+                                  <p className="text-[10px] text-teal-500 mt-0.5">Open dossier</p>
                                 </div>
                               </button>
                             </li>
@@ -425,7 +425,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     )}
 
                     {onResearchOnline && (
-                      <div className="border-t border-white/[0.09] bg-[#10141C] px-4 py-3 flex items-center justify-between gap-3">
+                      <div className="border-t border-glass-border bg-obsidian-850 px-4 py-3 flex items-center justify-between gap-3">
                         <span className="text-xs text-ash-400 hidden sm:inline">
                           Research notes &amp; Indian store pricing online
                         </span>
@@ -436,7 +436,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             setIsSearchOpen(false);
                             onResearchOnline(searchQuery.trim());
                           }}
-                          className="tactile-press ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gold-500 text-[#0B0D12] text-xs font-semibold hover:bg-gold-400 whitespace-nowrap"
+                          className="tactile-press ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gold-500 text-obsidian-900 text-xs font-semibold hover:bg-gold-400 whitespace-nowrap"
                         >
                           <Globe className="w-3.5 h-3.5" />
                           <span>Search &amp; Add “{searchQuery.trim()}”</span>
@@ -455,7 +455,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onSelectTab('journal');
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 text-[#F1EEE8]/90 hover:text-gold-500 font-medium whitespace-nowrap"
+                  className="tactile-press inline-flex items-center gap-1.5 text-ivory-100/90 hover:text-gold-500 font-medium whitespace-nowrap"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-gold-500" />
                   <span>Personal Journal</span>
@@ -469,9 +469,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onSelectTab('compare');
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 text-[#F1EEE8]/90 hover:text-[#83B9AE] font-medium whitespace-nowrap"
+                  className="tactile-press inline-flex items-center gap-1.5 text-ivory-100/90 hover:text-teal-500 font-medium whitespace-nowrap"
                 >
-                  <Scale className="w-3.5 h-3.5 text-[#83B9AE]" />
+                  <Scale className="w-3.5 h-3.5 text-teal-500" />
                   <span>Compare Bottles{compareIds.length > 0 ? ` (${compareIds.length})` : ''}</span>
                 </button>
               </div>
@@ -490,7 +490,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       ? `${matchedPortraitEntry.brand} · ${activePortrait.moodTitle}`
                       : activePortrait.moodTitle}
                   </p>
-                  <p className="font-serif text-lg sm:text-xl font-semibold text-[#F1EEE8] group-hover:text-gold-500 transition-colors truncate">
+                  <p className="font-serif text-lg sm:text-xl font-semibold text-ivory-100 group-hover:text-gold-500 transition-colors truncate">
                     {matchedPortraitEntry ? matchedPortraitEntry.name : "Supremacy Collector's Edition"}
                   </p>
                 </button>
@@ -506,11 +506,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         (prev) => (prev - 1 + EDITORIAL_PORTRAITS.length) % EDITORIAL_PORTRAITS.length
                       );
                     }}
-                    className="tactile-press w-7 h-7 rounded-md bg-[#0B0D12]/65 backdrop-blur-sm border border-white/15 flex items-center justify-center text-[#F1EEE8] hover:border-gold-500/60 hover:text-gold-500"
+                    className="tactile-press w-7 h-7 rounded-md bg-obsidian-900/65 backdrop-blur-sm border border-white/15 flex items-center justify-center text-ivory-100 hover:border-gold-500/60 hover:text-gold-500"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
-                  <span className="font-mono text-[11px] text-[#F1EEE8]/80 tabular-nums px-1">
+                  <span className="font-mono text-[11px] text-ivory-100/80 tabular-nums px-1">
                     0{portraitIndex + 1}/0{EDITORIAL_PORTRAITS.length}
                   </span>
                   <button
@@ -521,7 +521,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       setHeroPaused(true);
                       setPortraitIndex((prev) => (prev + 1) % EDITORIAL_PORTRAITS.length);
                     }}
-                    className="tactile-press w-7 h-7 rounded-md bg-[#0B0D12]/65 backdrop-blur-sm border border-white/15 flex items-center justify-center text-[#F1EEE8] hover:border-gold-500/60 hover:text-gold-500"
+                    className="tactile-press w-7 h-7 rounded-md bg-obsidian-900/65 backdrop-blur-sm border border-white/15 flex items-center justify-center text-ivory-100 hover:border-gold-500/60 hover:text-gold-500"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -533,31 +533,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {/* Collection Statistics Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:divide-x sm:divide-white/[0.1] border-t border-white/[0.1] pt-5">
             <div className="sm:pr-5">
-              <p className="text-xs text-[#F1EEE8]/65">Collection</p>
-              <p className="font-mono text-xl font-medium text-[#F1EEE8] mt-0.5 tabular-nums">
+              <p className="text-xs text-ivory-100/65">Collection</p>
+              <p className="font-mono text-xl font-medium text-ivory-100 mt-0.5 tabular-nums">
                 {totalCount}
-                <span className="font-sans text-xs text-[#F1EEE8]/60 ml-1.5">({ownedCount} owned)</span>
+                <span className="font-sans text-xs text-ivory-100/60 ml-1.5">({ownedCount} owned)</span>
               </p>
             </div>
 
             <div className="sm:px-5">
-              <p className="text-xs text-[#F1EEE8]/65">Reviewed in Journal</p>
-              <p className="font-mono text-xl font-medium text-[#F1EEE8] mt-0.5 tabular-nums">
+              <p className="text-xs text-ivory-100/65">Reviewed in Journal</p>
+              <p className="font-mono text-xl font-medium text-ivory-100 mt-0.5 tabular-nums">
                 {reviewedFragrances.length}
-                <span className="text-sm text-[#F1EEE8]/60"> / {totalCount}</span>
+                <span className="text-sm text-ivory-100/60"> / {totalCount}</span>
               </p>
             </div>
 
             <div className="sm:px-5">
-              <p className="text-xs text-[#F1EEE8]/65">Average Rating</p>
+              <p className="text-xs text-ivory-100/65">Average Rating</p>
               <p className="font-mono text-xl font-medium text-gold-500 mt-0.5 tabular-nums">
                 {avgRating ? `${avgRating} / 10` : '—'}
               </p>
             </div>
 
             <div className="sm:pl-5">
-              <p className="text-xs text-[#F1EEE8]/65">Best Tracked Value</p>
-              <p className="font-mono text-xl font-medium text-[#83B9AE] mt-0.5 tabular-nums">
+              <p className="text-xs text-ivory-100/65">Best Tracked Value</p>
+              <p className="font-mono text-xl font-medium text-teal-500 mt-0.5 tabular-nums">
                 {lowestPriced ? formatInr(lowestPriced.pricing.sellingPriceInr) : '—'}
               </p>
             </div>
@@ -570,9 +570,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         {/* Live Search Results (when active) */}
         {searchQuery.trim() && (
           <section className="animate-atelier-reveal space-y-5">
-            <div className="flex items-center justify-between border-b border-white/[0.09] pb-3">
+            <div className="flex items-center justify-between border-b border-glass-border pb-3">
               <div>
-                <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8]">
+                <h2 className="font-serif text-2xl font-semibold text-ivory-100">
                   Search Results for “{searchQuery}”
                 </h2>
                 <p className="text-xs text-ash-400 mt-0.5 tabular-nums">
@@ -607,8 +607,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="border-y border-white/[0.09] py-10 text-center space-y-3">
-                <p className="font-serif text-xl text-[#F1EEE8]">No matching bottles in your shelf</p>
+              <div className="border-y border-glass-border py-10 text-center space-y-3">
+                <p className="font-serif text-xl text-ivory-100">No matching bottles in your shelf</p>
                 <p className="text-xs text-ash-400">
                   Try another house, olfactory note, or search online to import it directly.
                 </p>
@@ -619,7 +619,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       triggerHaptic('tap');
                       onResearchOnline(searchQuery.trim());
                     }}
-                    className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-gold-400"
+                    className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-gold-400"
                   >
                     <Globe className="w-3.5 h-3.5" />
                     <span>Search &amp; Add “{searchQuery.trim()}” Online</span>
@@ -650,10 +650,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               userAccountLabel={userAccountLabel}
             />
           ) : (
-            <section className="animate-atelier-reveal bg-[#151922] border border-white/[0.09] rounded-xl p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <section className="animate-atelier-reveal bg-obsidian-800 border border-glass-border rounded-xl p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <p className="text-xs font-medium text-gold-500">Empty Shelf</p>
-                <h2 className="font-serif text-3xl font-semibold text-[#F1EEE8]">
+                <h2 className="font-serif text-3xl font-semibold text-ivory-100">
                   Ready for your first fragrance
                 </h2>
                 <p className="text-sm text-ash-400 leading-relaxed">
@@ -667,7 +667,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onStartManualAdd();
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-gold-400"
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-gold-400"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Fragrance</span>
@@ -678,7 +678,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onLoadStarterShelf();
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#83B9AE] text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-[#97C7BD]"
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2.5 bg-teal-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-[#97C7BD]"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Load Starter Shelf (4)</span>
@@ -689,7 +689,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('subtle');
                     onReopenOnboarding();
                   }}
-                  className="tactile-press px-4 py-2.5 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-gold-500/50"
+                  className="tactile-press px-4 py-2.5 bg-obsidian-700 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50"
                 >
                   Get Started Guide
                 </button>
@@ -700,12 +700,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <>
             {/* Recently Added & Curated Archive Showcase */}
             <section className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.09] pb-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-glass-border pb-3.5">
                 <div>
                   <p className="text-xs font-medium text-gold-500 tabular-nums">
                     Recently Added · {totalCount} {totalCount === 1 ? 'Bottle' : 'Bottles'}
                   </p>
-                  <h2 className="font-serif text-3xl font-semibold text-[#F1EEE8] mt-0.5">
+                  <h2 className="font-serif text-3xl font-semibold text-ivory-100 mt-0.5">
                     Curated Fragrance Shelf
                   </h2>
                 </div>
@@ -740,12 +740,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             {/* Personal Favourites & Highest Rated */}
             <section className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.09] pb-3.5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-glass-border pb-3.5">
                 <div>
-                  <p className="text-xs font-medium text-[#83B9AE] tabular-nums">
+                  <p className="text-xs font-medium text-teal-500 tabular-nums">
                     Personal Highlights · {favoriteFragrances.length} Favorited · {ratedFragrances.length} Rated
                   </p>
-                  <h2 className="font-serif text-3xl font-semibold text-[#F1EEE8] mt-0.5">
+                  <h2 className="font-serif text-3xl font-semibold text-ivory-100 mt-0.5">
                     Personal Favourites &amp; Top Scores
                   </h2>
                 </div>
@@ -755,7 +755,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onSelectTab('journal');
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 text-xs font-medium text-[#83B9AE] hover:underline whitespace-nowrap shrink-0"
+                  className="tactile-press inline-flex items-center gap-1.5 text-xs font-medium text-teal-500 hover:underline whitespace-nowrap shrink-0"
                 >
                   <span>Open personal journal</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -778,9 +778,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   ))}
                 </div>
               ) : (
-                <div className="bg-[#151922] border border-white/[0.09] rounded-xl p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div className="bg-obsidian-800 border border-glass-border rounded-xl p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                   <div className="space-y-1 max-w-2xl">
-                    <h3 className="font-serif text-2xl font-semibold text-[#F1EEE8]">
+                    <h3 className="font-serif text-2xl font-semibold text-ivory-100">
                       No favourites or journal ratings recorded yet
                     </h3>
                     <p className="text-sm text-ash-400 leading-relaxed">
@@ -793,7 +793,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       triggerHaptic('tap');
                       onSelectTab('journal');
                     }}
-                    className="tactile-press px-5 py-2.5 bg-gold-500 text-[#0B0D12] text-xs font-semibold rounded-lg hover:bg-gold-400 whitespace-nowrap shrink-0"
+                    className="tactile-press px-5 py-2.5 bg-gold-500 text-obsidian-900 text-xs font-semibold rounded-lg hover:bg-gold-400 whitespace-nowrap shrink-0"
                   >
                     Open Personal Journal
                   </button>
@@ -803,11 +803,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
             {/* Recently Updated Indian Prices & Olfactory Families */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7 bg-[#151922] border border-white/[0.09] rounded-xl p-6 space-y-4">
-                <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5">
+              <div className="lg:col-span-7 bg-obsidian-800 border border-glass-border rounded-xl p-6 space-y-4">
+                <div className="flex items-center justify-between gap-3 border-b border-glass-border pb-3.5">
                   <div>
                     <p className="text-xs font-medium text-gold-500">Indian Market Watch</p>
-                    <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+                    <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-0.5">
                       Recently Updated Prices
                     </h2>
                   </div>
@@ -817,7 +817,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       triggerHaptic('tap');
                       onSelectTab('sources');
                     }}
-                    className="tactile-press text-xs font-medium text-[#83B9AE] hover:underline whitespace-nowrap"
+                    className="tactile-press text-xs font-medium text-teal-500 hover:underline whitespace-nowrap"
                   >
                     Verify in Sources
                   </button>
@@ -835,10 +835,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             triggerHaptic('tap');
                             onSelectFragrance(f);
                           }}
-                          className="w-full py-3 flex items-center justify-between gap-4 text-left hover:bg-[#1B202B]/70 px-2 -mx-2 rounded-lg transition-colors"
+                          className="w-full py-3 flex items-center justify-between gap-4 text-left hover:bg-obsidian-700/70 px-2 -mx-2 rounded-lg transition-colors"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-[#F1EEE8] truncate">
+                            <p className="text-sm font-medium text-ivory-100 truncate">
                               {f.brand} · <span className="font-serif">{f.name}</span>
                             </p>
                             <p className="text-xs text-ash-400 truncate mt-0.5">
@@ -846,7 +846,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <p className="font-mono text-sm font-semibold text-[#F1EEE8] tabular-nums">
+                            <p className="font-mono text-sm font-semibold text-ivory-100 tabular-nums">
                               {formatInr(f.pricing.sellingPriceInr)}
                             </p>
                             <p className="font-mono text-[11px] text-ash-400 tabular-nums">
@@ -864,10 +864,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 )}
               </div>
 
-              <div className="lg:col-span-5 bg-[#151922] border border-white/[0.09] rounded-xl p-6 space-y-4">
-                <div className="border-b border-white/[0.08] pb-3.5">
-                  <p className="text-xs font-medium text-[#83B9AE]">Shelf Composition</p>
-                  <h2 className="font-serif text-2xl font-semibold text-[#F1EEE8] mt-0.5">
+              <div className="lg:col-span-5 bg-obsidian-800 border border-glass-border rounded-xl p-6 space-y-4">
+                <div className="border-b border-glass-border pb-3.5">
+                  <p className="text-xs font-medium text-teal-500">Shelf Composition</p>
+                  <h2 className="font-serif text-2xl font-semibold text-ivory-100 mt-0.5">
                     Olfactory Families in Archive
                   </h2>
                 </div>
@@ -878,12 +878,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     return (
                       <div key={family} className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-[#F1EEE8]">{family}</span>
+                          <span className="font-medium text-ivory-100">{family}</span>
                           <span className="font-mono text-ash-400 tabular-nums">
                             {count} {count === 1 ? 'bottle' : 'bottles'} ({pct}%)
                           </span>
                         </div>
-                        <div className="h-1.5 w-full bg-[#1B202B] rounded-full overflow-hidden">
+                        <div className="h-1.5 w-full bg-obsidian-700 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-gold-500 rounded-full transition-all duration-300"
                             style={{ width: `${pct}%` }}
@@ -900,7 +900,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onSelectTab('collection');
                   }}
-                  className="tactile-press w-full mt-2 py-2.5 px-4 bg-[#1B202B] border border-white/[0.09] text-xs font-medium text-[#F1EEE8] rounded-lg hover:border-gold-500/50 inline-flex items-center justify-center gap-1.5"
+                  className="tactile-press w-full mt-2 py-2.5 px-4 bg-obsidian-700 border border-glass-border text-xs font-medium text-ivory-100 rounded-lg hover:border-gold-500/50 inline-flex items-center justify-center gap-1.5"
                 >
                   <span>Browse Full Collection</span>
                   <ArrowRight className="w-3.5 h-3.5 text-gold-500" />
@@ -911,13 +911,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         )}
 
         {/* Archive Persistence & Cloud Sync Strip */}
-        <section className="bg-[#10141C] border border-white/[0.09] rounded-xl p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+        <section className="bg-obsidian-850 border border-glass-border rounded-xl p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#64A995]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-success-500">
               <ShieldCheck className="w-4 h-4" />
               <span>Archive Persistence &amp; Cloud Sync</span>
             </div>
-            <p className="text-sm text-[#F1EEE8] font-medium">
+            <p className="text-sm text-ivory-100 font-medium">
               {userAccountLabel
                 ? `Signed in as ${userAccountLabel} · Cloud Sync & Local Backup active`
                 : 'Saved automatically in this browser'}
@@ -933,7 +933,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   triggerHaptic('tap');
                   onSignOut();
                 }}
-                className="tactile-press px-4 py-2 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] whitespace-nowrap shrink-0"
+                className="tactile-press px-4 py-2 bg-obsidian-800 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 whitespace-nowrap shrink-0"
               >
                 Sign Out
               </button>
@@ -945,7 +945,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onSignInGoogle();
                   }}
-                  className="tactile-press px-4 py-2 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-gold-500/50 whitespace-nowrap shrink-0"
+                  className="tactile-press px-4 py-2 bg-obsidian-700 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50 whitespace-nowrap shrink-0"
                 >
                   Sync with Google
                 </button>
@@ -955,7 +955,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     triggerHaptic('tap');
                     onSignInGithub();
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#1B202B] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:border-gold-500/50 whitespace-nowrap shrink-0"
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-obsidian-700 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:border-gold-500/50 whitespace-nowrap shrink-0"
                 >
                   <GitHubMark className="w-3.5 h-3.5" />
                   <span>Sync with GitHub</span>
@@ -969,16 +969,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 triggerHaptic('tap');
                 onExportJson();
               }}
-              className="tactile-press px-4 py-2 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] whitespace-nowrap shrink-0"
+              className="tactile-press px-4 py-2 bg-obsidian-800 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 whitespace-nowrap shrink-0"
             >
               Export JSON
             </button>
 
             <label
               onClick={() => triggerHaptic('subtle')}
-              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-[#151922] border border-white/[0.09] text-[#F1EEE8] text-xs font-medium rounded-lg hover:bg-[#1B202B] cursor-pointer whitespace-nowrap shrink-0"
+              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 bg-obsidian-800 border border-glass-border text-ivory-100 text-xs font-medium rounded-lg hover:bg-obsidian-700 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Upload className="w-3.5 h-3.5 text-[#83B9AE]" />
+              <Upload className="w-3.5 h-3.5 text-teal-500" />
               <span>Restore JSON</span>
               <input
                 type="file"
